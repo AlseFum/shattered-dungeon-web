@@ -1,0 +1,171 @@
+/*
+ * TitleScene styles — composition mirrors scenes/TitleScene.java:
+ * TitleBackground, TITLE banner + glow, two Fireball torches, the upstream
+ * button rows, version text and the fade chevron. Presentation only.
+ */
+.game-app .title-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0f14;
+  font-family: var(--pixel-font);
+  color: #eee5d2;
+}
+.game-app .title-backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.game-app .title-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transition: opacity .5s linear;
+}
+.game-app .title-ui.faded { opacity: 0; pointer-events: none; }
+.game-app .title-stage {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.game-app .title-banner,
+.game-app .title-glow {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .title-glow {
+  mix-blend-mode: screen;
+  animation: title-glow-pulse 4.71s linear infinite;
+  pointer-events: none;
+}
+@keyframes title-glow-pulse {
+  0% { opacity: 0; }
+  33.333% { opacity: 1; }
+  66.666% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.game-app .title-torch {
+  position: absolute;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.game-app .title-buttons {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--title-gap);
+}
+.game-app .title-scene[data-landscape='false'] .title-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.game-app .title-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  text-shadow: 1px 1px 0 #0009;
+  font-size: var(--title-font);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.game-app .title-button:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  filter: brightness(1.18);
+}
+.game-app .title-button:active:not(:disabled) { filter: brightness(1.2); }
+.game-app .title-button:focus-visible {
+  outline: 2px solid #d7b779;
+  outline-offset: -3px;
+}
+.game-app .title-button-icon {
+  display: block;
+  flex: 0 0 auto;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .title-support { color: #ffff44; }
+.game-app .title-primary { color: #ffffff; }
+.game-app .title-version {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  color: #888888;
+  font-size: 12px;
+  letter-spacing: .02em;
+  text-shadow: 1px 1px 0 #0008;
+}
+.game-app .title-fade {
+  position: absolute;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  opacity: .85;
+}
+.game-app .title-fade:hover { background: transparent; opacity: 1; }
+.game-app .title-fade-icon { transform: rotate(180deg); }
+.game-app .title-fade-reset {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .title-fade-reset:hover { background: transparent; }
+
+.game-app .title-scene[data-motion='off'] .title-glow { animation: none; opacity: .55; }
+.game-app .title-scene[data-motion='off'] .title-ui { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-app .title-glow { animation: none; opacity: .55; }
+  .game-app .title-ui { transition: none; }
+}
+
+/* TitleScene menu destinations without a faithful scene port (GameApp). */
+.game-app .title-notice-panel { display: grid; gap: 10px; }
+.game-app .title-notice-panel .section-lead { margin: 0; font-size: 14px; line-height: 1.55; }
+.game-app .title-notice-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-app .title-notice-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  color: #f1ecda;
+  text-decoration: none;
+}
+.game-app .title-notice-links a:hover { filter: brightness(1.18); }
+
+.game-app .journal-panel { display: grid; gap: 8px; }
+.game-app .journal-panel > .muted { margin: 0; font-size: 12px; }
+

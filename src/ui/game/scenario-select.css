@@ -1,0 +1,40 @@
+/* Web-only manual QA scenario picker, styled with the game window chrome. */
+.game-app .scenario-select {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #000a;
+}
+.game-app .scenario-card {
+  width: min(680px, calc(100vw - 20px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  padding: 12px 14px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  box-shadow: 0 22px 80px #000c;
+  color: #eee5d2;
+}
+.game-app .scenario-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #565b4c; padding-bottom: 8px; }
+.game-app .scenario-header h2 { margin: 0; color: #ffff44; font-size: 20px; }
+.game-app .scenario-close { width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid #6f7365; background: #2b2e27; color: #f1ecda; font-size: 18px; line-height: 1; cursor: pointer; }
+.game-app .scenario-note { margin: 8px 0; color: #a9a48f; font-size: 12px; line-height: 1.5; }
+.game-app .scenario-list { display: grid; gap: 6px; }
+.game-app .scenario-entry { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border: 1px solid #5d6253; background: #33352f; }
+.game-app .scenario-copy { min-width: 0; flex: 1; }
+.game-app .scenario-copy h3 { margin: 0 0 3px; color: #f0d79c; font-size: 15px; }
+.game-app .scenario-copy p { margin: 0; color: #d8d3c4; font-size: 12px; line-height: 1.5; }
+.game-app .scenario-copy .scenario-meta { margin-top: 4px; color: #9ca18e; font-size: 11px; }
+.game-app .scenario-start { flex: none; min-height: 34px; padding: 4px 12px; border: 4px solid transparent; border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch; border-radius: 0; background: transparent; color: #ffff44; cursor: pointer; }
+.game-app .scenario-start:hover { filter: brightness(1.18); }
+.game-app .scenario-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #565b4c; color: #9ca18e; font-size: 11px; }
+.game-app .scenario-footer button { min-height: 30px; padding: 3px 10px; border: 4px solid transparent; border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch; border-radius: 0; background: transparent; color: #f1ecda; cursor: pointer; }
+.game-app .scenario-footer button:hover { filter: brightness(1.18); }
+@media (max-width: 560px) {
+  .game-app .scenario-entry { align-items: flex-start; flex-direction: column; }
+  .game-app .scenario-start { align-self: flex-end; }
+}

@@ -1,0 +1,2305 @@
+{
+  "upstreamCommit": "57a4e06a4caf162446d1c28caa7983f0493fecf0",
+  "assets": [
+    {
+      "source": "core/src/main/assets/effects/effects.png",
+      "output": "public/assets/effects/effects.png",
+      "blobSha": "3d1ea24e8f0fd13b5e1cbe1ec3e0f9bf9731ed15"
+    },
+    {
+      "source": "core/src/main/assets/effects/fireball-short.png",
+      "output": "public/assets/effects/fireball-short.png",
+      "blobSha": "a04bca4a461511939a9027787f0b01530bf79460"
+    },
+    {
+      "source": "core/src/main/assets/effects/fireball-tall.png",
+      "output": "public/assets/effects/fireball-tall.png",
+      "blobSha": "da1bd2f80436fc186ace7cec4d851927c05bd32d"
+    },
+    {
+      "source": "core/src/main/assets/effects/specks.png",
+      "output": "public/assets/effects/specks.png",
+      "blobSha": "3cd15a23381736b859f6bb04872bba09f1bfd38c"
+    },
+    {
+      "source": "core/src/main/assets/effects/spell_icons.png",
+      "output": "public/assets/effects/spell_icons.png",
+      "blobSha": "d2991496a13fe6a0c6c68e4865c29a2ae3a24383"
+    },
+    {
+      "source": "core/src/main/assets/effects/text_icons.png",
+      "output": "public/assets/effects/text_icons.png",
+      "blobSha": "abcdafc640dd11c1b1a2ba07ae39ee0134461700"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/carpet.png",
+      "output": "public/assets/environment/custom_tiles/carpet.png",
+      "blobSha": "11fce863198a81347cc6017d60e1072f472912f4"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/caves_boss.png",
+      "output": "public/assets/environment/custom_tiles/caves_boss.png",
+      "blobSha": "0ea22361d3a418124418986cd5dc5e0bf306db58"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/caves_quest.png",
+      "output": "public/assets/environment/custom_tiles/caves_quest.png",
+      "blobSha": "0f15de247914c9d72da872f892b879eafd6969bf"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/city_boss.png",
+      "output": "public/assets/environment/custom_tiles/city_boss.png",
+      "blobSha": "14c3282df8ce61bf2d931edab3d22659ee8670b5"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/city_quest.png",
+      "output": "public/assets/environment/custom_tiles/city_quest.png",
+      "blobSha": "064cdc9e27a07917dd2ca30001f2f5860eb0a411"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/halls_special.png",
+      "output": "public/assets/environment/custom_tiles/halls_special.png",
+      "blobSha": "fc3b51d33525af279a7f4315a9d20dfad8811440"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/prison_exit.png",
+      "output": "public/assets/environment/custom_tiles/prison_exit.png",
+      "blobSha": "8f445ccc8a97c6176f48f62a7ef5103fa1cd08e1"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/prison_quest.png",
+      "output": "public/assets/environment/custom_tiles/prison_quest.png",
+      "blobSha": "5b16a10a0d96ae1681a86a423bd83e2e38e9e172"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/rat_king_room.png",
+      "output": "public/assets/environment/custom_tiles/rat_king_room.png",
+      "blobSha": "473b6f0e3a98c001393d3efbee3c4fdc1cb3d41a"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/sewer_boss.png",
+      "output": "public/assets/environment/custom_tiles/sewer_boss.png",
+      "blobSha": "4d7edc74c6995aa2650b91feacd8f23c33e22d51"
+    },
+    {
+      "source": "core/src/main/assets/environment/custom_tiles/weak_floor.png",
+      "output": "public/assets/environment/custom_tiles/weak_floor.png",
+      "blobSha": "fb3d9552be0ddf4b668f1aa506c3bfaee926973e"
+    },
+    {
+      "source": "core/src/main/assets/environment/occlusion_shadows.png",
+      "output": "public/assets/environment/occlusion_shadows.png",
+      "blobSha": "c6624cb2417edbfdcb258bb242137b7c86f969a2"
+    },
+    {
+      "source": "core/src/main/assets/environment/raised_terrain.png",
+      "output": "public/assets/environment/raised_terrain.png",
+      "blobSha": "18510bcfa4dc153a04eac1dcfd79cb1b4be7b605"
+    },
+    {
+      "source": "core/src/main/assets/environment/terrain_features.png",
+      "output": "public/assets/environment/terrain_features.png",
+      "blobSha": "ba6c810a5a367a07f1b39e66f6080955bced1f5e"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_caves.png",
+      "output": "public/assets/environment/tiles_caves.png",
+      "blobSha": "c55271e14ac9ab0cf68cae29df620d13dcfda6d8"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_caves_crystal.png",
+      "output": "public/assets/environment/tiles_caves_crystal.png",
+      "blobSha": "ac5b832a9b04f1912c7af8b76e92f9b85d8aa06a"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_caves_gnoll.png",
+      "output": "public/assets/environment/tiles_caves_gnoll.png",
+      "blobSha": "a442412926f3ce47af3e2d0f967f1d86c84513ac"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_city.png",
+      "output": "public/assets/environment/tiles_city.png",
+      "blobSha": "9a0216d91f9951cd6196fadbc33d0b516742bc7b"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_halls.png",
+      "output": "public/assets/environment/tiles_halls.png",
+      "blobSha": "dd53fe5fecd0c500bac5b6118e5f8acf44b39623"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_prison.png",
+      "output": "public/assets/environment/tiles_prison.png",
+      "blobSha": "92356756990e6c0bf187d6fc4c272016e9de2dd3"
+    },
+    {
+      "source": "core/src/main/assets/environment/tiles_sewers.png",
+      "output": "public/assets/environment/tiles_sewers.png",
+      "blobSha": "77569cd99f0b5cc30629e28a29892f42206e7c86"
+    },
+    {
+      "source": "core/src/main/assets/environment/visual_grid.png",
+      "output": "public/assets/environment/visual_grid.png",
+      "blobSha": "d659ff3235f450bf778904519bd8fd6cd4b21c44"
+    },
+    {
+      "source": "core/src/main/assets/environment/wall_blocking.png",
+      "output": "public/assets/environment/wall_blocking.png",
+      "blobSha": "86b8f413038aad4de1446d6e484fe1664f13b4d5"
+    },
+    {
+      "source": "core/src/main/assets/environment/water0.png",
+      "output": "public/assets/environment/water0.png",
+      "blobSha": "f7d23764984312ed79393c36a013ae82e5f53a0e"
+    },
+    {
+      "source": "core/src/main/assets/environment/water1.png",
+      "output": "public/assets/environment/water1.png",
+      "blobSha": "c81b0a387123a9660a7147459dc49ce45ac017bb"
+    },
+    {
+      "source": "core/src/main/assets/environment/water2.png",
+      "output": "public/assets/environment/water2.png",
+      "blobSha": "6c7057428488d1962e36d466075fc5285c7fbf38"
+    },
+    {
+      "source": "core/src/main/assets/environment/water3.png",
+      "output": "public/assets/environment/water3.png",
+      "blobSha": "5944b6bb8b83055cd32d0b9e0faa69f796fb3116"
+    },
+    {
+      "source": "core/src/main/assets/environment/water4.png",
+      "output": "public/assets/environment/water4.png",
+      "blobSha": "df6601ca5cd6a2496dfa0ea332825b6fc69acaab"
+    },
+    {
+      "source": "core/src/main/assets/fonts/pixel_font.png",
+      "output": "public/assets/fonts/pixel_font.png",
+      "blobSha": "8a4f84d896ad88718842e1cb07b02148e81f7cd5"
+    },
+    {
+      "source": "core/src/main/assets/fonts/pixel_font.ttf",
+      "output": "public/assets/fonts/pixel_font.ttf",
+      "blobSha": "fab1ec0635c7e87261fa3f176c457d36bbd44dc2"
+    },
+    {
+      "source": "core/src/main/assets/gdx/cursor_controller.png",
+      "output": "public/assets/gdx/cursor_controller.png",
+      "blobSha": "f744b2b8c17bfa1fc50bc6a0e8d56313c2730423"
+    },
+    {
+      "source": "core/src/main/assets/gdx/cursor_mouse.png",
+      "output": "public/assets/gdx/cursor_mouse.png",
+      "blobSha": "9e052ca9a29afc9df9b8f311987d14f0cb233fda"
+    },
+    {
+      "source": "core/src/main/assets/gdx/textfield.atlas",
+      "output": "public/assets/gdx/textfield.atlas",
+      "blobSha": "5a157c718010a1e255fd6eb90de2cfbce016d317"
+    },
+    {
+      "source": "core/src/main/assets/gdx/textfield.json",
+      "output": "public/assets/gdx/textfield.json",
+      "blobSha": "e7d8c6ca171c51d045b3a621ebbcb89b21b2aadf"
+    },
+    {
+      "source": "core/src/main/assets/gdx/textfield.png",
+      "output": "public/assets/gdx/textfield.png",
+      "blobSha": "d3ad630ac1a86c0b805042c8b3ee6f2596e8b422"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/arcs1.png",
+      "output": "public/assets/interfaces/arcs1.png",
+      "blobSha": "5d36c54d0c7e2d0d07a73b9607ce6a1ae3a644af"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/arcs2.png",
+      "output": "public/assets/interfaces/arcs2.png",
+      "blobSha": "48cf7a11a3822f3a71d3a1b528832f4e093591e0"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/badges.png",
+      "output": "public/assets/interfaces/badges.png",
+      "blobSha": "af07b987b0784f7b8b27836baf9e82302318c034"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/banners.png",
+      "output": "public/assets/interfaces/banners.png",
+      "blobSha": "b73cb3ee35cd46193bc83ddda7116f88b736b5e8"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/boss_hp.png",
+      "output": "public/assets/interfaces/boss_hp.png",
+      "blobSha": "50e4f2dca33745a0b1aa9fa8c1d47351d95015de"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/buffs.png",
+      "output": "public/assets/interfaces/buffs.png",
+      "blobSha": "9cf0730635bff0102141ef51a7c586f05c71f0fc"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/change_icons.png",
+      "output": "public/assets/interfaces/change_icons.png",
+      "blobSha": "c0c6ca3bcd1c484a0b38e6bb9cefdea67d342223"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/chrome.png",
+      "output": "public/assets/interfaces/chrome.png",
+      "blobSha": "2b567b38b19a578d147c1094f69c6babfdb3ffb0"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/hero_icons.png",
+      "output": "public/assets/interfaces/hero_icons.png",
+      "blobSha": "342eec806e87d870ba129377d991b44bea65670f"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/icons.png",
+      "output": "public/assets/interfaces/icons.png",
+      "blobSha": "922bc66762f6e231e2dac10ca776fec8d275ecac"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/large_buffs.png",
+      "output": "public/assets/interfaces/large_buffs.png",
+      "blobSha": "0229db9a492a3c297937e6d4429005e82556a8a6"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/locked_badge.png",
+      "output": "public/assets/interfaces/locked_badge.png",
+      "blobSha": "0468fbfae61cd6ca43533e1392c60d4da44c3327"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/menu_button.png",
+      "output": "public/assets/interfaces/menu_button.png",
+      "blobSha": "523263964aac3b4be9618a6cb6e4f9901c3bb566"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/menu_pane.png",
+      "output": "public/assets/interfaces/menu_pane.png",
+      "blobSha": "84c1f07ba0978c5a558cfcfd89184bd41d7eb3b0"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/radial_menu.png",
+      "output": "public/assets/interfaces/radial_menu.png",
+      "blobSha": "0f199c41f523348195427c74cdb25fa2624fad3e"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/shadow.png",
+      "output": "public/assets/interfaces/shadow.png",
+      "blobSha": "71cb911d151657679ab7776b6dc7862e6b19d7c0"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/status_pane.png",
+      "output": "public/assets/interfaces/status_pane.png",
+      "blobSha": "6d30faf732656961cd93bcad1bd245ba59f35cd5"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/surface.png",
+      "output": "public/assets/interfaces/surface.png",
+      "blobSha": "652a2e83a42b4b4d145775821ad0781353f82441"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/talent_button.png",
+      "output": "public/assets/interfaces/talent_button.png",
+      "blobSha": "4de91111fa64e6f5bd3264a5fcf6e75490402e1c"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/talent_icons.png",
+      "output": "public/assets/interfaces/talent_icons.png",
+      "blobSha": "d4cbc2c19b539ad73dd774123f8a7ec42e9c07b8"
+    },
+    {
+      "source": "core/src/main/assets/interfaces/toolbar.png",
+      "output": "public/assets/interfaces/toolbar.png",
+      "blobSha": "0f5d79e9240b8d27f9a32b4afe261b6f0250f7db"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors.properties",
+      "output": "public/assets/messages/actors/actors.properties",
+      "blobSha": "29892cf447b87cc766af6018b3ec09014ae0bafb"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_be.properties",
+      "output": "public/assets/messages/actors/actors_be.properties",
+      "blobSha": "df4d44a1a34da2f191aa1d395a6e7fd7a0163879"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_cs.properties",
+      "output": "public/assets/messages/actors/actors_cs.properties",
+      "blobSha": "993d75bc1c32722abc7a209abd9f86cd1e6aa082"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_de.properties",
+      "output": "public/assets/messages/actors/actors_de.properties",
+      "blobSha": "9fca29f82b71b15bbb3d67b567738a226b3c8e29"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_el.properties",
+      "output": "public/assets/messages/actors/actors_el.properties",
+      "blobSha": "a5ce49f068c77d23b5fb3093b1e215fd7cff2839"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_eo.properties",
+      "output": "public/assets/messages/actors/actors_eo.properties",
+      "blobSha": "4bc733d5733046e6738e3b180669bd0f30610f4c"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_es.properties",
+      "output": "public/assets/messages/actors/actors_es.properties",
+      "blobSha": "bb6d16dce7ade7e2d0b849ced183dee199380a73"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_fr.properties",
+      "output": "public/assets/messages/actors/actors_fr.properties",
+      "blobSha": "5254323b2aa96adc1994b43de650e69ce9556b15"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_hu.properties",
+      "output": "public/assets/messages/actors/actors_hu.properties",
+      "blobSha": "05a791174713b034e9c37a9bcee60565c5af91b6"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_in.properties",
+      "output": "public/assets/messages/actors/actors_in.properties",
+      "blobSha": "2a21a76e4026cc887e25f04a9a2b11c93019837d"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_it.properties",
+      "output": "public/assets/messages/actors/actors_it.properties",
+      "blobSha": "28c07f029f8869a31963d4c3be4f6a053740d9c3"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_ja.properties",
+      "output": "public/assets/messages/actors/actors_ja.properties",
+      "blobSha": "68f08f1d9f0d2be79ec82ee683bb37fcc3b02dd9"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_ko.properties",
+      "output": "public/assets/messages/actors/actors_ko.properties",
+      "blobSha": "fa656e8bd043b0dc3c1413756f030b47ff3f8247"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_nl.properties",
+      "output": "public/assets/messages/actors/actors_nl.properties",
+      "blobSha": "99c90edb9a3863842899be824397bea0a4db11f2"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_pl.properties",
+      "output": "public/assets/messages/actors/actors_pl.properties",
+      "blobSha": "a125d92ae0527bc436aa8ca0efbab6e99d62d61e"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_pt.properties",
+      "output": "public/assets/messages/actors/actors_pt.properties",
+      "blobSha": "373ecc2bfc212fff98421f99d9c1470548f08ac3"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_ru.properties",
+      "output": "public/assets/messages/actors/actors_ru.properties",
+      "blobSha": "43b5c5af4fc144d01517920e12d220356769ed77"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_sv.properties",
+      "output": "public/assets/messages/actors/actors_sv.properties",
+      "blobSha": "59723576a0b800c1723d01854e3580bd1e631d31"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_tr.properties",
+      "output": "public/assets/messages/actors/actors_tr.properties",
+      "blobSha": "8d8e47e330390583ab72aeb546a03b1dc78c1322"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_uk.properties",
+      "output": "public/assets/messages/actors/actors_uk.properties",
+      "blobSha": "8a8d87012fc29382834ba7de81bb3b1f3d8e2ba1"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_vi.properties",
+      "output": "public/assets/messages/actors/actors_vi.properties",
+      "blobSha": "4659b40f6b0b0e3def41ac251bb35dae3bf19b41"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_zh-hant.properties",
+      "output": "public/assets/messages/actors/actors_zh-hant.properties",
+      "blobSha": "45b7e8d432658af7d33aef58679b70560307c4e9"
+    },
+    {
+      "source": "core/src/main/assets/messages/actors/actors_zh.properties",
+      "output": "public/assets/messages/actors/actors_zh.properties",
+      "blobSha": "84c3decb3ade3b20a5a4b293bca78600c19a62ca"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items.properties",
+      "output": "public/assets/messages/items/items.properties",
+      "blobSha": "8e40d94ff0d039a421cd4e666f59679b31204faa"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_be.properties",
+      "output": "public/assets/messages/items/items_be.properties",
+      "blobSha": "36df369e1d09c45c927b8bfd00e9a314b172b85b"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_cs.properties",
+      "output": "public/assets/messages/items/items_cs.properties",
+      "blobSha": "74b32ad8a4f03c40d19394eff851d535ff797644"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_de.properties",
+      "output": "public/assets/messages/items/items_de.properties",
+      "blobSha": "fd1c65b05bd9ae126999c28920e491b143171497"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_el.properties",
+      "output": "public/assets/messages/items/items_el.properties",
+      "blobSha": "13b23f6ed0acb2eb87c44f55281d0188aa9a3af6"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_eo.properties",
+      "output": "public/assets/messages/items/items_eo.properties",
+      "blobSha": "273994736281c6a874e149ed0e6437cbea77fcd2"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_es.properties",
+      "output": "public/assets/messages/items/items_es.properties",
+      "blobSha": "e606b44657fa9192d86dc4510961bb2d6cef78a7"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_fr.properties",
+      "output": "public/assets/messages/items/items_fr.properties",
+      "blobSha": "1b5ace412fa53211c2de935f78a13af5a76d18be"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_hu.properties",
+      "output": "public/assets/messages/items/items_hu.properties",
+      "blobSha": "69e99404cfd2e1f09a4767dd4ae235105693a863"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_in.properties",
+      "output": "public/assets/messages/items/items_in.properties",
+      "blobSha": "c5f740300a2d44a4fa25ea8e96e082d4e6138c82"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_it.properties",
+      "output": "public/assets/messages/items/items_it.properties",
+      "blobSha": "0a512ed7b0a7e6817f4747a1eb2e056f0589a540"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_ja.properties",
+      "output": "public/assets/messages/items/items_ja.properties",
+      "blobSha": "69c36a485e38e842750ad30a4e799b5b5937e2b6"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_ko.properties",
+      "output": "public/assets/messages/items/items_ko.properties",
+      "blobSha": "71b96e2722c40f9a49c876a6164bfebbcbafa69d"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_nl.properties",
+      "output": "public/assets/messages/items/items_nl.properties",
+      "blobSha": "6282e93e8a0ad7389d26ef7637fd83478135704c"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_pl.properties",
+      "output": "public/assets/messages/items/items_pl.properties",
+      "blobSha": "b01e46a0d5e876c682229260ab274f9191b86ee7"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_pt.properties",
+      "output": "public/assets/messages/items/items_pt.properties",
+      "blobSha": "7f08cb2b0f98c2d2ed411612165010bee68c8487"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_ru.properties",
+      "output": "public/assets/messages/items/items_ru.properties",
+      "blobSha": "c3591033198bfbef4f570e3bc01bdb5c5a4b0318"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_sv.properties",
+      "output": "public/assets/messages/items/items_sv.properties",
+      "blobSha": "ca51e510b28848abf17aa2e2b1d9b825688d0ca9"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_tr.properties",
+      "output": "public/assets/messages/items/items_tr.properties",
+      "blobSha": "fff783eb45b80e23e312e86069b0bdcc08df34cb"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_uk.properties",
+      "output": "public/assets/messages/items/items_uk.properties",
+      "blobSha": "d467a3337c864067b104d42911b35a87f05e42e8"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_vi.properties",
+      "output": "public/assets/messages/items/items_vi.properties",
+      "blobSha": "8cde41f08dad2dfe84d373fe1cf37d68b8dfbfa3"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_zh-hant.properties",
+      "output": "public/assets/messages/items/items_zh-hant.properties",
+      "blobSha": "1b9ba514a38066ff0829dbfb9e0c61bbc0cf886a"
+    },
+    {
+      "source": "core/src/main/assets/messages/items/items_zh.properties",
+      "output": "public/assets/messages/items/items_zh.properties",
+      "blobSha": "610ac8980059522f251dc860d92de5cb1cb7536e"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal.properties",
+      "output": "public/assets/messages/journal/journal.properties",
+      "blobSha": "b2c0167fc2cfe27e9eb738c6cf930e5fe27c6917"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_be.properties",
+      "output": "public/assets/messages/journal/journal_be.properties",
+      "blobSha": "545e25269d894481800035bdccc1bae89a399819"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_cs.properties",
+      "output": "public/assets/messages/journal/journal_cs.properties",
+      "blobSha": "9af202a965ff55b331f74f403c4cccba19a791bb"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_de.properties",
+      "output": "public/assets/messages/journal/journal_de.properties",
+      "blobSha": "7452f60e145a857bcab91112bb25243f0f9d277e"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_el.properties",
+      "output": "public/assets/messages/journal/journal_el.properties",
+      "blobSha": "7390d1f00f1beb7774f606ee5ea7dc389e2950de"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_eo.properties",
+      "output": "public/assets/messages/journal/journal_eo.properties",
+      "blobSha": "9835e6277d6a72b4f485ca2b0348c0efc4e17146"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_es.properties",
+      "output": "public/assets/messages/journal/journal_es.properties",
+      "blobSha": "0edd1883a385a510c6b48338b96d3772e24588d8"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_fr.properties",
+      "output": "public/assets/messages/journal/journal_fr.properties",
+      "blobSha": "3a47e0762843685f15db75197dd97b2b035d8d93"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_hu.properties",
+      "output": "public/assets/messages/journal/journal_hu.properties",
+      "blobSha": "9ce92646193e842c95a54050bbda5eda32aebe0a"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_in.properties",
+      "output": "public/assets/messages/journal/journal_in.properties",
+      "blobSha": "0fe738eb0e5c35f2d9f157d449d51e1d3406e3ae"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_it.properties",
+      "output": "public/assets/messages/journal/journal_it.properties",
+      "blobSha": "5d901533c32400a874e659d8893eb9996e0876b9"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_ja.properties",
+      "output": "public/assets/messages/journal/journal_ja.properties",
+      "blobSha": "ec23450e805c4127586c76c6a4b84b2cd3c616da"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_ko.properties",
+      "output": "public/assets/messages/journal/journal_ko.properties",
+      "blobSha": "c25bfe37fce843a6ce0d52496d9135c2f34bf7d1"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_nl.properties",
+      "output": "public/assets/messages/journal/journal_nl.properties",
+      "blobSha": "cf094f214b43c5a7ce4d1e5e55fdbc3e34d64179"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_pl.properties",
+      "output": "public/assets/messages/journal/journal_pl.properties",
+      "blobSha": "4b79c0d95262ac05af7bde16e1dfeb8181d289ff"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_pt.properties",
+      "output": "public/assets/messages/journal/journal_pt.properties",
+      "blobSha": "9d5fda850fa8a485b18a45e8295b0965bd6d9df8"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_ru.properties",
+      "output": "public/assets/messages/journal/journal_ru.properties",
+      "blobSha": "de2cec051890b13405663a4699e317200284c829"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_sv.properties",
+      "output": "public/assets/messages/journal/journal_sv.properties",
+      "blobSha": "c5881a9da1a2633169d982ba2fff5429f523d587"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_tr.properties",
+      "output": "public/assets/messages/journal/journal_tr.properties",
+      "blobSha": "1770cbb869d48599b1623c3e7b048886192baec1"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_uk.properties",
+      "output": "public/assets/messages/journal/journal_uk.properties",
+      "blobSha": "11282e50f21f46a05e998f84b5b2dd22beec2830"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_vi.properties",
+      "output": "public/assets/messages/journal/journal_vi.properties",
+      "blobSha": "29706209ac882e2ca6e3be5a0b8b350581d882e5"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_zh-hant.properties",
+      "output": "public/assets/messages/journal/journal_zh-hant.properties",
+      "blobSha": "ae4c42ae29aa5be72e7f19fa8da08e88fa599c7a"
+    },
+    {
+      "source": "core/src/main/assets/messages/journal/journal_zh.properties",
+      "output": "public/assets/messages/journal/journal_zh.properties",
+      "blobSha": "d17fe3762e879669a7cfb121158c2d8acd73d7e7"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels.properties",
+      "output": "public/assets/messages/levels/levels.properties",
+      "blobSha": "cd5c8e158d36041296653f5325b77ba46b8a54b9"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_be.properties",
+      "output": "public/assets/messages/levels/levels_be.properties",
+      "blobSha": "0fc062c54d291d0c3414d713a7c1b1467a72641e"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_cs.properties",
+      "output": "public/assets/messages/levels/levels_cs.properties",
+      "blobSha": "ea8da49f960cf1b57c8daee719cf6ad3cc4cf089"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_de.properties",
+      "output": "public/assets/messages/levels/levels_de.properties",
+      "blobSha": "9fa3130809e460803e0de6a03e76ad6a972c53c4"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_el.properties",
+      "output": "public/assets/messages/levels/levels_el.properties",
+      "blobSha": "9c6e9d4861f89fcb1b10e11afa753d83ab24cb35"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_eo.properties",
+      "output": "public/assets/messages/levels/levels_eo.properties",
+      "blobSha": "b107ff54f5fc0a9a322c2e66bbecfb587d69d82b"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_es.properties",
+      "output": "public/assets/messages/levels/levels_es.properties",
+      "blobSha": "220813ef19979910b012ea7534a16d5a49b32bfd"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_fr.properties",
+      "output": "public/assets/messages/levels/levels_fr.properties",
+      "blobSha": "c61b3f95f70f408b7c34c9807872982031815393"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_hu.properties",
+      "output": "public/assets/messages/levels/levels_hu.properties",
+      "blobSha": "136cb768a5e546c342bbd1482b81c6dd71908996"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_in.properties",
+      "output": "public/assets/messages/levels/levels_in.properties",
+      "blobSha": "48720baf91d87eaf730b1c03aa51c51b121ec7a9"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_it.properties",
+      "output": "public/assets/messages/levels/levels_it.properties",
+      "blobSha": "d9f018b2e86356a778aa7360d39d08d5fbbe53ad"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_ja.properties",
+      "output": "public/assets/messages/levels/levels_ja.properties",
+      "blobSha": "1f7550aed210efe23f8ecbda4f427b90cdb9faf3"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_ko.properties",
+      "output": "public/assets/messages/levels/levels_ko.properties",
+      "blobSha": "4575b3287049c57e5bd415d7eb207603eecfe5e0"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_nl.properties",
+      "output": "public/assets/messages/levels/levels_nl.properties",
+      "blobSha": "0e164d4232fcb837fe866fd503a03d07401eb50e"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_pl.properties",
+      "output": "public/assets/messages/levels/levels_pl.properties",
+      "blobSha": "147d277f594259049aa40dbc53cd19e2bbc081f0"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_pt.properties",
+      "output": "public/assets/messages/levels/levels_pt.properties",
+      "blobSha": "a9b812b5053099aa0c50621a08e5bf1a017d6288"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_ru.properties",
+      "output": "public/assets/messages/levels/levels_ru.properties",
+      "blobSha": "28c467c2a966cb75db3ad035f2dfb4167c61e14e"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_sv.properties",
+      "output": "public/assets/messages/levels/levels_sv.properties",
+      "blobSha": "97280d05c2f2e40cdbffde6d3ca9919b2d2c96fe"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_tr.properties",
+      "output": "public/assets/messages/levels/levels_tr.properties",
+      "blobSha": "696e70545902324b99e991d92638d88440e57fa1"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_uk.properties",
+      "output": "public/assets/messages/levels/levels_uk.properties",
+      "blobSha": "6b6a88ca396e97aaa241e35e9621b1a302cc88cb"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_vi.properties",
+      "output": "public/assets/messages/levels/levels_vi.properties",
+      "blobSha": "cd5e2fefc81c7b34ca8aa6b422a6b4c432423313"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_zh-hant.properties",
+      "output": "public/assets/messages/levels/levels_zh-hant.properties",
+      "blobSha": "3c5471ae85469a55458f083d57984f86866e6e66"
+    },
+    {
+      "source": "core/src/main/assets/messages/levels/levels_zh.properties",
+      "output": "public/assets/messages/levels/levels_zh.properties",
+      "blobSha": "d29719e8e936bdbc3a56410d535b92764dd42bc9"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc.properties",
+      "output": "public/assets/messages/misc/misc.properties",
+      "blobSha": "aee73afac5661d2b3f28d6493819925c4dd07a70"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_be.properties",
+      "output": "public/assets/messages/misc/misc_be.properties",
+      "blobSha": "d72408543c70d96fab050ada83c5dc9930c7c5c4"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_cs.properties",
+      "output": "public/assets/messages/misc/misc_cs.properties",
+      "blobSha": "0995230cae36faae74573200a84df2d65096c861"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_de.properties",
+      "output": "public/assets/messages/misc/misc_de.properties",
+      "blobSha": "00cbcc8b068a826f22e2816552461e339353d1ab"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_el.properties",
+      "output": "public/assets/messages/misc/misc_el.properties",
+      "blobSha": "4deaad135df387a835d5a7bcf222f669198c7a4b"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_eo.properties",
+      "output": "public/assets/messages/misc/misc_eo.properties",
+      "blobSha": "2a889179c24895605e14cd77254a9fc7c1df81d7"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_es.properties",
+      "output": "public/assets/messages/misc/misc_es.properties",
+      "blobSha": "5f744f15ae05bb47c78a50c5e7237fe1a76b9417"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_fr.properties",
+      "output": "public/assets/messages/misc/misc_fr.properties",
+      "blobSha": "cd7d9abc7334439723d0f405d972dcc7f3372db2"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_hu.properties",
+      "output": "public/assets/messages/misc/misc_hu.properties",
+      "blobSha": "7887642253d4336def2ec07293e7dce8df3e7469"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_in.properties",
+      "output": "public/assets/messages/misc/misc_in.properties",
+      "blobSha": "5b51ff5a863d16c4266e59d157e8879312055bd2"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_it.properties",
+      "output": "public/assets/messages/misc/misc_it.properties",
+      "blobSha": "9ada1ead2a8b96d862de25f2f7d27bf1af2e3c13"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_ja.properties",
+      "output": "public/assets/messages/misc/misc_ja.properties",
+      "blobSha": "ed478bb0bf4ebbf386fafcbafbcaa900c613df93"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_ko.properties",
+      "output": "public/assets/messages/misc/misc_ko.properties",
+      "blobSha": "603de782c769977476dd0a5ce78b80e86eba35b1"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_nl.properties",
+      "output": "public/assets/messages/misc/misc_nl.properties",
+      "blobSha": "876721c491c63b85089f2f3ca835003574111540"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_pl.properties",
+      "output": "public/assets/messages/misc/misc_pl.properties",
+      "blobSha": "e14f6a7888eb5cc6f1ed830d27a41b63defcf12b"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_pt.properties",
+      "output": "public/assets/messages/misc/misc_pt.properties",
+      "blobSha": "434581a32caf1ac82472d94c8ad9331923368f7d"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_ru.properties",
+      "output": "public/assets/messages/misc/misc_ru.properties",
+      "blobSha": "c3854f3492be970900af218c3387bdac8fdec8e4"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_sv.properties",
+      "output": "public/assets/messages/misc/misc_sv.properties",
+      "blobSha": "e3136492c74fc8eb8ec33afa0ea149f9ddc557a7"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_tr.properties",
+      "output": "public/assets/messages/misc/misc_tr.properties",
+      "blobSha": "2eaa1bd3212734653b723406d5c06b1deff3e3a4"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_uk.properties",
+      "output": "public/assets/messages/misc/misc_uk.properties",
+      "blobSha": "199b0be0dba420eeb6f399a9e9f2849d2dfb3735"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_vi.properties",
+      "output": "public/assets/messages/misc/misc_vi.properties",
+      "blobSha": "d8a48944136a52a7fd5477d5ee1e326f5b633de5"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_zh-hant.properties",
+      "output": "public/assets/messages/misc/misc_zh-hant.properties",
+      "blobSha": "9a379bf8d2b33ce4f886752c8067225d0d65bf6a"
+    },
+    {
+      "source": "core/src/main/assets/messages/misc/misc_zh.properties",
+      "output": "public/assets/messages/misc/misc_zh.properties",
+      "blobSha": "3cd838c797f70a3355b87a8972b2ae9ad535600a"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants.properties",
+      "output": "public/assets/messages/plants/plants.properties",
+      "blobSha": "96a9b26a3468e00169dbeda3f3c8bdded224c946"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_be.properties",
+      "output": "public/assets/messages/plants/plants_be.properties",
+      "blobSha": "ce867a76048c87790a6cd3a618054d09955b23d2"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_cs.properties",
+      "output": "public/assets/messages/plants/plants_cs.properties",
+      "blobSha": "f93ad72d8b02f62e51a9122d5ae0bf4b0f0b3384"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_de.properties",
+      "output": "public/assets/messages/plants/plants_de.properties",
+      "blobSha": "40acfb180a8caf58d3e2c902ff410cd3995915b6"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_el.properties",
+      "output": "public/assets/messages/plants/plants_el.properties",
+      "blobSha": "bde84045904fb8ac02c2093b2f2877bee7098df6"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_eo.properties",
+      "output": "public/assets/messages/plants/plants_eo.properties",
+      "blobSha": "875e5b700fcbec4898fee20ed301c66363d2e5a8"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_es.properties",
+      "output": "public/assets/messages/plants/plants_es.properties",
+      "blobSha": "9c9d2e58383995e03357d8ea75a84dbd6473e786"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_fr.properties",
+      "output": "public/assets/messages/plants/plants_fr.properties",
+      "blobSha": "6d32800f1c61c45b73c9baa483f0ec6a879b853c"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_hu.properties",
+      "output": "public/assets/messages/plants/plants_hu.properties",
+      "blobSha": "1889b65a2bbe251d3944f0fa265c7f7da8bb71e5"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_in.properties",
+      "output": "public/assets/messages/plants/plants_in.properties",
+      "blobSha": "74ca2c0f93b2805de321ec96f740079bc24464dc"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_it.properties",
+      "output": "public/assets/messages/plants/plants_it.properties",
+      "blobSha": "87d2349246ed5ebf9f7f14f3ea9bd3d066b78a12"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_ja.properties",
+      "output": "public/assets/messages/plants/plants_ja.properties",
+      "blobSha": "a3b61476dfdbca5a5c1e0d3c782075802025917b"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_ko.properties",
+      "output": "public/assets/messages/plants/plants_ko.properties",
+      "blobSha": "68d6d274f29451ca2c2d72a223d4c947eef8ab7f"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_nl.properties",
+      "output": "public/assets/messages/plants/plants_nl.properties",
+      "blobSha": "3dcc96bcaf1d53aaf5e4142fd09d7e9584155fc4"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_pl.properties",
+      "output": "public/assets/messages/plants/plants_pl.properties",
+      "blobSha": "faf3cb2897f6e0902a53c4b55cc45c5966562aa5"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_pt.properties",
+      "output": "public/assets/messages/plants/plants_pt.properties",
+      "blobSha": "52fd13f3f9dba257f45c33871989514e2564e170"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_ru.properties",
+      "output": "public/assets/messages/plants/plants_ru.properties",
+      "blobSha": "a550f40caae0e33ae5ea92947e0d1910b76c25b9"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_sv.properties",
+      "output": "public/assets/messages/plants/plants_sv.properties",
+      "blobSha": "7b33dc8f65ae995ee9fd87ac515d2e168cc31877"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_tr.properties",
+      "output": "public/assets/messages/plants/plants_tr.properties",
+      "blobSha": "2154f3f2b09e4890f2acd7b99f67c47f9b33aabb"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_uk.properties",
+      "output": "public/assets/messages/plants/plants_uk.properties",
+      "blobSha": "641b4926b2f2f99fe0dddd20e921e6172525b95d"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_vi.properties",
+      "output": "public/assets/messages/plants/plants_vi.properties",
+      "blobSha": "28944c803a3f2a5ff953d2e5b3f695957cdc510c"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_zh-hant.properties",
+      "output": "public/assets/messages/plants/plants_zh-hant.properties",
+      "blobSha": "15294fa2ef2ee4cfb481530278d758a692fa534e"
+    },
+    {
+      "source": "core/src/main/assets/messages/plants/plants_zh.properties",
+      "output": "public/assets/messages/plants/plants_zh.properties",
+      "blobSha": "9e424b5ea996ac4508369be2ec5cece803fb60ab"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes.properties",
+      "output": "public/assets/messages/scenes/scenes.properties",
+      "blobSha": "b899063ce0eafa378b2874382f17784ae3018658"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_be.properties",
+      "output": "public/assets/messages/scenes/scenes_be.properties",
+      "blobSha": "43a092d9e68a99931dbc880e7b3426201d510efd"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_cs.properties",
+      "output": "public/assets/messages/scenes/scenes_cs.properties",
+      "blobSha": "7e1620185d82c7600058f80057dce1d8ed1b9770"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_de.properties",
+      "output": "public/assets/messages/scenes/scenes_de.properties",
+      "blobSha": "94729cfdc967b05724329c0676bf6a5bc1ec6a2b"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_el.properties",
+      "output": "public/assets/messages/scenes/scenes_el.properties",
+      "blobSha": "c80e91fee0fa31f692f2060387536a1a8f226a86"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_eo.properties",
+      "output": "public/assets/messages/scenes/scenes_eo.properties",
+      "blobSha": "49284f67576e787e5771442d3a16b1acd68574bf"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_es.properties",
+      "output": "public/assets/messages/scenes/scenes_es.properties",
+      "blobSha": "7a2b508f1719a6ffb4c79ab205ec076035529401"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_fr.properties",
+      "output": "public/assets/messages/scenes/scenes_fr.properties",
+      "blobSha": "bf80b59ec28a9a1bb346e759477672d1b7fcf537"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_hu.properties",
+      "output": "public/assets/messages/scenes/scenes_hu.properties",
+      "blobSha": "1db740976c1d6b21534ea758326313396f438c51"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_in.properties",
+      "output": "public/assets/messages/scenes/scenes_in.properties",
+      "blobSha": "88165c0c0dfd02c56a99bf4dfef3ee5dc2cc5fca"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_it.properties",
+      "output": "public/assets/messages/scenes/scenes_it.properties",
+      "blobSha": "ca00a34f877d84a949f804d1843b72b86ddfb9c5"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_ja.properties",
+      "output": "public/assets/messages/scenes/scenes_ja.properties",
+      "blobSha": "d3991b664628d1cf79b56b417b880fd8dae9fdd8"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_ko.properties",
+      "output": "public/assets/messages/scenes/scenes_ko.properties",
+      "blobSha": "2f1e0ad8d04ef856e7e4fa5a93e7f75609ed142e"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_nl.properties",
+      "output": "public/assets/messages/scenes/scenes_nl.properties",
+      "blobSha": "aad9eda867e18733e95ba10b3750c2c82e7a8d59"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_pl.properties",
+      "output": "public/assets/messages/scenes/scenes_pl.properties",
+      "blobSha": "84da6feb4938d68397bb233117127f214b82a5df"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_pt.properties",
+      "output": "public/assets/messages/scenes/scenes_pt.properties",
+      "blobSha": "52949d035b5df5142af71d226a345134301494c9"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_ru.properties",
+      "output": "public/assets/messages/scenes/scenes_ru.properties",
+      "blobSha": "f8ffadd961d92925fc9588547a337a1af66682dd"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_sv.properties",
+      "output": "public/assets/messages/scenes/scenes_sv.properties",
+      "blobSha": "20e829ce8e25a1f757f88f6768c7fbd60aa80c43"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_tr.properties",
+      "output": "public/assets/messages/scenes/scenes_tr.properties",
+      "blobSha": "765feafb19ba94db5f8b7d6b6c36b39dcb9c3aaa"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_uk.properties",
+      "output": "public/assets/messages/scenes/scenes_uk.properties",
+      "blobSha": "89dc99bc989285f1b3536fb0c7599a5692bb4713"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_vi.properties",
+      "output": "public/assets/messages/scenes/scenes_vi.properties",
+      "blobSha": "fb50c4ff9be55c771909112101832c3bb79d812e"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_zh-hant.properties",
+      "output": "public/assets/messages/scenes/scenes_zh-hant.properties",
+      "blobSha": "ad0088ca31d133b234780fc4a9cef8451b3db500"
+    },
+    {
+      "source": "core/src/main/assets/messages/scenes/scenes_zh.properties",
+      "output": "public/assets/messages/scenes/scenes_zh.properties",
+      "blobSha": "4b2b7159fcad8c03e7dfd9392b3a93a07517295f"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui.properties",
+      "output": "public/assets/messages/ui/ui.properties",
+      "blobSha": "80667fea4f747419267e59e1ffaf3206a8fa9faa"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_be.properties",
+      "output": "public/assets/messages/ui/ui_be.properties",
+      "blobSha": "ec0a3d5d884822871d5883743e74d74a5ea46f46"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_cs.properties",
+      "output": "public/assets/messages/ui/ui_cs.properties",
+      "blobSha": "c358a7ab678eb591f4e512c5a3cff7e0e7c6c03a"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_de.properties",
+      "output": "public/assets/messages/ui/ui_de.properties",
+      "blobSha": "2a663f8882eaea7e8e817a68b379fafcbee2afc3"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_el.properties",
+      "output": "public/assets/messages/ui/ui_el.properties",
+      "blobSha": "53bc20ceb85922fe1bb66deec419ac23a8c6847e"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_eo.properties",
+      "output": "public/assets/messages/ui/ui_eo.properties",
+      "blobSha": "8353137f038e70d47ff915e2ba247ef2c4608f37"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_es.properties",
+      "output": "public/assets/messages/ui/ui_es.properties",
+      "blobSha": "dcfe08daa12a50d80101c4712f3814846b40195c"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_fr.properties",
+      "output": "public/assets/messages/ui/ui_fr.properties",
+      "blobSha": "16574d089d1659f52cffd5b5cd27dbe5f5abe31f"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_hu.properties",
+      "output": "public/assets/messages/ui/ui_hu.properties",
+      "blobSha": "88cec34173471496b1eb74afc318f6d8c213cd64"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_in.properties",
+      "output": "public/assets/messages/ui/ui_in.properties",
+      "blobSha": "a5e8a9bd9e0f31666e4da7c44ef82b8a4eb2bbdd"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_it.properties",
+      "output": "public/assets/messages/ui/ui_it.properties",
+      "blobSha": "9a38216cbe70fcd03b43fdb227f34e8e9d7dc050"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_ja.properties",
+      "output": "public/assets/messages/ui/ui_ja.properties",
+      "blobSha": "1e8e1ca3c87be2c7ec2b2ebb275967bf50be1e7e"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_ko.properties",
+      "output": "public/assets/messages/ui/ui_ko.properties",
+      "blobSha": "4bb23c436751671cd81322245afc0a16ae2f2d64"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_nl.properties",
+      "output": "public/assets/messages/ui/ui_nl.properties",
+      "blobSha": "116055f8f65ddb195b5490b5b64f283c1c22c1ef"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_pl.properties",
+      "output": "public/assets/messages/ui/ui_pl.properties",
+      "blobSha": "840221bf8d365fd8554d15c88c69d0293dc1d297"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_pt.properties",
+      "output": "public/assets/messages/ui/ui_pt.properties",
+      "blobSha": "03a8a002db95f549f97b56ad7609348a02fe4da1"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_ru.properties",
+      "output": "public/assets/messages/ui/ui_ru.properties",
+      "blobSha": "99d3b5e331085e5206b1a4fd865071987e84c8f9"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_sv.properties",
+      "output": "public/assets/messages/ui/ui_sv.properties",
+      "blobSha": "72b17682799bb69669f30acee8c923d132cc7755"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_tr.properties",
+      "output": "public/assets/messages/ui/ui_tr.properties",
+      "blobSha": "6e766f82d832840107c33fd00533e4477c5f0732"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_uk.properties",
+      "output": "public/assets/messages/ui/ui_uk.properties",
+      "blobSha": "4002b26ff9eed2274b1889bf70b3349e6bfaba61"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_vi.properties",
+      "output": "public/assets/messages/ui/ui_vi.properties",
+      "blobSha": "2d4fe9c9162a2229b67bb21d302a6d85156eec47"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_zh-hant.properties",
+      "output": "public/assets/messages/ui/ui_zh-hant.properties",
+      "blobSha": "1f01e4fb92d13421065e75272b76a2b775dd37ac"
+    },
+    {
+      "source": "core/src/main/assets/messages/ui/ui_zh.properties",
+      "output": "public/assets/messages/ui/ui_zh.properties",
+      "blobSha": "e78688fe95f710253bec3712a3a66117aca34cb1"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows.properties",
+      "output": "public/assets/messages/windows/windows.properties",
+      "blobSha": "5ecc9aeb3a78c88b3da3ba50f4d30b0d7ad080a7"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_be.properties",
+      "output": "public/assets/messages/windows/windows_be.properties",
+      "blobSha": "e9af2546854af5c4c61f6abb4abd69a289c93cac"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_cs.properties",
+      "output": "public/assets/messages/windows/windows_cs.properties",
+      "blobSha": "b8178a3d96d34606c52012d02415ff37e33a5223"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_de.properties",
+      "output": "public/assets/messages/windows/windows_de.properties",
+      "blobSha": "454b17f52bff1609dbdfe557eb6356b7f19a9f17"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_el.properties",
+      "output": "public/assets/messages/windows/windows_el.properties",
+      "blobSha": "550c986a46d767045055af1abdaa209481142c38"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_eo.properties",
+      "output": "public/assets/messages/windows/windows_eo.properties",
+      "blobSha": "106203cc8e633ceec9eb608f8c44260ae21bcdcf"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_es.properties",
+      "output": "public/assets/messages/windows/windows_es.properties",
+      "blobSha": "cfa1365774444bc5c2e8123fce84e5686bc47319"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_fr.properties",
+      "output": "public/assets/messages/windows/windows_fr.properties",
+      "blobSha": "78273597d08f92ea1a85d8d63a089c121d5e9905"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_hu.properties",
+      "output": "public/assets/messages/windows/windows_hu.properties",
+      "blobSha": "1e3438cb2a7c336ebca69690595ee88ba19377de"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_in.properties",
+      "output": "public/assets/messages/windows/windows_in.properties",
+      "blobSha": "b8da40cf312f660d50def0f9f8a16db0aa3effed"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_it.properties",
+      "output": "public/assets/messages/windows/windows_it.properties",
+      "blobSha": "1e3340ebd9eb8d089a44d23d57317d2ed285174f"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_ja.properties",
+      "output": "public/assets/messages/windows/windows_ja.properties",
+      "blobSha": "027ad599d72084bb7a9e7623eaaf56d55702a7a0"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_ko.properties",
+      "output": "public/assets/messages/windows/windows_ko.properties",
+      "blobSha": "acb65335bddc92805e0c1d4296be26965b99fcd8"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_nl.properties",
+      "output": "public/assets/messages/windows/windows_nl.properties",
+      "blobSha": "67640f477cb42e4b24a9b7b6c4244e08abba377a"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_pl.properties",
+      "output": "public/assets/messages/windows/windows_pl.properties",
+      "blobSha": "90d7cba0fc70c7dbea545eb29a21870240c3de08"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_pt.properties",
+      "output": "public/assets/messages/windows/windows_pt.properties",
+      "blobSha": "ae37d34fb1a93768c0d973a9daa44cca4f8575c9"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_ru.properties",
+      "output": "public/assets/messages/windows/windows_ru.properties",
+      "blobSha": "a1b4f42dd783075820c1b4770fb916b77b5ac16f"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_sv.properties",
+      "output": "public/assets/messages/windows/windows_sv.properties",
+      "blobSha": "0606132e76397592a5e87918753e78d097de5df3"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_tr.properties",
+      "output": "public/assets/messages/windows/windows_tr.properties",
+      "blobSha": "f804899bc301e3c2e3d254ba74b25925a5c334d0"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_uk.properties",
+      "output": "public/assets/messages/windows/windows_uk.properties",
+      "blobSha": "dceec29be9863c66643e27b108eaed2ed02032e9"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_vi.properties",
+      "output": "public/assets/messages/windows/windows_vi.properties",
+      "blobSha": "317fe0708bc9ad9e81d39717e89dff30276ce5ee"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_zh-hant.properties",
+      "output": "public/assets/messages/windows/windows_zh-hant.properties",
+      "blobSha": "65847a6fb1476814f668d5127e879d26b11ed17d"
+    },
+    {
+      "source": "core/src/main/assets/messages/windows/windows_zh.properties",
+      "output": "public/assets/messages/windows/windows_zh.properties",
+      "blobSha": "e47be79a2b82169ca95adcd9b71a0d8abad45dc1"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_1.ogg",
+      "output": "public/assets/music/caves_1.ogg",
+      "blobSha": "c7200f41c74d86fe623091ee2dd2298b48d6722f"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_2.ogg",
+      "output": "public/assets/music/caves_2.ogg",
+      "blobSha": "4e441545adbce5a48e4a4ee7de01ecc6d13270c2"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_3.ogg",
+      "output": "public/assets/music/caves_3.ogg",
+      "blobSha": "faed82bb064f6a35a2441e0c4a0b86c7fc802527"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_boss.ogg",
+      "output": "public/assets/music/caves_boss.ogg",
+      "blobSha": "679acd546dbdede13c83a116fe1bc61900bae2dc"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_boss_finale.ogg",
+      "output": "public/assets/music/caves_boss_finale.ogg",
+      "blobSha": "7bda05951599a408fbb6f7ac8f943ff0a5110631"
+    },
+    {
+      "source": "core/src/main/assets/music/caves_tense.ogg",
+      "output": "public/assets/music/caves_tense.ogg",
+      "blobSha": "6f6aaa0ba4b5b123f4ca50395446f7d098b8ee7a"
+    },
+    {
+      "source": "core/src/main/assets/music/city_1.ogg",
+      "output": "public/assets/music/city_1.ogg",
+      "blobSha": "d35ba09094fb48fd877e3a84829851399498015b"
+    },
+    {
+      "source": "core/src/main/assets/music/city_2.ogg",
+      "output": "public/assets/music/city_2.ogg",
+      "blobSha": "976b1bac71c9e205468a12fa6debb12712410433"
+    },
+    {
+      "source": "core/src/main/assets/music/city_3.ogg",
+      "output": "public/assets/music/city_3.ogg",
+      "blobSha": "92df2877a490ef5ad7afd7f03749511f75bb8adb"
+    },
+    {
+      "source": "core/src/main/assets/music/city_boss.ogg",
+      "output": "public/assets/music/city_boss.ogg",
+      "blobSha": "c21d54dec3245dc0c0b6a6b0b4aa177645df7f10"
+    },
+    {
+      "source": "core/src/main/assets/music/city_boss_finale.ogg",
+      "output": "public/assets/music/city_boss_finale.ogg",
+      "blobSha": "73da7bbfe2c258a961df50858c4f15d88e264ce1"
+    },
+    {
+      "source": "core/src/main/assets/music/city_tense.ogg",
+      "output": "public/assets/music/city_tense.ogg",
+      "blobSha": "162dd6430a76bad0ecbb5f636df8d3f90d9b2ee8"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_1.ogg",
+      "output": "public/assets/music/halls_1.ogg",
+      "blobSha": "67bfbce6f9813821c42f4b675d253730b47f8aff"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_2.ogg",
+      "output": "public/assets/music/halls_2.ogg",
+      "blobSha": "eea475f766d37a6cca903cb1aa546aaf9a9e60f3"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_3.ogg",
+      "output": "public/assets/music/halls_3.ogg",
+      "blobSha": "266bad256ca5e311b1a38693b9f9ee23b6c40ad1"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_boss.ogg",
+      "output": "public/assets/music/halls_boss.ogg",
+      "blobSha": "f8b04c6dbd7afd3b3794ae11fa5e39a127f2223a"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_boss_finale.ogg",
+      "output": "public/assets/music/halls_boss_finale.ogg",
+      "blobSha": "6910e426fd6d2cd257e12928205c0304db60282f"
+    },
+    {
+      "source": "core/src/main/assets/music/halls_tense.ogg",
+      "output": "public/assets/music/halls_tense.ogg",
+      "blobSha": "5f5c23942cfd4eb11c43bb0865fcd134e007e5ad"
+    },
+    {
+      "source": "core/src/main/assets/music/prison_1.ogg",
+      "output": "public/assets/music/prison_1.ogg",
+      "blobSha": "861a96a457a3c9ecd1a1831395b65ba373feefc5"
+    },
+    {
+      "source": "core/src/main/assets/music/prison_2.ogg",
+      "output": "public/assets/music/prison_2.ogg",
+      "blobSha": "397cee6ee2f666651d19993293707f3fd144e8df"
+    },
+    {
+      "source": "core/src/main/assets/music/prison_3.ogg",
+      "output": "public/assets/music/prison_3.ogg",
+      "blobSha": "c10a239f01c8d1272b37be77fa93004a15b4f677"
+    },
+    {
+      "source": "core/src/main/assets/music/prison_boss.ogg",
+      "output": "public/assets/music/prison_boss.ogg",
+      "blobSha": "a1b133dd66bb375e8d8e359a0a8944b7a172e546"
+    },
+    {
+      "source": "core/src/main/assets/music/prison_tense.ogg",
+      "output": "public/assets/music/prison_tense.ogg",
+      "blobSha": "c0083926c0c867bae398b91aaf0384fd602ac669"
+    },
+    {
+      "source": "core/src/main/assets/music/sewers_1.ogg",
+      "output": "public/assets/music/sewers_1.ogg",
+      "blobSha": "beb094c2d83d0c7a1afdc6c4ef3cc863ce864405"
+    },
+    {
+      "source": "core/src/main/assets/music/sewers_2.ogg",
+      "output": "public/assets/music/sewers_2.ogg",
+      "blobSha": "5471c6f75e693b5fbde6b261ecfb6e1374cb63fe"
+    },
+    {
+      "source": "core/src/main/assets/music/sewers_3.ogg",
+      "output": "public/assets/music/sewers_3.ogg",
+      "blobSha": "554c482ae7ef0b487eaee5af33ba75054be94215"
+    },
+    {
+      "source": "core/src/main/assets/music/sewers_boss.ogg",
+      "output": "public/assets/music/sewers_boss.ogg",
+      "blobSha": "f7b4bbcfb48592fca927ebc982b5662e361aa3ee"
+    },
+    {
+      "source": "core/src/main/assets/music/sewers_tense.ogg",
+      "output": "public/assets/music/sewers_tense.ogg",
+      "blobSha": "8720166acc56eb782d6f84a06ccb7d6edc55c397"
+    },
+    {
+      "source": "core/src/main/assets/music/theme_1.ogg",
+      "output": "public/assets/music/theme_1.ogg",
+      "blobSha": "06b04f8c436e7060eb0e276413007f048c6f1a32"
+    },
+    {
+      "source": "core/src/main/assets/music/theme_2.ogg",
+      "output": "public/assets/music/theme_2.ogg",
+      "blobSha": "7955e676549fef334f4f66200e7494c18b87e817"
+    },
+    {
+      "source": "core/src/main/assets/music/theme_finale.ogg",
+      "output": "public/assets/music/theme_finale.ogg",
+      "blobSha": "4fd967ab866f37e0d6d74ddfdec355e90b9d9c5a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/alert.mp3",
+      "output": "public/assets/sounds/alert.mp3",
+      "blobSha": "c6af7803e16df2eaf3116ac3bc2b6db4d6f38426"
+    },
+    {
+      "source": "core/src/main/assets/sounds/atk_crossbow.mp3",
+      "output": "public/assets/sounds/atk_crossbow.mp3",
+      "blobSha": "8f6837d5d2b476e878730fe467779f1b5cda7001"
+    },
+    {
+      "source": "core/src/main/assets/sounds/atk_spiritbow.mp3",
+      "output": "public/assets/sounds/atk_spiritbow.mp3",
+      "blobSha": "3d1a1c17cd1a04f5dbe660f472fc2ea68efea522"
+    },
+    {
+      "source": "core/src/main/assets/sounds/badge.mp3",
+      "output": "public/assets/sounds/badge.mp3",
+      "blobSha": "c022ccd857e82d75ee25d39a51397e6e69924482"
+    },
+    {
+      "source": "core/src/main/assets/sounds/beacon.mp3",
+      "output": "public/assets/sounds/beacon.mp3",
+      "blobSha": "95788635619ee20bab42f5b4e69c816ce4d39ad6"
+    },
+    {
+      "source": "core/src/main/assets/sounds/bee.mp3",
+      "output": "public/assets/sounds/bee.mp3",
+      "blobSha": "e26a0a4078bc1f190efd29e0e51e12eaf3c6455e"
+    },
+    {
+      "source": "core/src/main/assets/sounds/blast.mp3",
+      "output": "public/assets/sounds/blast.mp3",
+      "blobSha": "bd8a2ff7428f4fac6df448480175a6a60c05701b"
+    },
+    {
+      "source": "core/src/main/assets/sounds/bones.mp3",
+      "output": "public/assets/sounds/bones.mp3",
+      "blobSha": "7ec6f0a37376053a228ce97b32268e7fa86b2bd7"
+    },
+    {
+      "source": "core/src/main/assets/sounds/boss.mp3",
+      "output": "public/assets/sounds/boss.mp3",
+      "blobSha": "942bf3deafc8fad73f4643e73aac2e5850be8a1a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/burning.mp3",
+      "output": "public/assets/sounds/burning.mp3",
+      "blobSha": "c45ea9f3970b680986dc4af7d0157df6d391aaf4"
+    },
+    {
+      "source": "core/src/main/assets/sounds/chains.mp3",
+      "output": "public/assets/sounds/chains.mp3",
+      "blobSha": "d2fcf7068783ef53319bd6cf2223bec043350ed7"
+    },
+    {
+      "source": "core/src/main/assets/sounds/challenge.mp3",
+      "output": "public/assets/sounds/challenge.mp3",
+      "blobSha": "f014020fcebcaa486e9273a7771b3d8c9196dbd1"
+    },
+    {
+      "source": "core/src/main/assets/sounds/chargeup.mp3",
+      "output": "public/assets/sounds/chargeup.mp3",
+      "blobSha": "9ef43b1736d4c6a479048f0015808033a39b117a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/charms.mp3",
+      "output": "public/assets/sounds/charms.mp3",
+      "blobSha": "3212caf6ced67bd1c137f0be0dccdf85034be2b8"
+    },
+    {
+      "source": "core/src/main/assets/sounds/click.mp3",
+      "output": "public/assets/sounds/click.mp3",
+      "blobSha": "5c0728e5e6153a67cb872c3b2f673ebdabf47b5b"
+    },
+    {
+      "source": "core/src/main/assets/sounds/cursed.mp3",
+      "output": "public/assets/sounds/cursed.mp3",
+      "blobSha": "74351909cb1419d3b8c21ed0352188cffe3299ed"
+    },
+    {
+      "source": "core/src/main/assets/sounds/death.mp3",
+      "output": "public/assets/sounds/death.mp3",
+      "blobSha": "9cae7c85ffd162cdc1d7df13d62c92157834bd73"
+    },
+    {
+      "source": "core/src/main/assets/sounds/debuff.mp3",
+      "output": "public/assets/sounds/debuff.mp3",
+      "blobSha": "7aa2c05cd0291f99ded401f7cfd4dad7aafc9304"
+    },
+    {
+      "source": "core/src/main/assets/sounds/degrade.mp3",
+      "output": "public/assets/sounds/degrade.mp3",
+      "blobSha": "a2685a448c879384cec0b4935a3032fb3184a5dd"
+    },
+    {
+      "source": "core/src/main/assets/sounds/descend.mp3",
+      "output": "public/assets/sounds/descend.mp3",
+      "blobSha": "9ab56bccf11b74ba8b2587049ae142f0a2378b47"
+    },
+    {
+      "source": "core/src/main/assets/sounds/dewdrop.mp3",
+      "output": "public/assets/sounds/dewdrop.mp3",
+      "blobSha": "ad4f5cfd069c30500c56a3927f6a57ca3edd6446"
+    },
+    {
+      "source": "core/src/main/assets/sounds/door_open.mp3",
+      "output": "public/assets/sounds/door_open.mp3",
+      "blobSha": "c1b5ba870127792507ab22eecae4014a94a6cffe"
+    },
+    {
+      "source": "core/src/main/assets/sounds/drink.mp3",
+      "output": "public/assets/sounds/drink.mp3",
+      "blobSha": "5b86710e7ca98ec6520828b56d922a494c1614d1"
+    },
+    {
+      "source": "core/src/main/assets/sounds/eat.mp3",
+      "output": "public/assets/sounds/eat.mp3",
+      "blobSha": "9a02829ed7f72c5806e3ca07d7d7d662307c7a70"
+    },
+    {
+      "source": "core/src/main/assets/sounds/evoke.mp3",
+      "output": "public/assets/sounds/evoke.mp3",
+      "blobSha": "f3592a97ccdbd6f28ba9edd60e4b38e0a7dc6f41"
+    },
+    {
+      "source": "core/src/main/assets/sounds/falling.mp3",
+      "output": "public/assets/sounds/falling.mp3",
+      "blobSha": "51a18981701b55a4bb20d22c51f71aaf4c773d71"
+    },
+    {
+      "source": "core/src/main/assets/sounds/gas.mp3",
+      "output": "public/assets/sounds/gas.mp3",
+      "blobSha": "fed25f3e747ad525466aecdc4ea80e41528200d2"
+    },
+    {
+      "source": "core/src/main/assets/sounds/ghost.mp3",
+      "output": "public/assets/sounds/ghost.mp3",
+      "blobSha": "dc1e5560bfd366bf5ab35050bab6e45b2c7c787f"
+    },
+    {
+      "source": "core/src/main/assets/sounds/gold.mp3",
+      "output": "public/assets/sounds/gold.mp3",
+      "blobSha": "f3b134be460b0322c8cda35d07946bbd0ffb6e11"
+    },
+    {
+      "source": "core/src/main/assets/sounds/grass.mp3",
+      "output": "public/assets/sounds/grass.mp3",
+      "blobSha": "af4323ee599def8c8772e4b183c7dceebb335942"
+    },
+    {
+      "source": "core/src/main/assets/sounds/health_critical.mp3",
+      "output": "public/assets/sounds/health_critical.mp3",
+      "blobSha": "da1033bf843142143e218d1e17ab868256eba65a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/health_warn.mp3",
+      "output": "public/assets/sounds/health_warn.mp3",
+      "blobSha": "d816904c73f41bafb6152f476626a99e82f238d3"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit.mp3",
+      "output": "public/assets/sounds/hit.mp3",
+      "blobSha": "714f45106e69c962fc670cc54efa3215800296f0"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_arrow.mp3",
+      "output": "public/assets/sounds/hit_arrow.mp3",
+      "blobSha": "aa8e64b524be0cbba90f5a1ace34c660b7aa8a06"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_crush.mp3",
+      "output": "public/assets/sounds/hit_crush.mp3",
+      "blobSha": "4fe3c4ea3020a054916e86b84d7f685066ef2994"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_magic.mp3",
+      "output": "public/assets/sounds/hit_magic.mp3",
+      "blobSha": "c89c5b20800883c8eb10191f1b05e91d0aa0b92d"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_parry.mp3",
+      "output": "public/assets/sounds/hit_parry.mp3",
+      "blobSha": "3d84d7a6b00dd8394bfbd990ebd64730e49fa46f"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_slash.mp3",
+      "output": "public/assets/sounds/hit_slash.mp3",
+      "blobSha": "72f89100ff1c53791f6b5e67a626fd5ad248db98"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_stab.mp3",
+      "output": "public/assets/sounds/hit_stab.mp3",
+      "blobSha": "aaffa51b7627cf416f1cacc9409ee57739457873"
+    },
+    {
+      "source": "core/src/main/assets/sounds/hit_strong.mp3",
+      "output": "public/assets/sounds/hit_strong.mp3",
+      "blobSha": "7388b8d7fe8c8a109c5da7f2440d3a76749bc314"
+    },
+    {
+      "source": "core/src/main/assets/sounds/item.mp3",
+      "output": "public/assets/sounds/item.mp3",
+      "blobSha": "242fbafa2f5e32e3b3af20a1da80a29186c0b23e"
+    },
+    {
+      "source": "core/src/main/assets/sounds/levelup.mp3",
+      "output": "public/assets/sounds/levelup.mp3",
+      "blobSha": "9a995edcce55a1b6dddd9fd3891a62396d26cd63"
+    },
+    {
+      "source": "core/src/main/assets/sounds/lightning.mp3",
+      "output": "public/assets/sounds/lightning.mp3",
+      "blobSha": "e072112f80ec8983458fb99a24787cf338494653"
+    },
+    {
+      "source": "core/src/main/assets/sounds/lullaby.mp3",
+      "output": "public/assets/sounds/lullaby.mp3",
+      "blobSha": "a686a37d58bb13db0af54770dc7d7fce5300e43a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/mastery.mp3",
+      "output": "public/assets/sounds/mastery.mp3",
+      "blobSha": "08e0727735ee82dd85bf76fa50dee7a8b3a43031"
+    },
+    {
+      "source": "core/src/main/assets/sounds/meld.mp3",
+      "output": "public/assets/sounds/meld.mp3",
+      "blobSha": "723130feb707df46a6d13878c70acd06be4d8ea4"
+    },
+    {
+      "source": "core/src/main/assets/sounds/mimic.mp3",
+      "output": "public/assets/sounds/mimic.mp3",
+      "blobSha": "4c95bfe276b9db82e55ae770d2c923de3c108bb5"
+    },
+    {
+      "source": "core/src/main/assets/sounds/mine.mp3",
+      "output": "public/assets/sounds/mine.mp3",
+      "blobSha": "5586120af7b5cd78e952fb68e9794b3a62ceb360"
+    },
+    {
+      "source": "core/src/main/assets/sounds/miss.mp3",
+      "output": "public/assets/sounds/miss.mp3",
+      "blobSha": "58de0fdf5410660e7ff2c6b39c6292d58e32576a"
+    },
+    {
+      "source": "core/src/main/assets/sounds/plant.mp3",
+      "output": "public/assets/sounds/plant.mp3",
+      "blobSha": "d4b7e55a53daa8d6c81b9d391b96bd4f3d1cfeee"
+    },
+    {
+      "source": "core/src/main/assets/sounds/puff.mp3",
+      "output": "public/assets/sounds/puff.mp3",
+      "blobSha": "eb4274edeb76932c68aa7d1f39045dfe474b928e"
+    },
+    {
+      "source": "core/src/main/assets/sounds/ray.mp3",
+      "output": "public/assets/sounds/ray.mp3",
+      "blobSha": "ef5a21775b343684f5f386580aa09c9f89f8527c"
+    },
+    {
+      "source": "core/src/main/assets/sounds/read.mp3",
+      "output": "public/assets/sounds/read.mp3",
+      "blobSha": "dd1ce822ee908d1230225a7a0e55efbedee1941d"
+    },
+    {
+      "source": "core/src/main/assets/sounds/rocks.mp3",
+      "output": "public/assets/sounds/rocks.mp3",
+      "blobSha": "1f94f57cefd1a764f0000f2ea94ecae1c143f933"
+    },
+    {
+      "source": "core/src/main/assets/sounds/scan.mp3",
+      "output": "public/assets/sounds/scan.mp3",
+      "blobSha": "f7ecaf489ece9b92092e6c90b8e100e91902bf86"
+    },
+    {
+      "source": "core/src/main/assets/sounds/secret.mp3",
+      "output": "public/assets/sounds/secret.mp3",
+      "blobSha": "e93a0a39b80a66edbcc1a2dc98a4bf3e8e096010"
+    },
+    {
+      "source": "core/src/main/assets/sounds/shatter.mp3",
+      "output": "public/assets/sounds/shatter.mp3",
+      "blobSha": "33b500ff1c1b5c82ad9f71e0924854dcaad80995"
+    },
+    {
+      "source": "core/src/main/assets/sounds/sheep.mp3",
+      "output": "public/assets/sounds/sheep.mp3",
+      "blobSha": "39947780dccf920b19ad9b2940e8822a917ff080"
+    },
+    {
+      "source": "core/src/main/assets/sounds/step.mp3",
+      "output": "public/assets/sounds/step.mp3",
+      "blobSha": "51b91800cf3dc57f5b3dfb3a90095dc0fe95c71d"
+    },
+    {
+      "source": "core/src/main/assets/sounds/sturdy.mp3",
+      "output": "public/assets/sounds/sturdy.mp3",
+      "blobSha": "6b2f137a388b75b46b28cfd13e7ecdff912be297"
+    },
+    {
+      "source": "core/src/main/assets/sounds/teleport.mp3",
+      "output": "public/assets/sounds/teleport.mp3",
+      "blobSha": "cc42df593bed538d426c9325a1fa2329fed56c4c"
+    },
+    {
+      "source": "core/src/main/assets/sounds/tomb.mp3",
+      "output": "public/assets/sounds/tomb.mp3",
+      "blobSha": "9a25e13bfdf0c9de2b53958c0dad27a6dbc2b3ef"
+    },
+    {
+      "source": "core/src/main/assets/sounds/trample.mp3",
+      "output": "public/assets/sounds/trample.mp3",
+      "blobSha": "8092ff306e72b76c9505787f288f73c73602de14"
+    },
+    {
+      "source": "core/src/main/assets/sounds/trap.mp3",
+      "output": "public/assets/sounds/trap.mp3",
+      "blobSha": "f09f612f039c9e12959872498fdc038f494bd970"
+    },
+    {
+      "source": "core/src/main/assets/sounds/unlock.mp3",
+      "output": "public/assets/sounds/unlock.mp3",
+      "blobSha": "8adf540b902e70174de4ff20ddf390f8abba24a1"
+    },
+    {
+      "source": "core/src/main/assets/sounds/water.mp3",
+      "output": "public/assets/sounds/water.mp3",
+      "blobSha": "1e2310af85203802e07361968fa5775697fa36d1"
+    },
+    {
+      "source": "core/src/main/assets/sounds/zap.mp3",
+      "output": "public/assets/sounds/zap.mp3",
+      "blobSha": "3c4e3dd49aa6788ab983a78b172697bac3ae9f02"
+    },
+    {
+      "source": "core/src/main/assets/splashes/caves.jpg",
+      "output": "public/assets/splashes/caves.jpg",
+      "blobSha": "a32def2fef36a9f3a6a35cde5cd631a964438368"
+    },
+    {
+      "source": "core/src/main/assets/splashes/city.jpg",
+      "output": "public/assets/splashes/city.jpg",
+      "blobSha": "d966c1acd487eed2017c7a069b0b45908511298c"
+    },
+    {
+      "source": "core/src/main/assets/splashes/cleric.jpg",
+      "output": "public/assets/splashes/cleric.jpg",
+      "blobSha": "84fe1fde31dfb749031d958bcff066f8a93a329f"
+    },
+    {
+      "source": "core/src/main/assets/splashes/duelist.jpg",
+      "output": "public/assets/splashes/duelist.jpg",
+      "blobSha": "5cc8499c95aaaad3efa34ff96b540afe0fbb551b"
+    },
+    {
+      "source": "core/src/main/assets/splashes/halls.jpg",
+      "output": "public/assets/splashes/halls.jpg",
+      "blobSha": "b13c86e8e626b88aeb7f51fcb6d02ef1b6a55c7d"
+    },
+    {
+      "source": "core/src/main/assets/splashes/huntress.jpg",
+      "output": "public/assets/splashes/huntress.jpg",
+      "blobSha": "994a82c02240664a544ccb23766e678c0c057522"
+    },
+    {
+      "source": "core/src/main/assets/splashes/mage.jpg",
+      "output": "public/assets/splashes/mage.jpg",
+      "blobSha": "fed8fc650d5af9072facbaece57cf1be4cda53bd"
+    },
+    {
+      "source": "core/src/main/assets/splashes/prison.jpg",
+      "output": "public/assets/splashes/prison.jpg",
+      "blobSha": "206657c4b8289513bc6b964afa957d9221802984"
+    },
+    {
+      "source": "core/src/main/assets/splashes/rogue.jpg",
+      "output": "public/assets/splashes/rogue.jpg",
+      "blobSha": "3a1099a4451e1f44eb17e31bfec385018eb47c53"
+    },
+    {
+      "source": "core/src/main/assets/splashes/sewers.jpg",
+      "output": "public/assets/splashes/sewers.jpg",
+      "blobSha": "ba4efe86b4e187cb1f4c548b647b6617cb5942d8"
+    },
+    {
+      "source": "core/src/main/assets/splashes/title/archs.png",
+      "output": "public/assets/splashes/title/archs.png",
+      "blobSha": "cefda217e61192a7ff420542561fd372e1eae6d5"
+    },
+    {
+      "source": "core/src/main/assets/splashes/title/back_clusters.png",
+      "output": "public/assets/splashes/title/back_clusters.png",
+      "blobSha": "73e1f74923f2cd8456dc45f06ef95ecbcdba3b14"
+    },
+    {
+      "source": "core/src/main/assets/splashes/title/front_small.png",
+      "output": "public/assets/splashes/title/front_small.png",
+      "blobSha": "5470783339961b8727b5f64d0f6a8faac5a63836"
+    },
+    {
+      "source": "core/src/main/assets/splashes/title/mid_mixed.png",
+      "output": "public/assets/splashes/title/mid_mixed.png",
+      "blobSha": "30c31b9dc1e7c1cf562724df5980890f9b5cdc2a"
+    },
+    {
+      "source": "core/src/main/assets/splashes/warrior.jpg",
+      "output": "public/assets/splashes/warrior.jpg",
+      "blobSha": "712eb1b5b4e210025f09665c817fbcde3d92124f"
+    },
+    {
+      "source": "core/src/main/assets/sprites/amulet.png",
+      "output": "public/assets/sprites/amulet.png",
+      "blobSha": "8eee017984c25ea5a58c1b91b7f335cbe252cf75"
+    },
+    {
+      "source": "core/src/main/assets/sprites/avatars.png",
+      "output": "public/assets/sprites/avatars.png",
+      "blobSha": "426e379b4794575df8d0c40172cc4cdddb55ef90"
+    },
+    {
+      "source": "core/src/main/assets/sprites/bat.png",
+      "output": "public/assets/sprites/bat.png",
+      "blobSha": "837abb944ba05a95478afe5ef6f835d2b082e7a6"
+    },
+    {
+      "source": "core/src/main/assets/sprites/bee.png",
+      "output": "public/assets/sprites/bee.png",
+      "blobSha": "9a42f212df0216de364446e3b367d6ec1e8dc0ba"
+    },
+    {
+      "source": "core/src/main/assets/sprites/blacksmith.png",
+      "output": "public/assets/sprites/blacksmith.png",
+      "blobSha": "66a99f4f94dee4b38d2a8b26527f0c68d1d70f8c"
+    },
+    {
+      "source": "core/src/main/assets/sprites/brute.png",
+      "output": "public/assets/sprites/brute.png",
+      "blobSha": "8eacd450d975b3b8921abcf5b32234ef665c53c0"
+    },
+    {
+      "source": "core/src/main/assets/sprites/cleric.png",
+      "output": "public/assets/sprites/cleric.png",
+      "blobSha": "ac2d1ca3c3b97e62e5099281524ffeede2d9bfb8"
+    },
+    {
+      "source": "core/src/main/assets/sprites/crab.png",
+      "output": "public/assets/sprites/crab.png",
+      "blobSha": "be4c25beacc81d64271673b1981389588100a60a"
+    },
+    {
+      "source": "core/src/main/assets/sprites/crystal_guardian.png",
+      "output": "public/assets/sprites/crystal_guardian.png",
+      "blobSha": "f16f1f032dbd3de6f414636aca50e1c2517405c4"
+    },
+    {
+      "source": "core/src/main/assets/sprites/crystal_spire.png",
+      "output": "public/assets/sprites/crystal_spire.png",
+      "blobSha": "1c68edd673fae3cac324f974d2fb766af358a8e1"
+    },
+    {
+      "source": "core/src/main/assets/sprites/crystal_wisp.png",
+      "output": "public/assets/sprites/crystal_wisp.png",
+      "blobSha": "8bc3241b99b5807da97fbaffbac3879c30fa9160"
+    },
+    {
+      "source": "core/src/main/assets/sprites/dm100.png",
+      "output": "public/assets/sprites/dm100.png",
+      "blobSha": "c5f08c8a1e186e98a1cef235ea951da26ffa46ab"
+    },
+    {
+      "source": "core/src/main/assets/sprites/dm200.png",
+      "output": "public/assets/sprites/dm200.png",
+      "blobSha": "0b28eb523db80100fcad1938f3917dac53f128d3"
+    },
+    {
+      "source": "core/src/main/assets/sprites/dm300.png",
+      "output": "public/assets/sprites/dm300.png",
+      "blobSha": "4a6377aba2945e22f462b22a2ed1fd52830a6096"
+    },
+    {
+      "source": "core/src/main/assets/sprites/duelist.png",
+      "output": "public/assets/sprites/duelist.png",
+      "blobSha": "1914f770c025a1a55ae8b8b2989c4bbf0bc35b0c"
+    },
+    {
+      "source": "core/src/main/assets/sprites/elemental.png",
+      "output": "public/assets/sprites/elemental.png",
+      "blobSha": "5d2487d00e6edeb49f9a102c65fed17503cebefa"
+    },
+    {
+      "source": "core/src/main/assets/sprites/eye.png",
+      "output": "public/assets/sprites/eye.png",
+      "blobSha": "b727e164320695edbea5f41a7e49ebd4d0556120"
+    },
+    {
+      "source": "core/src/main/assets/sprites/fungal_core.png",
+      "output": "public/assets/sprites/fungal_core.png",
+      "blobSha": "6e44829e1b3c582ad0fa490be33a509842c319ee"
+    },
+    {
+      "source": "core/src/main/assets/sprites/fungal_sentry.png",
+      "output": "public/assets/sprites/fungal_sentry.png",
+      "blobSha": "5a323833770ee82a8c85ab68d8dae0a87e350acf"
+    },
+    {
+      "source": "core/src/main/assets/sprites/fungal_spinner.png",
+      "output": "public/assets/sprites/fungal_spinner.png",
+      "blobSha": "99c8dbde18f9fc2ecbc56ec35ad83ddc6c6ab8eb"
+    },
+    {
+      "source": "core/src/main/assets/sprites/ghost.png",
+      "output": "public/assets/sprites/ghost.png",
+      "blobSha": "7729864e93aff9975d3e4fc44ff48ac11b1d265e"
+    },
+    {
+      "source": "core/src/main/assets/sprites/ghoul.png",
+      "output": "public/assets/sprites/ghoul.png",
+      "blobSha": "eba07634c658595a927440f477fb29948371f1fa"
+    },
+    {
+      "source": "core/src/main/assets/sprites/gnoll.png",
+      "output": "public/assets/sprites/gnoll.png",
+      "blobSha": "7c74c6a3bc3c0dec5295ac9d0dc8e803f7e67a1b"
+    },
+    {
+      "source": "core/src/main/assets/sprites/gnoll_geomancer.png",
+      "output": "public/assets/sprites/gnoll_geomancer.png",
+      "blobSha": "c6c557c8da95440c8b4b422e24e002766133ef35"
+    },
+    {
+      "source": "core/src/main/assets/sprites/gnoll_guard.png",
+      "output": "public/assets/sprites/gnoll_guard.png",
+      "blobSha": "53e13a0fd0ed75a644b75ce4c80079a5ff6f2db4"
+    },
+    {
+      "source": "core/src/main/assets/sprites/gnoll_sapper.png",
+      "output": "public/assets/sprites/gnoll_sapper.png",
+      "blobSha": "f16295c305ce0d2a456b8b22f4f9f3a66b51df19"
+    },
+    {
+      "source": "core/src/main/assets/sprites/golem.png",
+      "output": "public/assets/sprites/golem.png",
+      "blobSha": "0a5c517908d4a1fb3ab529c410be3e6f9677a362"
+    },
+    {
+      "source": "core/src/main/assets/sprites/goo.png",
+      "output": "public/assets/sprites/goo.png",
+      "blobSha": "92a1d2ebde567eb9c8138951d56c1754b212f488"
+    },
+    {
+      "source": "core/src/main/assets/sprites/guard.png",
+      "output": "public/assets/sprites/guard.png",
+      "blobSha": "6ccabf25005541019a7c22a0fb8d9fd1b7412e96"
+    },
+    {
+      "source": "core/src/main/assets/sprites/guardian.png",
+      "output": "public/assets/sprites/guardian.png",
+      "blobSha": "4816c71009e59fce6731964586a82df0a7a8dbd4"
+    },
+    {
+      "source": "core/src/main/assets/sprites/huntress.png",
+      "output": "public/assets/sprites/huntress.png",
+      "blobSha": "9b4612afac60ec4cd8387dfd33278048567dc7fc"
+    },
+    {
+      "source": "core/src/main/assets/sprites/imp.png",
+      "output": "public/assets/sprites/imp.png",
+      "blobSha": "c4903fd85da6764c938f2d027e248a5527740d41"
+    },
+    {
+      "source": "core/src/main/assets/sprites/item_icons.png",
+      "output": "public/assets/sprites/item_icons.png",
+      "blobSha": "818b95732ab3456f8434b9d79f8568538bf8ceb3"
+    },
+    {
+      "source": "core/src/main/assets/sprites/items.png",
+      "output": "public/assets/sprites/items.png",
+      "blobSha": "78d3b0afea15d0a5260dab9972f085a8e8f2acc7"
+    },
+    {
+      "source": "core/src/main/assets/sprites/king.png",
+      "output": "public/assets/sprites/king.png",
+      "blobSha": "ea09c419d7de1ea47b2a3a5d327b15222da92338"
+    },
+    {
+      "source": "core/src/main/assets/sprites/larva.png",
+      "output": "public/assets/sprites/larva.png",
+      "blobSha": "a389c4c33017c96d0d26472c563b6ab1485efdf2"
+    },
+    {
+      "source": "core/src/main/assets/sprites/lotus.png",
+      "output": "public/assets/sprites/lotus.png",
+      "blobSha": "e739c96dd8b2d489857bfc3d3b3d76ecb1373005"
+    },
+    {
+      "source": "core/src/main/assets/sprites/mage.png",
+      "output": "public/assets/sprites/mage.png",
+      "blobSha": "fb48ce3d2834168d5e823fc91d55602368d20626"
+    },
+    {
+      "source": "core/src/main/assets/sprites/mimic.png",
+      "output": "public/assets/sprites/mimic.png",
+      "blobSha": "7f13275b983591dcf80ad15af1c4543f46077a18"
+    },
+    {
+      "source": "core/src/main/assets/sprites/monk.png",
+      "output": "public/assets/sprites/monk.png",
+      "blobSha": "80f25c3a11c7362185eec559e8dc2038256aacc0"
+    },
+    {
+      "source": "core/src/main/assets/sprites/necromancer.png",
+      "output": "public/assets/sprites/necromancer.png",
+      "blobSha": "f17b14abf23292d49527fabf2112aba29b0ebce5"
+    },
+    {
+      "source": "core/src/main/assets/sprites/ninja_log.png",
+      "output": "public/assets/sprites/ninja_log.png",
+      "blobSha": "4f7ca25f017bf5658ecc4183ac197fca83d21f0b"
+    },
+    {
+      "source": "core/src/main/assets/sprites/pet.png",
+      "output": "public/assets/sprites/pet.png",
+      "blobSha": "2aacda4940eb95b7c90afa8976ffaf86581e6a22"
+    },
+    {
+      "source": "core/src/main/assets/sprites/piranha.png",
+      "output": "public/assets/sprites/piranha.png",
+      "blobSha": "6ab0f16d70005c4b38f105643aa17d203614c256"
+    },
+    {
+      "source": "core/src/main/assets/sprites/pylon.png",
+      "output": "public/assets/sprites/pylon.png",
+      "blobSha": "abc42afaae6df05f9fe0aee678e02dc17f624067"
+    },
+    {
+      "source": "core/src/main/assets/sprites/rat.png",
+      "output": "public/assets/sprites/rat.png",
+      "blobSha": "0783908faf6bf65d01e6a0b246d074898af7235a"
+    },
+    {
+      "source": "core/src/main/assets/sprites/ratking.png",
+      "output": "public/assets/sprites/ratking.png",
+      "blobSha": "fef4a71a6d2386cf588a0e3586ddc0e8ebefb964"
+    },
+    {
+      "source": "core/src/main/assets/sprites/ripper.png",
+      "output": "public/assets/sprites/ripper.png",
+      "blobSha": "77f31ebf7d898196470aae929e442932d6d2d814"
+    },
+    {
+      "source": "core/src/main/assets/sprites/rogue.png",
+      "output": "public/assets/sprites/rogue.png",
+      "blobSha": "f7f400f3f5291073a0cbbd7f7710292d1826e760"
+    },
+    {
+      "source": "core/src/main/assets/sprites/rot_heart.png",
+      "output": "public/assets/sprites/rot_heart.png",
+      "blobSha": "27173f7eecc8ccebc6b98a2309b8b96125206f6c"
+    },
+    {
+      "source": "core/src/main/assets/sprites/rot_lasher.png",
+      "output": "public/assets/sprites/rot_lasher.png",
+      "blobSha": "562a5860645a2a88caf3d5c68a65ed460a598e36"
+    },
+    {
+      "source": "core/src/main/assets/sprites/scorpio.png",
+      "output": "public/assets/sprites/scorpio.png",
+      "blobSha": "a65aebee9f5cd3ee9a3164223452acc357dc30e5"
+    },
+    {
+      "source": "core/src/main/assets/sprites/sentry.png",
+      "output": "public/assets/sprites/sentry.png",
+      "blobSha": "a1abd21eab1c9a87ed151117da9c9a3807c431d7"
+    },
+    {
+      "source": "core/src/main/assets/sprites/shaman.png",
+      "output": "public/assets/sprites/shaman.png",
+      "blobSha": "2558b505e6dd552a738d95ad49de07ce6dc6c051"
+    },
+    {
+      "source": "core/src/main/assets/sprites/sheep.png",
+      "output": "public/assets/sprites/sheep.png",
+      "blobSha": "f9c2ff98229a90b98272d199322d20402b3c2125"
+    },
+    {
+      "source": "core/src/main/assets/sprites/shopkeeper.png",
+      "output": "public/assets/sprites/shopkeeper.png",
+      "blobSha": "70bc8d79219f8c8e46214e233b5afed7ea15bbdf"
+    },
+    {
+      "source": "core/src/main/assets/sprites/skeleton.png",
+      "output": "public/assets/sprites/skeleton.png",
+      "blobSha": "a7a183f3b8d599e830ac577d74a2a21e538f5c98"
+    },
+    {
+      "source": "core/src/main/assets/sprites/slime.png",
+      "output": "public/assets/sprites/slime.png",
+      "blobSha": "38f2adf48a448e09905a85e6f0385edf951d8837"
+    },
+    {
+      "source": "core/src/main/assets/sprites/snake.png",
+      "output": "public/assets/sprites/snake.png",
+      "blobSha": "f302039cba6865ec8bca9d4401b87e5f4b069392"
+    },
+    {
+      "source": "core/src/main/assets/sprites/spawner.png",
+      "output": "public/assets/sprites/spawner.png",
+      "blobSha": "003f7501c8378ad0af50ca815625c4bf47725b65"
+    },
+    {
+      "source": "core/src/main/assets/sprites/spinner.png",
+      "output": "public/assets/sprites/spinner.png",
+      "blobSha": "7664cc1701faca700066dc220cf0e155806808e4"
+    },
+    {
+      "source": "core/src/main/assets/sprites/spirit_hawk.png",
+      "output": "public/assets/sprites/spirit_hawk.png",
+      "blobSha": "f567a52cbf581ba96cff81030fe1232f121ce33d"
+    },
+    {
+      "source": "core/src/main/assets/sprites/statue.png",
+      "output": "public/assets/sprites/statue.png",
+      "blobSha": "d33e1e84824367368561a32914884c9e6650a50a"
+    },
+    {
+      "source": "core/src/main/assets/sprites/succubus.png",
+      "output": "public/assets/sprites/succubus.png",
+      "blobSha": "1544fa799968211add73259884b30309db8454fc"
+    },
+    {
+      "source": "core/src/main/assets/sprites/swarm.png",
+      "output": "public/assets/sprites/swarm.png",
+      "blobSha": "b66dfbfbff8595a2f7c1b71cc6406dd0084642b9"
+    },
+    {
+      "source": "core/src/main/assets/sprites/tengu.png",
+      "output": "public/assets/sprites/tengu.png",
+      "blobSha": "0856250282233216b31dc198653cb11ce2d51c75"
+    },
+    {
+      "source": "core/src/main/assets/sprites/thief.png",
+      "output": "public/assets/sprites/thief.png",
+      "blobSha": "2f1a0eabcbc108701fc6cd9df8114c9893438616"
+    },
+    {
+      "source": "core/src/main/assets/sprites/undead.png",
+      "output": "public/assets/sprites/undead.png",
+      "blobSha": "071d80c84cfbec416be05e8c183da3216d0908ac"
+    },
+    {
+      "source": "core/src/main/assets/sprites/vault_boss_elemental.png",
+      "output": "public/assets/sprites/vault_boss_elemental.png",
+      "blobSha": "8690369d9cc653cb7c214d96487feb5895beaf69"
+    },
+    {
+      "source": "core/src/main/assets/sprites/vault_mirror.png",
+      "output": "public/assets/sprites/vault_mirror.png",
+      "blobSha": "ea690ee19aaac6dd535d927e5879906d9f7b7ac2"
+    },
+    {
+      "source": "core/src/main/assets/sprites/vault_tokens_door.png",
+      "output": "public/assets/sprites/vault_tokens_door.png",
+      "blobSha": "634c9726833411214a7bf286b428e90897c063a2"
+    },
+    {
+      "source": "core/src/main/assets/sprites/wandmaker.png",
+      "output": "public/assets/sprites/wandmaker.png",
+      "blobSha": "9a91385e6fb398aeea815dff4e0bb3344484a467"
+    },
+    {
+      "source": "core/src/main/assets/sprites/wards.png",
+      "output": "public/assets/sprites/wards.png",
+      "blobSha": "2091f27f3a23c688a67157d255e3d0a7d5bf8a70"
+    },
+    {
+      "source": "core/src/main/assets/sprites/warlock.png",
+      "output": "public/assets/sprites/warlock.png",
+      "blobSha": "25ca9e70b045c61cce79c217415cd2a701516f5b"
+    },
+    {
+      "source": "core/src/main/assets/sprites/warrior.png",
+      "output": "public/assets/sprites/warrior.png",
+      "blobSha": "d9a5bb715dd8c917ab7b892edea87e0bcf52a6dc"
+    },
+    {
+      "source": "core/src/main/assets/sprites/wraith.png",
+      "output": "public/assets/sprites/wraith.png",
+      "blobSha": "0799079e15c5e50fd886c42edf908362cc204dca"
+    },
+    {
+      "source": "core/src/main/assets/sprites/yog.png",
+      "output": "public/assets/sprites/yog.png",
+      "blobSha": "db3432233ae33b98fec1d12e957d23004ddb8d48"
+    },
+    {
+      "source": "core/src/main/assets/sprites/yog_fists.png",
+      "output": "public/assets/sprites/yog_fists.png",
+      "blobSha": "676e87621cb40ff9fb0b9dfc774628880c88789b"
+    }
+  ]
+}

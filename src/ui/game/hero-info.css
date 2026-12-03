@@ -1,0 +1,208 @@
+/* WndHeroInfo: 120 game px body (240 CSS px) + 25 px tab strip. */
+.game-app .hero-info-window,
+.hero-select-scene .hero-info-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  max-width: 100%;
+  margin: 0 auto;
+  color: #ded6c8;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.hero-info-body {
+  min-height: 250px;
+  max-height: min(56dvh, 430px);
+  overflow: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: thin;
+}
+.hero-info-title {
+  margin: 0 0 8px;
+  color: #ffff44;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.hero-info-message {
+  margin: 0 0 8px;
+  color: #cfc6b8;
+  font-size: 12px;
+}
+.hero-info-message + .hero-info-rows { margin-top: 4px; }
+.hero-info-paragraphs { display: grid; gap: 8px; }
+.hero-info-paragraph {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.hero-info-paragraph p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.hero-info-kit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-height: 32px;
+}
+.hero-info-window em { color: #f0d69c; font-style: normal; }
+.hero-info-talent-tiers { display: grid; gap: 10px; }
+.hero-info-talent-tier { display: grid; gap: 3px; }
+.hero-info-tier-stars { display: flex; gap: 1px; }
+.hero-info-tier-stars i {
+  width: 6px;
+  height: 6px;
+  background: #9a8f7b;
+  clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%);
+}
+.hero-info-talent-grid { display: flex; flex-wrap: wrap; gap: 3px; }
+.hero-info-talent,
+.hero-info-info {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: #2c2e2a;
+  color: inherit;
+  cursor: pointer;
+}
+.hero-info-talent:hover,
+.hero-info-info:hover { background: #46483f; }
+.hero-info-rows { display: grid; gap: 6px; }
+.hero-info-row {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  gap: 4px;
+  align-items: center;
+}
+.hero-info-row p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.hero-info-tabbar {
+  display: flex;
+  gap: 2px;
+  height: 50px;
+  margin-top: 6px;
+}
+.hero-info-tab {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 14px 6px 10px;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 14px 6px 10px 6px stretch;
+  background: transparent;
+  image-rendering: pixelated;
+  cursor: pointer;
+  filter: brightness(.6);
+}
+.hero-info-tab.active {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
+  filter: none;
+  transform: translateY(-2px);
+}
+.hero-info-tab .window-icon { pointer-events: none; }
+.hero-info-close {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #cfc6b8;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.hero-info-close:hover { color: #fff; }
+.hero-info-detail {
+  position: absolute;
+  inset: -6px -8px -8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(56dvh + 14px);
+  overflow: auto;
+  padding: 8px 10px 10px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  image-rendering: pixelated;
+  box-shadow: 0 10px 30px #000a;
+}
+.hero-info-detail-head {
+  display: grid;
+  grid-template-columns: 32px 1fr 26px;
+  gap: 6px;
+  align-items: center;
+}
+.hero-info-detail-head h3 {
+  margin: 0;
+  color: #ffff44;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.hero-info-detail-close {
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #cfc6b8;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.hero-info-detail-body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.hero-info-detail h4 {
+  margin: 4px 0 0;
+  color: #ffff44;
+  font-size: 12px;
+}
+@media (max-width: 420px) {
+  .hero-info-body { max-height: 50dvh; }
+  .hero-info-detail { max-height: calc(50dvh + 14px); }
+}
+
+/* GameApp's WndHeroInfo dialog: upstream has no title bar or close chrome. */
+.game-app dialog.hero-info-window {
+  width: min(280px, calc(100vw - 24px));
+  padding: 8px 8px 6px;
+}
+.game-app dialog.hero-info-window .dialog-header { display: none; }
+.game-app dialog.hero-info-window .dialog-body { padding: 0; }
+.game-app .hero-info-link {
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 2px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 2px / 0 stretch;
+  background: transparent;
+  color: #ded6c8;
+  font-size: 11px;
+  cursor: pointer;
+}
+.game-app .hero-info-link:hover { color: #ffff44; }

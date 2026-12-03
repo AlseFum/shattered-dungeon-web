@@ -1,0 +1,324 @@
+/*
+ * HeroSelectScene styles — composition mirrors scenes/HeroSelectScene.java:
+ * full-bleed class splash in landscape, left third UI with title, 3x2 class
+ * grid, selected name/description, start + options; portrait bottom class row
+ * with start/info/options above it. Presentation only.
+ */
+.game-app .hero-select {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #2d2f31;
+  color: #eee5d2;
+  font-family: var(--pixel-font);
+}
+.game-app .hero-splash {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: center;
+  filter: brightness(1.35);
+  opacity: 0;
+  transition: opacity .25s linear;
+  image-rendering: pixelated;
+}
+.game-app .hero-splash.visible { opacity: 1; }
+.game-app .hero-splash-left,
+.game-app .hero-splash-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s linear;
+}
+.game-app .hero-splash-left {
+  left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, #050807f5 0%, #050807e0 45%, #05080700 100%);
+}
+.game-app .hero-splash-right {
+  right: 0;
+  width: 12%;
+  background: linear-gradient(270deg, #050807d0 0%, #05080700 100%);
+}
+.game-app .hero-splash-left.visible,
+.game-app .hero-splash-right.visible { opacity: 1; }
+.game-app .hero-ui {
+  position: absolute;
+  inset: 0;
+  transition: opacity .5s linear;
+}
+.game-app .hero-ui.fading { opacity: 0; transition: opacity 4s linear; }
+.game-app .hero-ui.fading.fast-fade { transition: opacity .5s linear; }
+.game-app .hero-ui.faded { pointer-events: none; }
+
+.game-app .hero-title {
+  margin: 0;
+  color: #ffff44;
+  font-size: clamp(22px, 2.1vw, 32px);
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000a;
+}
+.game-app .hero-left-panel {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: min(34vw, 470px);
+  min-width: 300px;
+  height: min(72vh, 666px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  transform: translateY(-50%);
+}
+.game-app .hero-class-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 84px);
+  gap: 2px;
+  justify-content: center;
+}
+.game-app .hero-class-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+}
+.game-app .hero-class {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 58px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .hero-class:hover { background: #ffffff12; filter: brightness(1.12); }
+.game-app .hero-class:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .hero-class:not(.selected) .hero-avatar { filter: brightness(.6); }
+.game-app .hero-class .hero-avatar { image-rendering: pixelated; }
+.game-app .hero-class.selected { background: #ffffff18; }
+.game-app .hero-name-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.game-app .hero-name { color: #ffff44; font-size: clamp(17px, 1.3vw, 21px); text-shadow: 2px 2px 0 #000a; }
+.game-app .hero-desc {
+  max-width: 300px;
+  margin: 0;
+  color: #d8d3c4;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .hero-desc em,
+.game-app .hero-dialog-card em { color: #f0d69c; font-style: normal; }
+.game-app .hero-start-row { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.game-app .hero-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  min-width: 96px;
+  padding: 0 18px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #ffff44;
+  font-size: 16px;
+  text-shadow: 1px 1px 0 #0009;
+  cursor: pointer;
+}
+.game-app .hero-start:hover { filter: brightness(1.18); background: transparent; }
+.game-app .hero-icon-button,
+.game-app .hero-exit,
+.game-app .hero-fade-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .hero-icon-button:hover,
+.game-app .hero-exit:hover,
+.game-app .hero-fade-button:hover { filter: brightness(1.18); background: transparent; }
+.game-app .hero-icon-button.active { background: #ffffff18; }
+.game-app .hero-icon-button.custom-options .hero-icon { filter: sepia(1) saturate(2) hue-rotate(5deg) brightness(1.2); }
+.game-app .hero-fade-button .hero-icon { transform: rotate(270deg); }
+.game-app .hero-icon {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .hero-exit { position: absolute; top: 8px; right: 8px; }
+.game-app .hero-fade-reset {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .hero-fade-reset:hover { background: transparent; }
+
+/* Portrait: class row at the bottom, start/info/options above it. */
+.game-app .hero-select[data-landscape='false'] .hero-portrait-stack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.game-app .hero-select[data-landscape='false'] .hero-title { font-size: 21px; }
+.game-app .hero-select[data-landscape='false'] .hero-class-row .hero-class {
+  width: 100%;
+  height: 52px;
+}
+.game-app .hero-select[data-landscape='false'] .hero-start-row { flex-wrap: nowrap; }
+.game-app .hero-select[data-landscape='false'] .hero-start { min-height: 44px; min-width: 110px; }
+.game-app .hero-select[data-landscape='false'] .hero-icon-button,
+.game-app .hero-select[data-landscape='false'] .hero-exit { width: 38px; height: 38px; }
+.game-app .hero-select[data-landscape='false'] .hero-exit { top: 6px; right: 6px; }
+.game-app .hero-select[data-landscape='false'] .hero-splash-left,
+.game-app .hero-select[data-landscape='false'] .hero-splash-right { display: none; }
+.game-app .hero-select[data-landscape='false'] .hero-splash { background-size: cover; filter: brightness(.9); }
+.game-app .hero-select[data-landscape='false']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(180deg, #05080700, #050807d8);
+  pointer-events: none;
+}
+
+/* Game options pane. */
+.game-app .hero-options-pane {
+  position: absolute;
+  z-index: 4;
+  width: 244px;
+  padding: 4px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+}
+.game-app .hero-select[data-landscape='true'] .hero-options-pane {
+  left: calc(min(34vw, 470px) - 30px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.game-app .hero-select[data-landscape='false'] .hero-options-pane {
+  left: 8px;
+  right: auto;
+  width: min(260px, calc(100vw - 16px));
+  bottom: calc(112px + env(safe-area-inset-bottom));
+}
+.game-app .hero-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #eee5d2;
+  font-size: 14px;
+  text-align: left;
+  text-shadow: 1px 1px 0 #0008;
+  cursor: pointer;
+}
+.game-app .hero-option-row:hover { background: #ffffff12; }
+.game-app .hero-option-row small { margin-left: auto; color: #a9a48f; font-size: 11px; }
+.game-app .hero-option-separator { display: block; height: 1px; margin: 0 4px; background: #25281f; }
+.game-app .hero-dev-row { cursor: pointer; }
+.game-app .hero-dev-row input { accent-color: #c6b26b; }
+
+/* WndTextInput / WndMessage / WndHeroInfo-style local dialogs. */
+.game-app .hero-dialog-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0009;
+}
+.game-app .hero-dialog-card {
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  color: #eee5d2;
+  box-shadow: 0 18px 60px #000a;
+}
+.game-app .hero-dialog-card-info { width: min(280px, calc(100vw - 24px)); padding: 8px 8px 6px; gap: 0; overflow: visible; }
+.game-app .hero-dialog-card h2 { margin: 0; color: #ffff44; font-size: 18px; }
+.game-app .hero-dialog-card p { margin: 0; font-size: 13px; line-height: 1.55; color: #d8d3c4; }
+.game-app .hero-dialog-card .hero-dialog-muted { color: #a9a48f; font-size: 12px; }
+.game-app .hero-dialog-card .hero-dialog-error { color: #ec9c84; }
+.game-app .hero-seed-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 2px solid #5d6253;
+  border-radius: 0;
+  background: #171a16;
+  color: #eee5d2;
+  font: inherit;
+  font-size: 14px;
+}
+.game-app .hero-dialog-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.game-app .hero-dialog-button {
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .hero-dialog-button:hover { filter: brightness(1.18); background: transparent; }
+.game-app .hero-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.game-app .hero-check input { accent-color: #c6b26b; }
+.game-app .hero-check small { color: #9a9284; font-size: 11px; }
+.game-app .hero-check-disabled { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-app .hero-splash,
+  .game-app .hero-ui { transition: none; }
+}
+

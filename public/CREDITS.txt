@@ -1,0 +1,28 @@
+Shattered Dungeon Web — unofficial, partial browser port
+
+Based on Shattered Pixel Dungeon by Evan Debenham
+https://shatteredpixel.com/
+Based on Pixel Dungeon by Oleg Dolya (Watabou)
+https://watabou.itch.io/
+Inspired by Brian Walker's Brogue.
+
+This is an unofficial project, not affiliated with or endorsed by the
+upstream authors.
+
+Upstream credits retained from AboutScene at commit
+57a4e06a4caf162446d1c28caa7983f0493fecf0:
+Splash & Dungeon Art: Aleksandar Komitov — https://www.alekskomitov.com/
+Composer: Lumine Haaristo — https://www.youtube.com/@LumineThomasHaaristo
+Item Pixel Art: PumpkinVolt
+Sound Effects: Celesti — https://celesti-whispers.itch.io/
+Additional Pixel Art: Alastair Braun
+Original Pixel Dungeon music: Cube Code
+Upstream engine: libGDX — https://libgdx.com/
+
+This browser implementation uses Vue and Canvas 2D.
+Upstream source copyright (C) 2012–2015 Oleg Dolya and (C) 2014–2026 Evan Debenham.
+This project is distributed under GNU GPL version 3 or later; see LICENSE.txt.
+See assets/source-manifest.json for pinned asset provenance.
+Nine-patch crops in assets/interfaces/derived are derived from interfaces/chrome.png under the same GPL and pinned provenance; see assets/interfaces/derived/README.md.
+The pinned upstream source and complete AboutScene credits are available at:
+https://github.com/00-Evan/shattered-pixel-dungeon/tree/57a4e06a4caf162446d1c28caa7983f0493fecf0

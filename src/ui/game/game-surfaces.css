@@ -1,0 +1,1062 @@
+/* Compact HUD, quickbar, bag and final responsive overrides — split from game.css; cascade order is defined by game.css imports. */
+/* ------------------------------------------------------------------
+ * Compact HUD / quickbar / bag layout (upstream-style overlay).
+ * ------------------------------------------------------------------ */
+.game-app .xp-edge {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #101a16;
+  pointer-events: none;
+}
+.game-app .xp-edge i { display: block; height: 100%; background: #c9b45f; box-shadow: 0 0 6px #c9b45f66; transition: width .3s var(--ease-out); }
+.game-app .settings-corner {
+  position: absolute;
+  z-index: 7;
+  top: 10px;
+  right: 10px;
+  display: block;
+  width: 48px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent url('/assets/interfaces/derived/menu-button.png') center / 36px 33px no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 6px #0008);
+}
+.game-app .settings-corner:hover:not(:disabled) { filter: brightness(1.16) drop-shadow(0 3px 6px #0008); }
+.game-app .status-pane {
+  top: 8px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: min(204px, calc(100% - 138px));
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  flex-wrap: nowrap;
+}
+.game-app .location-corner {
+  position: absolute;
+  z-index: 7;
+  top: 10px;
+  right: 66px;
+  max-width: min(46%, 210px);
+  padding: 5px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #0e1814e8;
+  border: 1px solid #3d4d41;
+  border-radius: 6px;
+  color: #d9cfa8;
+  font-size: 10px;
+  letter-spacing: .02em;
+  text-shadow: 0 1px 2px #0009;
+}
+/* User override: hero-summary uses the full WINDOW ninepatch, not the
+   cropped StatusPane side-frame. */
+.game-app .status-pane .hero-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 6px 2px 2px;
+  border: 6px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 6px stretch;
+}
+.game-app .status-pane .hero-bars { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.game-app .status-pane .hero-emblem { position: static; flex: 0 0 30px; width: 30px; height: 38px; font-size: 15px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.game-app .status-pane .hero-emblem .game-icon { width: 16px; height: 16px; }
+.game-app .status-pane .hero-name strong { font-size: 11px; gap: 4px; }
+.game-app .status-pane .hp-track { position: relative; height: 11px; margin: 0; border-radius: 3px; }
+.game-app .hp-digits { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 4px; color: #f3ead7; font-size: 9px; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000d; pointer-events: none; }
+.game-app .hp-digits span { color: #c7c0ae; }
+.game-app .status-pane .status-chips { flex: none; }
+.game-app .status-pane .buff-slot { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+.game-app .status-pane .buff-bar { gap: 1px; }
+.game-app .status-pane .buff-pop { top: calc(100% + 5px); }
+
+.game-app .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 0;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+  /* Upstream Toolbar has no strip chrome: each Tool/QuickslotTool owns its frame. */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.game-app .toolbar-actions { display: flex; align-items: center; gap: 7px; }
+.game-app .toolbar .toolbar-tool {
+  flex: 0 0 54px;
+  width: 54px;
+  min-width: 54px;
+  height: 54px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px;
+  font-size: 10px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/toolbar-tool.png') 3 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: 1px 1px 0 #0009;
+  image-rendering: pixelated;
+}
+.game-app .toolbar .toolbar-tool:hover:not(:disabled) { filter: brightness(1.16); }
+.game-app .toolbar .toolbar-tool[aria-expanded="true"] { filter: brightness(1.24); }
+.game-app .toolbar .toolbar-tool .game-icon { width: 21px; height: 21px; color: #dcc68c; }
+.game-app .quickbar { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.game-app .quickbar .quick-slot {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/toolbar-slot.png') 3 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: #16221c;
+  box-shadow: none;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.game-app .quickbar .quick-slot::before { content: ''; position: absolute; inset: 4px; background: #16221c; }
+.game-app .quickbar .quick-slot > * { position: relative; z-index: 1; }
+.game-app .quickbar .quick-slot:hover:not(:disabled) { filter: brightness(1.14); }
+.game-app .quickbar .quick-slot:disabled { opacity: .55; }
+.game-app .quickbar .quick-slot .item-atlas-icon { filter: drop-shadow(0 2px 2px #0008); }
+.game-app .quick-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a1210dd;
+  color: #efe3bd;
+  font: 10px/1.4 ui-monospace, monospace;
+}
+.game-app .quick-artifact {
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a1210dd;
+  color: #d8c58e;
+  font: 9px/1.3 ui-monospace, monospace;
+}
+.game-app .quick-empty { color: #617064; font-size: 22px; line-height: 1; }
+/* `QuickSlotButton.enableSlot` + `ItemSlot.enable(false)`: a quantity-0
+ * placeholder keeps the item icon but renders as an unusable slot. */
+.game-app .quickbar .quick-slot.placeholder { cursor: default; }
+.game-app .quickbar .quick-slot.placeholder::before { background: #121a16; }
+.game-app .quickbar .quick-slot.placeholder .item-atlas-icon { filter: grayscale(1) drop-shadow(0 2px 2px #0008); opacity: .55; }
+.game-app .quickbar .quick-slot.placeholder .quick-placeholder-count { color: #8f8874; }
+.game-app .quickbar .quick-slot.placeholder:hover { filter: none; }
+/* `QuickSlotButton.useTargeting`: the selected quickslot shows Icons.TARGET
+ * (interfaces/icons.png frame 0,32,16x16), same atlas slice as upstream. */
+.game-app .quickbar .quick-slot.targeting::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  background: url('/assets/interfaces/icons.png') 0 -64px / 512px 256px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* WndBag long-press → QuickSlotButton.set: slot picker in the item detail pane. */
+.game-app .quickslot-assign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+.game-app .quickslot-assign-label { flex: 1 0 100%; color: #a9bfa2; font-size: 12px; }
+.game-app .quickslot-assign-slot,
+.game-app .quickslot-assign-next,
+.game-app .quickslot-assign-clear {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.game-app .quickslot-assign-slot.assigned { filter: brightness(1.35); color: #f4d35e; }
+.game-app .action-menu {
+  position: absolute;
+  z-index: 6;
+  right: 12px;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 220px;
+  padding: 6px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  box-shadow: 0 12px 34px #000c;
+}
+.game-app .action-menu-title { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 2px 4px; margin-bottom: 2px; border-bottom: 1px solid #6f7365; color: #ffff44; font: 14px/1 var(--pixel-font); text-shadow: 1px 1px 0 #0009; }
+.game-app .action-menu-title .pixel-ranking { width: 34px; height: 32px; background: url('/assets/interfaces/icons.png') -68px 0 / 512px 256px no-repeat; image-rendering: pixelated; }
+.game-app .action-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 9px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  text-align: left;
+  font: 13px/1.2 var(--pixel-font);
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .action-menu button:hover:not(:disabled) { filter: brightness(1.18); background: transparent; }
+.game-app .action-menu button kbd { margin-left: auto; }
+.game-app .action-menu button span { flex: 1; }
+
+.game-app .equipment-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; margin: 0 0 12px; }
+.game-app .equipment-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 5px 3px 4px;
+  border: 1px solid #5a5f50;
+  border-radius: 0;
+  background: linear-gradient(#3a3d35, #2b2e27);
+}
+.game-app .equipment-slot.empty { border-style: dashed; opacity: .62; }
+.game-app .equipment-slot .item-atlas-icon { margin: 1px 0; }
+.game-app .inventory-tabs { gap: 4px; padding-bottom: 5px; }
+.game-app .inventory-tab { min-height: 34px; gap: 5px; padding: 1px 7px; }
+.game-app .inventory-tab .game-icon { width: 14px; height: 14px; color: #d5c28d; }
+
+.game-app .inventory-grid { grid-template-columns: repeat(auto-fill, minmax(min(106px, 100%), 1fr)); gap: 8px; }
+.game-app .inventory-grid button { min-height: 106px; padding: 8px 5px 6px; gap: 3px; }
+.game-app .item-icon-wrap { position: relative; display: grid; place-items: center; width: 100%; min-height: 56px; }
+.game-app .item-count {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: 12px/1 var(--pixel-font);
+  text-shadow: 1px 1px 0 #000;
+}
+.game-app .item-charge {
+  position: absolute;
+  left: 4px;
+  bottom: -2px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0b1310e8;
+  color: #a9bfa2;
+  font: 9px/1.5 ui-monospace, monospace;
+}
+.game-app .item-secondary-mark { position: absolute; left: 1px; top: 0; padding: 0 3px; border-radius: 2px; background: #1b2a22e8; color: #d9c483; font: 9px/1.5 ui-monospace, monospace; }
+.game-app .inventory-grid .item-name { font-size: 11px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.game-app .cell-caption { top: 12px; left: 50%; right: auto; transform: translateX(-50%); }
+
+@media (max-width: 900px) {
+  .game-app .status-pane { top: calc(6px + env(safe-area-inset-top)); left: 6px; width: min(196px, calc(100% - 132px)); padding: 5px 6px; }
+  .game-app .location-corner { top: calc(6px + env(safe-area-inset-top)); right: 62px; max-width: 42%; padding: 5px 6px; font-size: 9px; }
+  .game-app .settings-corner { top: calc(4px + env(safe-area-inset-top)); right: 4px; width: 48px; height: 44px; }
+  .game-app .toolbar { display: flex; justify-content: space-between; gap: 8px; padding: 6px 7px calc(6px + env(safe-area-inset-bottom)); }
+  .game-app .toolbar .toolbar-tool { flex: 0 0 44px; width: 44px; min-width: 44px; height: 50px; min-height: 50px; }
+  .game-app .toolbar .toolbar-tool .pixel-more { width: 34px; height: 38px; }
+  .game-app .quickbar .quick-slot { width: 44px; height: 46px; min-width: 44px; min-height: 46px; padding: 4px; }
+  .game-app .quickbar { gap: 3px; }
+  .game-app .toolbar-actions { gap: 4px; }
+  .game-app .action-menu { right: 8px; bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .game-app .cell-caption { top: auto; bottom: 214px; left: 8px; right: auto; transform: none; }
+  .game-app .equipment-strip { gap: 5px; }
+  .game-app .equipment-slot { min-height: 78px; }
+  .game-app .inventory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .game-app .inventory-grid button { min-height: 100px; }
+}
+
+/* Six upstream quickslot positions do not fit one narrow row next to the four
+ * tools; wrap the two blocks instead of hiding slots or overflowing the page. */
+@media (max-width: 560px) {
+  .game-app .toolbar { flex-wrap: wrap; row-gap: 4px; justify-content: center; }
+  .game-app .quickbar { justify-content: center; }
+  .game-app .toolbar-actions { justify-content: center; }
+  .game-app .quickbar .quick-slot { width: 40px; height: 44px; min-width: 40px; min-height: 44px; padding: 3px; }
+}
+
+/* Two independent blocks: quickbar hugs the left edge, tools the right edge;
+ * the empty middle stays map, so they do not read as one continuous bar. */
+.game-app .toolbar {
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  transform: none;
+}
+.game-app .status-head .hero-identity { order: 0; flex: 1 1 auto; }
+
+/* Flat bag tabs: icon + name + count, selected tab raised. */
+.game-app .inventory-tabs { display: flex; align-items: flex-end; gap: 4px; padding: 0 0 0; border-bottom: 1px solid #5b604f; overflow-x: auto; }
+.game-app .inventory-tab,
+.game-app .inventory-tab.active {
+  border: 1px solid #5b604f;
+  border-bottom: 0;
+  border-image: none;
+  border-radius: 5px 5px 0 0;
+  background: #2f332b;
+  box-shadow: none;
+  min-width: 34px;
+  min-height: 32px;
+  justify-content: center;
+  margin-bottom: -1px;
+  padding: 3px 6px;
+  color: #c8c0a6;
+  text-shadow: none;
+}
+.game-app .inventory-tab.active { background: #42463a; color: #ffff44; border-color: #929783; }
+.game-app .inventory-tab:hover:not(.active):not(:disabled) { background: #3a3f34; filter: none; }
+.game-app .inventory-tab .item-atlas-icon { width: 16px; height: 16px; background-size: auto 16px; }
+.game-app .item-icon-wrap { width: 64px; min-height: 54px; margin: 0 auto; }
+.game-app .item-count { right: 0; bottom: 0; }
+.game-app .item-charge { left: 0; bottom: 0; }
+
+@media (max-width: 900px) {
+  .game-app .toolbar { left: 0; right: 0; width: 100%; max-width: none; transform: none; display: flex; }
+}
+
+/* Hero detail (WndHero Stats-tab analogue). */
+.game-app .game-dialog.hero-window { width: min(400px, calc(100vw - 24px)); }
+.game-app .hero-panel { display: grid; gap: 8px; }
+.game-app .hero-detail-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #33423a; }
+.game-app .hero-detail-head .hero-avatar { width: 64px; height: 72px; }
+.game-app .hero-detail-title { display: grid; gap: 3px; }
+.game-app .hero-detail-title h3 { margin: 0; font-size: 17px; color: #f0ddb0; }
+.game-app .hero-detail-title small { color: #c8d2c4; font-size: 12px; font-variant-numeric: tabular-nums; }
+.game-app .hero-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin: 0; }
+.game-app .hero-stat-grid > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid #2c3a31; }
+.game-app .hero-stat-grid dt { color: #96a796; font-size: 12px; }
+.game-app .hero-stat-grid dd { margin: 0; color: #ece1c2; font-size: 12px; font-variant-numeric: tabular-nums; }
+.game-app .hero-buffs { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* Pause / adventure menu styles live in pause-menu.css. */
+/* Upstream Icons.PREFS frame from interfaces/icons.png: (102,0,14,14). */
+.game-app .pixel-ui-icon {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  background-image: url('/assets/interfaces/icons.png');
+  background-repeat: no-repeat;
+  background-size: 512px 256px;
+  image-rendering: pixelated;
+}
+.game-app .pixel-prefs { background-position: -204px 0; }
+.game-app .settings-corner .pixel-ui-icon { width: 28px; height: 28px; }
+/* Icons.EXIT = icons.png (0,16,15,11), sampled at 2x like IconButton. */
+.game-app .pixel-close { width: 30px; height: 22px; background-position: 0 -32px; }
+
+/* Narrow screens: item detail replaces the bag list and offers a back button. */
+.game-app .inventory-layout { display: block; }
+.game-app .inventory-detail-pane { display: grid; align-content: start; gap: 14px; }
+.game-app .inventory-layout.has-detail .inventory-main { display: none; }
+.game-app .inventory-grid button.selected {
+  border-color: #c7ad72;
+  background: linear-gradient(150deg, #4a4a38, #343728);
+  box-shadow: inset 0 0 0 1px #d2b77955;
+}
+/* Wide screens: keep the bag column at its exact pre-detail width, append the
+ * detail pane beside it, and drop the back button (the bag stays visible).
+ * The pre-detail column is the 380px WndBag window minus its 24px window
+ * border and 16px dialog-body padding. */
+@media (min-width: 820px) {
+  .game-app .game-dialog.inventory-window.inventory-detail { width: min(900px, calc(100vw - 32px)); }
+  .game-app .inventory-layout.has-detail {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .game-app .inventory-layout.has-detail .inventory-main { display: block; width: 340px; min-width: 0; }
+  .game-app .inventory-layout.has-detail .inventory-detail-pane {
+    position: sticky;
+    top: 0;
+    height: 360px;
+    max-height: 360px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 4px 0 16px;
+    border-left: 1px solid #5b604f;
+  }
+  .game-app .inventory-layout.has-detail .text-back { display: none; }
+}
+
+/* Start screen: class-first selection instead of a generic form. */
+.game-app .start-card { width: min(100%, 680px); padding: 30px 32px 24px; }
+.game-app .start-card h1 { font-size: clamp(34px, 5vw, 46px); }
+.game-app .class-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.game-app .class-card {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 82px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 1px solid #4b5948;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #1c2b25, #111d18);
+  color: #d9d2bd;
+}
+.game-app .class-card:hover:not(:disabled) { border-color: #a9905f; background: linear-gradient(150deg, #27382e, #15231c); }
+.game-app .class-card.active { border-color: #d1b678; box-shadow: inset 0 0 0 1px #d1b67855, 0 0 18px #d1b67818; background: linear-gradient(150deg, #31402e, #1b291f); }
+.game-app .class-icon { display: grid; place-items: center; width: 58px; height: 58px; overflow: hidden; border: 1px solid #4d5c4a; border-radius: 5px; background: #0d1713; }
+.game-app .class-copy { display: grid; gap: 2px; min-width: 0; }
+.game-app .class-copy strong { font-size: 17px; color: #f0e2bc; }
+.game-app .class-copy small { font-size: 11px; line-height: 1.35; color: #a9b3a2; }
+.game-app .class-mark { grid-column: 2; margin-top: -2px; color: #d8c27f; font-size: 10px; letter-spacing: .08em; min-height: 12px; }
+.game-app .start-options { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; padding-top: 12px; border-top: 1px solid #2d3c33; }
+.game-app .start-options .field { margin: 0; }
+.game-app .start-options .check { margin: 0 0 6px; white-space: nowrap; font-size: 12px; }
+@media (max-width: 600px) {
+  .game-app .start-card { padding: 22px 16px 18px; }
+  .game-app .class-card { grid-template-columns: 44px minmax(0, 1fr); min-height: 74px; padding: 7px; gap: 7px; }
+  .game-app .class-icon { width: 44px; height: 44px; }
+  .game-app .class-copy strong { font-size: 15px; }
+  .game-app .class-copy small { font-size: 10px; }
+  .game-app .start-options { grid-template-columns: 1fr; }
+}
+
+/* HeroSelectScene-inspired layout: class list on the left, selected info on the right. */
+.game-app .start-card { width: min(100%, 780px); }
+.game-app .hero-select { display: grid; grid-template-columns: minmax(210px, 250px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.game-app .hero-select .class-picker { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.game-app .hero-select .class-card { min-height: 64px; grid-template-columns: 44px minmax(0, 1fr); }
+.game-app .hero-select .class-icon { width: 44px; height: 44px; }
+.game-app .hero-select .class-copy strong { font-size: 15px; }
+.game-app .hero-select .class-copy small { font-size: 10px; }
+.game-app .hero-select .class-mark { display: none; }
+.game-app .class-detail { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-left: 18px; border-left: 1px solid #35453a; }
+.game-app .class-portrait { display: grid; place-items: center; width: 104px; height: 104px; margin: 2px 0 4px; border: 1px solid #56634f; background: radial-gradient(circle at 50% 40%, #2d3725, #101914); }
+.game-app .class-detail h2 { margin: 0; font-size: 21px; color: #f0dfb3; }
+.game-app .class-detail p { margin: 0; color: #b7c1b1; font-size: 13px; line-height: 1.5; }
+.game-app .class-detail dl { display: grid; gap: 2px; margin: 2px 0 8px; padding: 7px 9px; border: 1px solid #344337; background: #0d1713; }
+.game-app .class-detail dt { color: #8f9c8f; font-size: 10px; letter-spacing: .08em; }
+.game-app .class-detail dd { margin: 0; color: #d0c7a9; font-size: 11px; }
+.game-app .class-detail .start-button { margin-top: auto; }
+@media (max-width: 650px) {
+  .game-app .hero-select { grid-template-columns: 1fr; gap: 12px; }
+  .game-app .hero-select .class-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-app .hero-select .class-card { min-height: 58px; }
+  .game-app .class-detail { padding: 10px 0 0; border-left: 0; border-top: 1px solid #35453a; }
+  .game-app .class-portrait { width: 76px; height: 76px; }
+  .game-app .class-detail h2 { font-size: 18px; }
+}
+
+/* Start screen splash backdrop and HeroSelect frame. */
+.game-app .start-screen { position: relative; display: block; padding: clamp(16px, 4vh, 44px) 18px; background: #070d0b; }
+.game-app .start-backdrop { position: fixed; inset: 0; background-size: cover; background-position: center 18%; filter: saturate(.9) brightness(.86); transform: scale(1.02); }
+.game-app .start-screen::after { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(100% 85% at 22% 38%, #050a08b8 0%, #050a0850 52%, #050a08e6 100%), linear-gradient(180deg, #050a0888, #050a08dd); }
+.game-app .start-card { position: relative; z-index: 1; width: min(100%, 1060px); margin: 0 auto; padding: clamp(18px, 3vh, 30px) 0 20px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.game-app .start-card .eyebrow { color: #bda66f; text-shadow: 0 1px 3px #000; }
+.game-app .start-card h1 { color: #f1dfb0; text-shadow: 0 2px 0 #0008, 0 0 24px #d6b56b22; }
+.game-app .start-card .lead { color: #d1d5c5; text-shadow: 0 1px 3px #000c; }
+.game-app .hero-select { grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); gap: 22px; }
+.game-app .class-detail {
+  min-height: 360px;
+  padding: 18px 20px;
+  border: 1px solid #6b705a;
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 18px 50px #0009, inset 0 1px 0 #ffffff14;
+  overflow: hidden;
+}
+.game-app .class-detail::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0000 0%, #050a0866 55%, #050a08d9 100%); }
+.game-app .class-detail > * { position: relative; z-index: 1; }
+.game-app .class-detail .class-portrait { position: absolute; top: 14px; right: 14px; z-index: 2; width: 62px; height: 62px; margin: 0; border-color: #7a7054; background: #0b1410cc; }
+.game-app .class-detail h2 { margin-top: auto; padding-top: 210px; font-size: 26px; text-shadow: 0 2px 0 #000, 0 0 14px #000c; }
+.game-app .class-detail p { max-width: 440px; color: #e0dfce; font-size: 14px; text-shadow: 0 1px 3px #000; }
+.game-app .class-detail dl { max-width: 440px; background: #07100cd9; border-color: #66705a; }
+.game-app .class-detail .start-button { max-width: 440px; margin-top: 12px; }
+.game-app .start-options { background: #08110ee8; border: 1px solid #354337; padding: 10px 12px; }
+.game-app .start-hints { text-shadow: 0 1px 3px #000; }
+.game-app .start-secondary button { background: #0a1511d9; border-color: #4b5a49; }
+@media (max-width: 650px) {
+  .game-app .start-card { padding-top: 14px; }
+  .game-app .class-detail { min-height: 320px; }
+  .game-app .class-detail h2 { padding-top: 150px; }
+  .game-app .start-options { padding: 8px; }
+}
+
+@media (max-width: 650px) {
+  .game-app .hero-select { grid-template-columns: 1fr; gap: 12px; }
+  .game-app .hero-select .class-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-app .hero-select .class-card { min-height: 58px; }
+  .game-app .class-detail { min-height: 300px; padding: 12px 14px; }
+  .game-app .class-detail h2 { padding-top: 140px; font-size: 22px; }
+  .game-app .class-detail p { font-size: 12px; }
+  .game-app .start-options { margin-top: 4px; }
+}
+
+@media (max-width: 650px) {
+  .game-app .start-card .lead { display: none; }
+  .game-app .start-tags { margin-top: 10px; }
+  .game-app .class-detail { min-height: 230px; }
+  .game-app .class-detail h2 { padding-top: 80px; }
+  .game-app .class-detail .start-button { order: -1; margin: 0 0 8px; }
+}
+
+.game-app .start-options { color: #d7d5c1; }
+.game-app .start-options .field, .game-app .start-options .check { color: #c9cdb7; }
+.game-app .start-options input[type='text'], .game-app .start-options input:not([type]) { color: #f1e8ce; }
+.game-app .start-hints { color: #c3cbb9; background: #08110ecc; padding: 7px 9px; border: 1px solid #2f3d33; }
+.game-app .start-hints kbd { color: #e6d7ae; border-color: #59624f; }
+.game-app .start-secondary button { color: #e3d6b5; background: #0c1713f2; }
+
+/* Upstream toolbar frames from interfaces/icons.png: inventory 160,0, wait 176,0, search 192,0. */
+.game-app .pixel-toolbar {
+  width: 32px;
+  height: 32px;
+  background-image: url('/assets/interfaces/toolbar.png');
+  background-size: 512px 64px;
+  background-position: -320px 0;
+}
+.game-app .pixel-wait { background-position: -352px 0; }
+.game-app .pixel-search { background-position: -384px 0; }
+/* SlotSwapTool's grid crop doubles as the Web "more" menu icon; toolbar.png has no menu glyph. */
+.game-app .pixel-more { background-position: -256px 0; width: 42px; height: 46px; }
+.game-app .toolbar .toolbar-tool .pixel-toolbar { width: 30px; height: 30px; }
+.game-app .toolbar .toolbar-tool .pixel-more { width: 42px; height: 46px; }
+.game-app .hero-avatar { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.game-app .status-pane .hero-emblem .hero-avatar { filter: drop-shadow(0 2px 2px #0008); }
+
+/* Keep the start-screen secondary controls legible above the splash scrim. */
+.game-app .start-card { z-index: 3; }
+.game-app .start-options {
+  position: relative;
+  z-index: 4;
+  background: #101b16;
+  border: 1px solid #6a7159;
+  box-shadow: 0 8px 24px #0008, inset 0 1px 0 #ffffff0d;
+  padding: 10px 12px;
+}
+.game-app .start-options .field { color: #e8dfc4; }
+.game-app .start-options input { background: #07100d; border: 1px solid #55604f; color: #f5ebcf; }
+.game-app .start-hints {
+  position: relative;
+  z-index: 4;
+  background: #0d1713;
+  border: 1px solid #465244;
+  color: #d5dcc9;
+}
+.game-app .start-hints kbd { color: #f0dfb3; }
+.game-app .start-secondary { position: relative; z-index: 4; }
+.game-app .start-secondary button { background: #101b16; border: 1px solid #596450; color: #ecdfbf; }
+
+/* Fit the full HeroSelect frame into a 1000px-tall desktop viewport. */
+.game-app .start-card { padding-top: 14px; padding-bottom: 10px; }
+.game-app .start-card h1 { margin: 2px 0 8px; }
+.game-app .start-card .lead { margin: 0 0 10px; }
+.game-app .start-tags { margin-top: 10px; }
+.game-app .start-divider { margin: 14px 0 12px; }
+.game-app .hero-select .class-card { min-height: 56px; }
+.game-app .class-detail { min-height: 316px; }
+.game-app .class-detail h2 { padding-top: 176px; }
+.game-app .class-detail dl { margin-bottom: 6px; }
+.game-app .start-options { padding: 8px 10px; }
+.game-app .start-hints { margin-top: 10px; padding: 5px 8px; }
+.game-app .start-secondary { margin-top: 10px; }
+
+/* ---------------------------------------------------------------------------
+ * Achievements shell (BADGES-120) — BadgesGrid + WndBadge equivalents.
+ * Badge frames come from interfaces/badges.png (16px, 8x16 frames).
+ * ------------------------------------------------------------------------- */
+.game-app .game-dialog.badges-window { width: min(440px, calc(100vw - 24px)); }
+.game-app .badges-panel { position: relative; display: grid; gap: 10px; }
+.game-app .badges-summary { display: grid; gap: 4px; }
+.game-app .badges-summary .section-lead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.game-app .badges-count { color: #c6b26b; font-variant-numeric: tabular-nums; font-size: 12px; letter-spacing: .04em; }
+.game-app .badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+  align-items: center;
+  justify-items: center;
+  max-height: min(58vh, 520px);
+  overflow: auto;
+  padding: 6px 4px;
+  border: 1px solid #3e4339;
+  background: #171a16;
+}
+.game-app .badge-button {
+  width: 100%;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+.game-app .badge-button:hover:not(:disabled),
+.game-app .badge-button:focus-visible {
+  background: #2b2f27;
+  border-color: transparent;
+  outline: 1px solid #8d927f;
+  outline-offset: -1px;
+}
+.game-app .badge-sprite { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+.game-app .badge-sprite.dim { filter: brightness(.4); }
+.game-app .badge-detail-layer {
+  position: absolute;
+  inset: -12px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #0008;
+}
+.game-app .badge-detail-card {
+  width: min(250px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  text-align: center;
+  background: #24271f;
+  border: 2px solid #5d6253;
+  box-shadow: 0 8px 24px #0008;
+}
+.game-app .badge-detail-card h3 { margin: 0; color: #f3e6a6; font-size: 15px; line-height: 1.3; }
+.game-app .badge-detail-card p { margin: 0; color: #cfc9b2; font-size: 13px; line-height: 1.5; }
+.game-app .badge-detail-card .badge-detail-gap { color: #d9b56a; font-size: 11px; line-height: 1.45; }
+.game-app .badge-detail-card .badge-detail-status { color: #a29c88; font-size: 12px; }
+.game-app .badge-detail-card .badge-detail-status.unlocked { color: #c6b26b; }
+.game-app .badge-detail-card button {
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  min-height: 36px;
+  padding: 4px 16px;
+}
+.game-app .badge-detail-card button:hover { filter: brightness(1.18); background: transparent; }
+
+/* Tabbed developer window. Settings styles live in game-settings.css. */
+.game-app .dev-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid #22251f;
+}
+.game-app .dev-tab {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #4c5145;
+  border-bottom: 0;
+  border-radius: 0;
+  background: #2b2e27;
+  box-shadow: none;
+  color: #b8b19b;
+  font-size: 12px;
+  cursor: pointer;
+}
+.game-app .dev-tab.active {
+  background: #3e4039;
+  border-color: #c6b26b;
+  color: #ffff44;
+}
+.game-app .dev-tab:hover { background: #474b3f; }
+.game-app .dev-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 2px 8px;
+}
+.game-app .dev-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: min(58vh, 520px);
+  max-height: calc(100dvh - 132px);
+}
+.game-app .dev-body { display: grid; align-content: start; gap: 8px; }
+.game-app .dev-body h3 { margin: 6px 0 0; font-size: 13px; color: #c6b26b; }
+.game-app .dev-body .button-row { margin: 0; }
+.game-app .dev-body .debug-facts { margin-bottom: 4px; }
+.game-app .dev-panel > .button-row { border-top: 1px solid #22251f; padding-top: 8px; margin: 0; }
+.game-app .dev-body details { margin: 0; }
+.game-app .dev-body details summary { cursor: pointer; color: #c6b26b; font-size: 12px; }
+.game-app .dev-body pre { max-height: 42vh; }
+
+/* Searchable spawn picker (Web developer tool). */
+.game-app .dev-combobox { display: grid; gap: 4px; }
+.game-app .dev-combobox .field { margin: 0; }
+.game-app .dev-spawn-list {
+  display: grid;
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid #6f7365;
+  background: #2b2e27;
+  box-shadow: inset 2px 2px 0 #0006;
+}
+.game-app .dev-spawn-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 0;
+  border-bottom: 1px solid #3b3f35;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e7e0cc;
+  text-align: left;
+  cursor: pointer;
+}
+.game-app .dev-spawn-option.active,
+.game-app .dev-spawn-option:hover { background: #41443a; }
+.game-app .dev-spawn-option[aria-selected='true'] { box-shadow: inset 3px 0 0 #c6b26b; }
+.game-app .dev-spawn-option-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.game-app .dev-spawn-option small { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8f9482; font-size: 10px; }
+.game-app .dev-spawn-empty { margin: 0; padding: 8px; color: #a9a48f; font-size: 11px; }
+.game-app .dev-spawn-selected {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid #5d6253;
+  background: #33352f;
+  color: #c6b26b;
+  font-size: 11px;
+}
+.game-app .dev-spawn-selected small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8f9482; }
+.game-app .dev-spawn-selected button { margin-left: auto; min-height: 24px; padding: 2px 7px; font-size: 10px; }
+
+/* Top-right MenuPane — upstream interfaces/menu_pane.png (31x21 at 3x).
+ * Depth icon + number, journal and menu slots, version in the top bar. */
+.game-app .menu-pane {
+  position: absolute;
+  z-index: 7;
+  top: 8px;
+  right: 8px;
+  width: 93px;
+  height: 63px;
+  background: url('/assets/interfaces/menu_pane.png') -3px 0 / 96px 96px no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .menu-version {
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  max-width: 76px;
+  overflow: hidden;
+  color: #cacfc2;
+  font: 10px/1 var(--pixel-font);
+  text-shadow: 1px 1px 0 #0008;
+  white-space: nowrap;
+}
+.game-app .depth-corner {
+  position: absolute;
+  left: -24px;
+  bottom: 0;
+  width: 24px;
+  height: 63px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .depth-corner:hover { filter: brightness(1.2); background: transparent; }
+.game-app .depth-sprite { display: block; margin-top: 4px; }
+.game-app .depth-number {
+  margin-top: -1px;
+  color: #cacfc2;
+  font: 15px/1 var(--pixel-font);
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .journal-corner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 51px;
+  height: 63px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url('/assets/interfaces/menu_button.png') 0 18px / 192px 48px no-repeat;
+  box-shadow: none;
+  cursor: pointer;
+  z-index: 1;
+}
+.game-app .journal-corner:hover { filter: brightness(1.2); background: transparent; }
+.game-app .journal-corner.flash { animation: journal-corner-flash 900ms steps(2, end) infinite; }
+@keyframes journal-corner-flash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.8) drop-shadow(0 0 5px #ffe6a0); }
+}
+.game-app .journal-icon {
+  position: absolute;
+  left: 9px;
+  top: 31px;
+  width: 33px;
+  height: 18px;
+  background: url('/assets/interfaces/menu_button.png') -93px 0 / 192px 48px no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .menu-pane .settings-corner {
+  position: absolute;
+  z-index: 2;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: 48px;
+  height: 63px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url('/assets/interfaces/menu_button.png') -45px 18px / 192px 48px no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .game-app .menu-pane {
+    top: calc(4px + env(safe-area-inset-top));
+    right: 4px;
+  }
+  .game-app .menu-pane .settings-corner { top: auto; right: 0; width: 48px; height: 63px; }
+}
+
+
+/* `BossHealthBar` small layout: interfaces/boss_hp.png bar (0,0,64,16),
+   skull (64,0,6,6), HP (71,0,47,4) and shield (71,5,47,4), drawn at 2x. */
+.game-app .boss-health {
+  position: absolute; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 22; width: 128px; height: 32px; padding: 0; border: 0; background: none;
+  image-rendering: pixelated; cursor: pointer; pointer-events: auto;
+}
+.game-app .boss-health-art {
+  position: absolute; inset: 0; display: block;
+  background: url('/assets/interfaces/boss_hp.png') 0 0 / 256px 128px no-repeat;
+}
+.game-app .boss-health-hp,
+.game-app .boss-health-shield {
+  position: absolute; left: 30px; top: 6px; width: 94px; height: 8px;
+  transform-origin: left center; display: block;
+  background: url('/assets/interfaces/boss_hp.png') -142px 0 / 256px 128px no-repeat;
+}
+.game-app .boss-health-shield { background-position: -142px -10px; }
+.game-app .boss-health-skull {
+  position: absolute; left: 10px; top: 10px; width: 12px; height: 12px; display: block;
+  background: url('/assets/interfaces/boss_hp.png') -128px 0 / 256px 128px no-repeat;
+}
+.game-app .boss-health-text {
+  position: absolute; left: 30px; top: 3px; width: 94px; height: 9px;
+  color: #f2ead6; font: 8px/9px var(--pixel-font); text-align: center; letter-spacing: .02em;
+  text-shadow: 1px 0 #000, 0 1px #000, 1px 1px #000; pointer-events: none;
+}
+.game-app .boss-health-buffs {
+  position: absolute; left: 30px; top: 34px; display: flex; flex-wrap: wrap;
+  width: 98px; gap: 1px; pointer-events: none;
+}
+.game-app .boss-health:focus-visible { outline: 2px solid #ffe066; outline-offset: 2px; }
+
+.game-app .badge-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 88px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  color: #f4e6b0;
+  background: #10130fe8;
+  border: 1px solid #b89b4a;
+  box-shadow: 0 0 0 2px #00000088;
+  font-size: 12px;
+  pointer-events: none;
+}
+.game-app .badge-toast-sprite { display: block; flex: 0 0 auto; image-rendering: pixelated; background-repeat: no-repeat; }
+.game-app .badge-toast-copy { display: grid; gap: 2px; min-width: 0; }
+.game-app .badge-toast-copy strong { color: #c6b26b; font-size: 10px; letter-spacing: .12em; }
+.game-app .badge-toast-copy span { color: #f4e6b0; font-size: 13px; }
+.game-app .badge-toast-copy small { color: #a9a284; font-size: 10px; line-height: 1.3; }
+
+/* Compact inventory hierarchy (UI-250): fixed equipment height, items first,
+ * bag tabs below the grid, no item counts. */
+/* WndBag title-bar gold, right-aligned next to the close button. */
+.game-app .inventory-gold { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: #ffff44; font: 12px/1 var(--pixel-font); font-variant-numeric: tabular-nums; text-shadow: 1px 1px 0 #000; }
+.game-app .inventory-gold .item-atlas-icon { display: block; image-rendering: pixelated; }
+
+.game-app .inventory-panel .equipment-strip { gap: 4px; height: 52px; margin: 0 0 2px; }
+.game-app .inventory-panel .equipment-slot { height: 52px; min-height: 0; padding: 0; gap: 0; overflow: hidden; justify-content: center; }
+.game-app .inventory-panel .equipment-slot .item-atlas-icon { margin: 0; }
+.game-app .inventory-panel .inv-section { margin-top: 0; }
+.game-app .inventory-panel .inventory-section-head { margin: 0 0 4px; padding-bottom: 2px; border-bottom: 1px solid #5b604f; }
+.game-app .inventory-panel .inventory-section-head h3 { margin: 0; color: #d3c194; font-size: 12px; letter-spacing: .08em; }
+.game-app .inventory-panel .inventory-tabs { margin-top: 2px; padding: 0; border-top: 0; border-bottom: 1px solid #5b604f; align-items: flex-start; scrollbar-width: none; -ms-overflow-style: none; }
+.game-app .inventory-panel .inventory-tabs::-webkit-scrollbar { display: none; }
+.game-app .inventory-panel .inventory-tab { min-height: 32px; min-width: 34px; padding: 0 6px; }
+@media (max-width: 700px) {
+  .game-app .inventory-panel .equipment-strip { height: 48px; }
+  .game-app .inventory-panel .equipment-slot { height: 48px; }
+}
+
+
+/* Original Chrome TAB_SELECTED/TAB_UNSELECTED nine-patches for text tabs. */
+.game-app .dev-tab {
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 3px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.game-app .dev-tab.active {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
+  background: transparent;
+  color: #ffff44;
+}
+.game-app .dev-tab:hover,
+.game-app .inventory-tab:hover { filter: brightness(1.12); background: transparent; }
+
+/* TalentsPane: upstream TalentButton/TalentTierPane layout. */
+.game-app .talents-pane { margin-top: 10px; padding: 8px; border: 1px solid #4b5042; background: #171a16e8; }
+.game-app .talent-tier { margin-top: 8px; padding: 6px 0 5px; }
+.game-app .talent-tier + .talent-tier { border-top: 1px solid #000; padding-top: 8px; }
+.game-app .talent-tier-head { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 14px; color: #c6b26b; font-size: 12px; }
+.game-app .talent-tier-star { display: none; }
+.game-app .talent-stars { display: inline-flex; flex-wrap: wrap; gap: 1px; }
+.game-app .talent-star { width: 7px; height: 7px; background: url('/assets/effects/specks.png') no-repeat -7px 0 / 126px 8px; image-rendering: pixelated; }
+.game-app .talent-star-open { filter: none; }
+.game-app .talent-star-used { filter: grayscale(1) brightness(.75); opacity: .9; }
+.game-app .talent-star-empty { filter: brightness(0); opacity: .9; }
+.game-app .talent-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
+.game-app .talent-slot { position: relative; width: 32px; height: 32px; min-height: 32px; flex: 0 0 32px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; margin: 2px 0; }
+.game-app .talent-slot-locked { opacity: .35; }
+.game-app .talent-slot-bg { position: absolute; inset: 0; background: url('/assets/interfaces/talent_button.png') no-repeat 0 0 / 32px 32px; image-rendering: pixelated; pointer-events: none; }
+.game-app .talent-slot-icon { position: absolute; left: 4px; top: 4px; pointer-events: none; transform: scale(1.5); transform-origin: top left; }
+.game-app .talent-slot-fill { position: absolute; left: 4px; top: 24px; height: 6px; max-width: 24px; background: #ffff44; opacity: .45; pointer-events: none; }
+.game-app .talent-tier-empty { margin: 4px 0 0; color: #a9a48f; font-size: 10px; }
+.game-app .talent-blocker { margin: 10px 0 0; padding: 6px; background: #222; color: #888; text-align: center; font-size: 10px; }
+.game-app .talent-info-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: #0008; }
+.game-app .talent-info { width: min(340px, 92vw); max-height: min(70vh, 460px); overflow: auto; border: 12px solid transparent; border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch; background: #3e4039; padding: 4px 6px 8px; image-rendering: pixelated; box-shadow: 0 18px 60px #000c; }
+.game-app .talent-info-head { display: flex; align-items: center; gap: 6px; padding-bottom: 5px; border-bottom: 1px solid #6f7365; color: #fff; }
+.game-app .talent-info-head strong { flex: 1; font-size: 12px; color: #ffff44; }
+.game-app .talent-info-close { border: 0; background: transparent; color: #b9b29a; font-size: 18px; line-height: 1; cursor: pointer; }
+.game-app .talent-info-desc { margin: 6px 0 0; color: #ded8c4; font-size: 11px; line-height: 1.45; white-space: pre-wrap; }
+.game-app .talent-info-upgrade { width: 100%; margin-top: 8px; border: 1px solid #7a6b32; background: #3a3218; color: #ffff44; padding: 5px; cursor: pointer; }
+.game-app .talent-info-reason { margin: 6px 0 0; color: #8f8a78; font-size: 10px; text-align: center; }
+
+
+/* WndTabbed: bag tabs hang below the window chrome, not inside the content pane. */
+.game-app .game-dialog.inventory-window { overflow: visible; }
+.game-app .inventory-tabs-window {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: -44px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.game-app .inventory-tabs-window .inventory-tab {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 3px solid transparent;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 3px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #c8c0a6;
+  box-shadow: none;
+}
+.game-app .inventory-tabs-window .inventory-tab.active {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
+  background: transparent;
+  color: #ffff44;
+}
+.game-app .inventory-tabs-window .inventory-tab:hover { filter: brightness(1.12); background: transparent; }
+.game-app .inventory-tabs-window .inventory-tab .item-atlas-icon { margin: 0 auto; }
+
+/* Icons.BACKPACK from interfaces/icons.png (176,80,10,10), scaled 1.6x. */
+.game-app .inventory-tab-backpack {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: url('/assets/interfaces/icons.png') no-repeat -281.6px -128px / 409.6px 204.8px;
+  image-rendering: pixelated;
+  flex: 0 0 16px;
+}

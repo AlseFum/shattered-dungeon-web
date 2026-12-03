@@ -1,0 +1,299 @@
+/* Nine-patch dialogs, panels and inventory surfaces — split from game.css; cascade order is defined by game.css imports. */
+/* ------------------------------------------------------------------
+ * Nine-patch window chrome, ported from upstream Chrome.java:
+ *   WINDOW      chrome.png (0,0,20,20) slice 6
+ *   GREY_BUTTON chrome.png (38,6,6,6)  slice 2
+ *   TOAST       chrome.png (20,0,9,9)  slice 4
+ * Crops live in assets/interfaces/derived; see its README.
+ * ------------------------------------------------------------------ */
+.game-app .game-dialog {
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  border-radius: 0;
+  background: #3e4039;
+  box-shadow: 0 22px 80px #000d;
+  image-rendering: pixelated;
+  max-height: calc(100dvh - 16px);
+}
+.game-app .game-dialog.silver {
+  border-width: 14px;
+  border-image: url('/assets/interfaces/derived/window-silver.png') 7 fill / 14px / 0 stretch;
+}
+.game-app .game-dialog::backdrop { background: #04070bb8; backdrop-filter: none; }
+.game-app .dialog-header { margin: 0 0 6px; }
+.game-app .dialog-header h2 {
+  color: #ffff44;
+  font-size: 18px;
+  letter-spacing: .02em;
+  text-shadow: 1px 1px 0 #000000b0;
+}
+.game-app .dialog-header button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #f1ecda;
+  box-shadow: none;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .dialog-header button:hover:not(:disabled),
+.game-app .dialog-header button:active:not(:disabled) { background: none; filter: brightness(1.2); }
+.game-app .dialog-body { padding: 2px 8px 12px; max-height: calc(100dvh - 96px); overflow: auto; scrollbar-width: thin; }
+.game-app .dialog-body .button-row button,
+.game-app .dialog-body .confirm-panel > button,
+.game-app .dialog-body .item-action,
+.game-app .dialog-body .text-back,
+.game-app .dialog-body .file-button {
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  text-shadow: 1px 1px 0 #0009;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.game-app .dialog-body .button-row button:hover:not(:disabled),
+.game-app .dialog-body .confirm-panel > button:hover:not(:disabled),
+.game-app .dialog-body .item-action:hover:not(:disabled),
+.game-app .dialog-body .text-back:hover:not(:disabled),
+.game-app .dialog-body .file-button:hover {
+  background: transparent;
+  border-color: transparent;
+  filter: brightness(1.18);
+}
+.game-app .dialog-body button.primary {
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  background: linear-gradient(#c5a66c26, #c5a66c26);
+  color: #ffe6a1;
+  text-shadow: 1px 1px 0 #000b;
+}
+.game-app .dialog-body button.primary:hover:not(:disabled) { background: linear-gradient(#e4c38833, #e4c38833); }
+.game-app .notice {
+  border: 8px solid transparent;
+  border-image: url('/assets/interfaces/derived/toast.png') 4 fill / 8px / 0 stretch;
+  border-radius: 0;
+  background: #3e4039;
+  box-shadow: 0 10px 30px #000a;
+  padding: 2px 10px;
+  color: #efe9d8;
+  text-shadow: 1px 1px 0 #0008;
+}
+
+/* Modal content surfaces follow the stone window rather than the green HUD. */
+.game-app .game-dialog.compact-window { width: min(520px, calc(100vw - 24px)); }
+/* Upstream WndTradeItem is a small window with the item slot + a single price button. */
+.game-app .game-dialog.trade-window { width: min(380px, calc(100vw - 24px)); }
+.game-app .trade-panel { display: grid; gap: 10px; }
+.game-app .trade-item { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px solid #5c6353; background: #33352f; }
+.game-app .trade-info { display: grid; gap: 5px; color: #efe9d8; min-width: 0; }
+.game-app .trade-info strong { color: #ffe6a1; font-size: 15px; overflow-wrap: anywhere; }
+.game-app .trade-price { display: inline-flex; align-items: center; gap: 5px; color: #ffe08a; font-variant-numeric: tabular-nums; }
+.game-app .trade-info small { color: #cfc9b2; }
+.game-app .talk-text { white-space: pre-wrap; line-height: 1.75; }
+.game-app .trade-list { display: grid; gap: 6px; max-height: 46dvh; overflow: auto; scrollbar-width: thin; }
+.game-app .trade-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 5px 10px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  background: transparent;
+  color: #f1ecda;
+  text-align: left;
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .trade-list button:hover:not(:disabled) { filter: brightness(1.18); }
+.game-app .trade-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-app .trade-list button small { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: #ffe08a; font-variant-numeric: tabular-nums; }
+.game-app .game-dialog input:not([type=checkbox]),
+.game-app .game-dialog select {
+  background-color: #2b2e27;
+  border: 2px solid #6f7365;
+  border-radius: 0;
+  color: #f1ecda;
+  box-shadow: inset 2px 2px 0 #0006;
+  padding: 9px 10px;
+}
+.game-app .game-dialog .inventory-grid button {
+  border-radius: 0;
+  border-color: #5d6253;
+  background: linear-gradient(#3a3d35, #2b2e27);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+}
+.game-app .game-dialog .inventory-grid button:hover:not(:disabled) {
+  border-color: #8d927f;
+  background: linear-gradient(#474b3f, #343830);
+}
+.game-app .game-dialog .item-hero {
+  border-radius: 0;
+  border-color: #5b604f;
+  background: linear-gradient(#34372f, #292c25);
+}
+.game-app .game-dialog .panel-summary { border-bottom-color: #5b604f; }
+.game-app .game-dialog .chip {
+  border-radius: 0;
+  border-color: #5b604f;
+  background: #2b2e27;
+}
+.game-app .game-dialog .empty-note { border-radius: 0; border-color: #5b604f; }
+.game-app .game-dialog .text-back { justify-self: start; width: auto; }
+
+.game-app .game-dialog .button-row button.danger-action {
+  border-image: url('/assets/interfaces/derived/button-red.png') 2 fill / 4px / 0 stretch;
+  color: #ffe0d4;
+  text-shadow: 1px 1px 0 #2a0c06;
+}
+
+/* Compact WndBag-style bag: five icon slots in a narrow window. */
+.game-app .game-dialog.inventory-window { width: min(380px, calc(100vw - 24px)); }
+.game-app .inventory-panel .inventory-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 4px; }
+.game-app .inventory-panel .inventory-grid button { min-height: 58px; padding: 2px; gap: 0; place-items: center; }
+.game-app .inventory-panel .inventory-grid .item-icon-wrap { width: 100%; min-height: 46px; }
+.game-app .inventory-panel .inventory-grid small { font-size: 9px; padding: 0 4px; }
+.game-app .inventory-panel .inventory-empty-slot { min-height: 58px; border: 1px solid #494e41; background: #34372f; box-shadow: inset 0 0 0 1px #00000033; }
+.game-app .game-dialog .item-hero { padding: 18px; }
+
+@media (max-width: 700px) {
+  .game-app .inventory-panel .inventory-grid { gap: 3px; }
+  .game-app .inventory-panel .inventory-grid button { min-height: 60px; padding: 3px; }
+  .game-app .inventory-panel .inventory-empty-slot { min-height: 60px; }
+  .game-app .inventory-panel .inventory-grid small { font-size: 8px; padding: 0 3px; }
+  .game-app .inventory-panel .inventory-grid button .item-atlas-icon { margin-top: 0; }
+}
+@media (max-width: 374px) {
+  .game-app .inventory-panel .inventory-grid { gap: 2px; }
+  .game-app .inventory-panel .inventory-grid button { min-height: 56px; padding: 2px; }
+  .game-app .inventory-panel .inventory-empty-slot { min-height: 56px; }
+}
+
+/* Developer item delivery: one row per item definition. */
+.game-app .debug-item-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 70px 70px 70px; gap: 8px; margin: 10px 0; }
+.game-app .debug-item-filters .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #b9b09a; }
+.game-app .debug-item-summary { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 12px; color: #c6b68b; }
+.game-app .debug-item-list { list-style: none; margin: 0 0 12px; padding: 0; max-height: 46vh; overflow: auto; border: 1px solid #5a5c50; background: #30322c; }
+.game-app .debug-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #474a40; }
+.game-app .debug-item:last-child { border-bottom: 0; }
+.game-app .debug-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.game-app .debug-item-main strong { font-size: 14px; color: #f0e6c8; }
+.game-app .debug-item-main code { font-size: 10px; color: #908c79; overflow-wrap: anywhere; }
+.game-app .debug-item-main span { font-size: 11px; color: #b0a992; }
+.game-app .debug-item > button { min-width: 64px; min-height: 32px; padding: 2px 10px; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .game-app .debug-item-filters { grid-template-columns: 1fr 1fr; }
+  .game-app .debug-item-filters .field:first-child { grid-column: span 2; }
+  .game-app .debug-item-list { max-height: 34vh; }
+  .game-app .debug-item { gap: 7px; padding: 7px 6px; }
+  .game-app .debug-item > button { min-width: 54px; padding: 2px 6px; }
+}
+
+/* Bag container tabs: upstream WndBag tabs are bags, not item categories. */
+.game-app .inventory-tabs { display: flex; gap: 2px; overflow-x: auto; padding: 0 0 4px; margin: 0 0 8px; border-bottom: 1px solid #4b4e43; scrollbar-width: thin; }
+.game-app .inventory-tab {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 1px 8px;
+  border: 3px solid transparent; border-width: 3px;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 / 3px stretch;
+  background: transparent; border-radius: 0; color: #bdb49b; font-size: 12px; box-shadow: none;
+  text-shadow: 1px 1px 0 #0008;
+}
+.game-app .inventory-tab.active {
+  border-image: url('/assets/interfaces/derived/tab-selected.png') 7 3 5 3 / 3px stretch;
+  color: #ffff44;
+}
+.game-app .inventory-tab:hover:not(.active):not(:disabled) { background: transparent; filter: brightness(1.12); }
+.game-app .inventory-tab span { min-width: 10px; color: #8f8a76; font-size: 10px; text-align: right; }
+.game-app .inventory-tab.active span { color: #d5c78d; }
+
+/* The adventure log is text over the map, not a window. */
+.game-app .game-dialog.text-log {
+  position: fixed;
+  inset: auto auto 152px 12px;
+  margin: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(60dvh, 600px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.game-app .game-dialog.text-log::backdrop { background: transparent; backdrop-filter: none; }
+.game-app .game-dialog.text-log .dialog-header {
+  position: sticky;
+  top: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.game-app .game-dialog.text-log .dialog-header h2 { display: block; font-size: 12px; font-weight: 500; letter-spacing: .08em; color: #d8cdb0; text-shadow: 0 1px 3px #000e; }
+.game-app .game-dialog.text-log .dialog-header button {
+  min-width: 30px;
+  min-height: 30px;
+  border: 0;
+  background: transparent;
+  color: #e2d8bd;
+  text-shadow: 0 1px 3px #000e;
+}
+.game-app .game-dialog.text-log .dialog-body { padding: 0; }
+.game-app .log-panel { background: transparent; }
+.game-app .game-dialog.text-log .full-log {
+  max-height: calc(60dvh - 40px);
+  overflow: auto;
+  margin: 0;
+  padding: 0 4px 8px;
+  text-shadow: 0 1px 3px #000f;
+}
+.game-app .game-dialog.text-log .full-log li { padding: 3px 0 3px 0; border: 0; background: none; }
+.game-app .game-dialog.text-log .full-log li::before { display: none; }
+
+.game-app .log-peek {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #e0dac7;
+  text-shadow: 0 1px 3px #000f;
+}
+.game-app .log-peek-head { padding: 0 0 3px; margin: 0 0 2px; border: 0; color: #e8dfc7; }
+.game-app .log-peek ol { max-height: 64px; }
+.game-app .log-peek li { padding-left: 0; text-shadow: 0 1px 3px #000f; }
+.game-app .log-peek li::before { display: none; }
+.game-app .log-peek li.log-empty { padding: 2px 0; color: #d8d1bd; }
+.game-app .log-peek-open { color: #e3d6b2; text-shadow: 0 1px 3px #000f; }
+
+
+.game-app .item-description { margin: 0; color: #cfc9b2; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+.game-app .item-description em { color: #f0d69c; font-style: normal; }
+
+.game-app .item-stats { display: grid; gap: 2px; margin: 0; padding: 6px 0 0; border-top: 1px solid #5a5f50; }
+.game-app .item-stats > div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.game-app .item-stats dt { color: #a9a48f; font-size: 11px; }
+.game-app .item-stats dd { margin: 0; color: #e7e0cc; font-size: 11px; text-align: right; }
+
+/* Bag cells are frameless: no border, outline or inset edge. */
+.game-app .inventory-panel .inventory-grid button,
+.game-app .inventory-panel .inventory-grid button:hover,
+.game-app .inventory-panel .inventory-grid button.selected {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.game-app .inventory-panel .inventory-empty-slot {
+  border: 0;
+  box-shadow: none;
+}

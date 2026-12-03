@@ -1,0 +1,235 @@
+/*
+ * StartScene styles — TitleBackground + slots list port of scenes/StartScene.java.
+ */
+.game-app .start-scene {
+  position: absolute;
+  animation: start-scene-fade .3s linear;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0f14;
+  color: #eee5d2;
+  font-family: var(--pixel-font);
+}
+.game-app .start-scene > .title-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.game-app .start-scene-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #05080722, #05080766 65%, #05080788);
+  pointer-events: none;
+}
+.game-app .start-scene-header {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+}
+.game-app .start-scene-header h1 {
+  margin: 0;
+  color: #ffff44;
+  font-size: clamp(20px, 2vw, 28px);
+  text-shadow: 2px 2px 0 #000a;
+  white-space: nowrap;
+}
+.game-app .start-scene-icon {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .start-scene-exit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .start-scene-exit:hover { filter: brightness(1.18); background: transparent; }
+.game-app .start-scene-body {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: min(420px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.game-app .start-slot-list {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.game-app .start-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 10px;
+  border: 8px solid transparent;
+  border-image: url('/assets/interfaces/derived/toast-tr.png') 4 fill / 8px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #eee5d2;
+  text-align: left;
+  cursor: pointer;
+}
+.game-app .start-slot:hover { filter: brightness(1.12); background: #ffffff10; }
+.game-app .start-slot:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .start-slot .hero-avatar { flex: 0 0 auto; }
+.game-app .start-slot-copy { flex: 1 1 auto; display: grid; gap: 1px; min-width: 0; }
+.game-app .start-slot-copy strong { color: #f0ddb0; font-size: 18px; font-weight: 600; }
+.game-app .start-slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 8px;
+  color: #b9b39f;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.game-app .start-slot-meta > span { white-space: nowrap; }
+.game-app .start-slot-challenge { color: #ffb38a; }
+.game-app .start-slot-seed {
+  overflow: hidden;
+  color: #a9a48f;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.game-app .start-slot-depth,
+.game-app .start-slot-level {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  min-width: 36px;
+  height: 36px;
+}
+.game-app .start-slot-depth b,
+.game-app .start-slot-level b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 14px;
+  text-shadow: 1px 1px 0 #000c;
+  pointer-events: none;
+}
+.game-app .start-slot-level { margin-left: 8px; }
+.game-app .start-slot.new-game {
+  justify-content: center;
+  color: #f0ddb0;
+  font-size: 15px;
+  min-height: 58px;
+}
+.game-app .start-sort {
+  position: static;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #cccccc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.game-app .start-sort:hover { filter: brightness(1.15); background: transparent; }
+.game-app .start-dialog-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0009;
+}
+.game-app .start-dialog-card {
+  width: min(320px, calc(100vw - 24px));
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  color: #eee5d2;
+  box-shadow: 0 18px 60px #000a;
+}
+.game-app .start-detail-title { display: flex; align-items: center; gap: 8px; }
+.game-app .start-dialog-card h2 { margin: 0; color: #ffff44; font-size: 17px; }
+.game-app .start-challenge-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-red.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #ffe0d4;
+  font-size: 13px;
+}
+.game-app .start-challenge-slot b { margin-left: auto; color: #ffff44; font-size: 12px; }
+.game-app .start-stats { display: grid; gap: 3px; margin: 0; }
+.game-app .start-stats > div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-bottom: 1px solid #2b2f27; }
+.game-app .start-stats dt { color: #a9a48f; font-size: 12px; }
+.game-app .start-stats dd { margin: 0; color: #d8d3c4; font-size: 12px; }
+.game-app .start-stats dd.start-seed { overflow-wrap: anywhere; text-align: right; }
+.game-app .start-dev-note { margin: 0; color: #ec9c84; font-size: 12px; }
+.game-app .start-warning { margin: 0; color: #e6c88d; font-size: 13px; line-height: 1.5; }
+.game-app .start-dialog-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.game-app .start-dialog-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .start-dialog-button:hover { filter: brightness(1.18); background: transparent; }
+.game-app .start-dialog-button.gold { color: #ffff44; }
+.game-app .start-dialog-button.danger { color: #ec9c84; }
+@media (max-width: 520px) {
+  .game-app .start-slot-list { top: 55%; gap: 6px; }
+  .game-app .start-slot { min-height: 56px; }
+  .game-app .start-slot-copy strong { font-size: 16px; }
+  .game-app .start-slot-meta,
+  .game-app .start-slot-seed { font-size: 10px; }
+}
+
+@keyframes start-scene-fade { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .game-app .start-scene { animation: none; } }
+
+@media (max-height: 700px) {
+  .game-app .start-scene-body { top: 56%; }
+  .game-app .start-slot { min-height: 50px; }
+  .game-app .start-slot-list { gap: 4px; }
+  .game-app .start-slot .hero-avatar { transform: scale(.8); transform-origin: center; }
+}

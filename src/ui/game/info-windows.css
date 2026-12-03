@@ -1,0 +1,73 @@
+/* WndInfoItem / WndInfoMob / WndInfoPlant / WndInfoCell / WndInfoTrap.
+   The outer chrome is the shared WINDOW nine-patch; inner buttons use the
+   upstream GREY_BUTTON/TAB nine-patches. All icons are atlas crops. */
+.game-app .game-dialog.info-window { width: min(430px, calc(100vw - 24px)); }
+.game-app .inspect-panel { display: grid; align-content: start; gap: 8px; }
+.game-app .inspect-lead { margin: 0; color: #cfc9b2; font-size: 12px; line-height: 1.5; }
+.game-app .inspect-targets { display: flex; flex-wrap: wrap; gap: 3px; }
+.game-app .inspect-target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 3px solid transparent;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 3px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #c8c0a6;
+  font-size: 12px;
+}
+.game-app .inspect-target small { color: #8f8a78; font-size: 10px; }
+.game-app .inspect-target.active {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
+  color: #ffff44;
+}
+.game-app .inspect-target:hover { filter: brightness(1.12); }
+.game-app .inspect-head { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+.game-app .inspect-icon { display: grid; place-items: center; width: 68px; height: 68px; flex: none; }
+.game-app .inspect-icon-fallback { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #5b604f; color: #b9b29a; font: 20px/1 var(--pixel-font); }
+.game-app .inspect-heading { display: grid; gap: 3px; min-width: 0; }
+.game-app .inspect-heading h3 { margin: 0; color: #ffff44; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; text-shadow: 1px 1px 0 #0009; }
+.game-app .inspect-heading > small { color: #a9a48f; font-size: 10px; }
+.game-app .inspect-hp {
+  position: relative;
+  width: 176px;
+  max-width: 100%;
+  height: 13px;
+  border: 1px solid #1d1f1a;
+  background: #371a1b;
+  overflow: hidden;
+}
+.game-app .inspect-hp i { display: block; height: 100%; background: #b4443c; box-shadow: inset 0 1px 0 #ffffff22; }
+.game-app .inspect-hp span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #f3ead7; font: 9px/1 ui-monospace, monospace; text-shadow: 0 1px 2px #000d; }
+.game-app .inspect-buffs { display: flex; flex-wrap: wrap; gap: 5px; }
+.game-app .inspect-buff { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 1px; border: 1px solid #5b604f; background: #2b2e27; color: #cfc9b2; font-size: 10px; }
+.game-app .inspect-buff.positive { color: #bfe0b2; }
+.game-app .inspect-buff.negative { color: #e3ada2; }
+.game-app .inspect-description { margin: 0; color: #e6dfca; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-app .inspect-description em { color: #ffff44; font-style: normal; }
+.game-app .inspect-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 12px; margin: 0; }
+.game-app .inspect-stats > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #565b4c; }
+.game-app .inspect-stats dt { color: #96a796; font-size: 11px; }
+.game-app .inspect-stats dd { margin: 0; color: #ece1c2; font-size: 11px; text-align: right; overflow-wrap: anywhere; }
+.game-app .inspect-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.game-app .inspect-actions button {
+  flex: 1 1 120px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .inspect-actions button:hover { filter: brightness(1.18); background: transparent; }
+.game-app .inspect-actions .inspect-hero-detail { color: #ffe6a1; }
+@media (max-width: 420px) {
+  .game-app .inspect-head { align-items: flex-start; }
+  .game-app .inspect-icon { width: 56px; height: 56px; }
+  .game-app .inspect-stats { grid-template-columns: 1fr; }
+}

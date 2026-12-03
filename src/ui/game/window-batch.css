@@ -1,0 +1,210 @@
+/* ------------------------------------------------------------------
+ * WndTitledMessage / WndMessage / WndQuest, WndInfoBuff,
+ * WndInfoSubclass, WndQuickBag, WndScoreBreakdown, WndVictoryCongrats and
+ * WndStory. Outer chrome is the shared WINDOW nine-patch; WndStory uses the
+ * pinned SCROLL nine-patch (32x32, slice 5/11/5/11) and WndQuickBag uses
+ * TOAST_TR (20,9 9x9, slice 4). All icons are upstream atlas crops.
+ * ------------------------------------------------------------------ */
+
+.game-app .dialog-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.game-app .dialog-title-group h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-app .dialog-header-icon { flex: none; }
+
+/* ---------- WndTitledMessage / WndQuest / WndMessage ---------- */
+.game-app .titled-message { display: grid; align-content: start; gap: 10px; }
+.game-app .titled-message-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #5b604f; }
+.game-app .titled-message-head h3 { margin: 0; color: #ffff44; font-size: 17px; line-height: 1.25; text-shadow: 1px 1px 0 #0009; }
+.game-app .titled-message-body { display: grid; gap: 8px; color: #e6dfca; font-size: 13px; line-height: 1.75; }
+.game-app .titled-message-body p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-app .titled-message-body em { color: #ffff44; font-style: normal; }
+.game-app .titled-message-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.game-app .titled-message-plain { gap: 0; }
+
+/* ---------- WndInfoBuff ---------- */
+.game-app .game-dialog.buff-window { width: min(430px, calc(100vw - 24px)); }
+.game-app .buff-info { display: grid; gap: 10px; }
+.game-app .buff-info-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #5b604f; }
+.game-app .buff-info-heading { display: grid; gap: 3px; }
+.game-app .buff-info-heading h3 { margin: 0; color: #ffff44; font-size: 16px; text-shadow: 1px 1px 0 #0009; }
+.game-app .buff-info-heading small { color: #c6b68b; font-size: 11px; }
+.game-app .buff-info-description { margin: 0; color: #e6dfca; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-app .buff-info-description em { color: #ffff44; font-style: normal; }
+.game-app .buff-info-note { margin: 0; font-size: 11px; line-height: 1.5; }
+
+/* ---------- WndInfoSubclass ---------- */
+.game-app .game-dialog.subclass-window { width: min(560px, calc(100vw - 24px)); }
+.game-app .subclass-info { display: grid; gap: 10px; }
+.game-app .subclass-head { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid #5b604f; }
+.game-app .subclass-heading { display: grid; gap: 3px; }
+.game-app .subclass-heading h3 { margin: 0; color: #ffff44; font-size: 18px; text-shadow: 1px 1px 0 #0009; }
+.game-app .subclass-heading small { color: #c6b68b; font-size: 11px; }
+.game-app .subclass-description { margin: 0; color: #e6dfca; font-size: 13px; line-height: 1.78; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-app .subclass-description em { color: #ffff44; font-style: normal; }
+.game-app .subclass-talents { display: grid; gap: 8px; }
+.game-app .subclass-talents .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.game-app .subclass-talents .section-head h3 { margin: 0; }
+.game-app .subclass-talent-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.game-app .subclass-talent {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 36px; padding: 2px 8px 2px 4px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0; background: transparent; color: #efe9d8; font-size: 12px;
+  text-shadow: 1px 1px 0 #0009;
+}
+.game-app .subclass-talent.active { color: #ffe6a1; filter: brightness(1.16); }
+.game-app .subclass-talent small { color: #ffe08a; font-variant-numeric: tabular-nums; }
+.game-app .subclass-talent-info { display: grid; gap: 6px; padding: 8px; border: 1px solid #5b604f; background: #2b2e27; }
+.game-app .subclass-talent-info-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game-app .subclass-talent-info-head strong { color: #ffff44; font-size: 14px; }
+.game-app .subclass-talent-info-head .muted { margin-left: auto; font-size: 11px; }
+.game-app .subclass-talent-info p { margin: 0; color: #e6dfca; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.game-app .subclass-talent-info em { color: #ffff44; font-style: normal; }
+.game-app .subclass-note { margin: 0; font-size: 11px; line-height: 1.5; }
+.game-app .hero-subclass-link {
+  min-height: 0; padding: 1px 6px; border: 1px solid #6f7365; border-radius: 0;
+  background: #2b2e27; color: #ffe6a1; font-size: 11px; line-height: 1.5; text-shadow: none;
+}
+
+/* ---------- WndMonkAbilities ---------- */
+/* Title plus one full-width RedButton (Chrome.RED_BUTTON, slice 2) per
+   MonkAbility; the `_name cost:_` prefix is highlighted, disabled rows fade. */
+.game-app .game-dialog.monk-window { width: min(360px, calc(100vw - 24px)); }
+.game-app .monk-abilities { display: grid; gap: 4px; }
+.game-app .monk-ability {
+  display: block; width: 100%; min-height: 34px; padding: 3px 8px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-red.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0; background: transparent; color: #efe9d8;
+  font-size: 12px; line-height: 1.5; text-align: left; text-shadow: 1px 1px 0 #2a0c06;
+}
+.game-app .monk-ability:active:not(:disabled) { filter: brightness(1.2); }
+.game-app .monk-ability-name { color: #ffff44; font-weight: normal; }
+.game-app .monk-ability-desc em { color: #ffff44; font-style: normal; }
+/* StyledButton.enable(): the label fades to 30%, the nine-patch stays. */
+.game-app .monk-ability:disabled .monk-ability-name,
+.game-app .monk-ability:disabled .monk-ability-desc { opacity: .3; }
+
+/* ---------- WndQuickBag (Chrome.TOAST_TR) ---------- */
+.game-app .game-dialog.quickbag-window {
+  width: min(372px, calc(100vw - 24px));
+  border-width: 8px;
+  border-image: url('/assets/interfaces/derived/toast-tr.png') 4 fill / 8px / 0 stretch;
+}
+.game-app .quickbag-panel { display: grid; gap: 8px; }
+.game-app .quickbag-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.game-app .quickbag-slot {
+  position: relative; display: grid; place-items: center;
+  min-width: 0; min-height: 42px; padding: 2px;
+  border: 1px solid #5d6253; border-radius: 0;
+  background: linear-gradient(#3a3d35, #2b2e27); box-shadow: inset 0 1px 0 #ffffff0a;
+}
+.game-app .quickbag-slot:hover:not(:disabled) { border-color: #8d927f; background: linear-gradient(#474b3f, #343830); }
+.game-app .quickbag-slot:active:not(:disabled) { filter: brightness(1.2); }
+.game-app .quickbag-slot.equipped { border-color: #9a8757; }
+.game-app .quickbag-artifact { position: absolute; left: 1px; top: 0; color: #d8c58e; font: 9px/1.2 ui-monospace, monospace; text-shadow: 0 1px #000; }
+.game-app .quickbag-count { position: absolute; right: 2px; bottom: 0; color: #f0e6c8; font: 10px/1 ui-monospace, monospace; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.game-app .quickbag-equipped { position: absolute; left: 2px; top: 0; color: #ffe08a; font: 9px/1 ui-monospace, monospace; text-shadow: 0 1px 0 #000; }
+.game-app .quickbag-empty { grid-column: 1 / -1; margin: 0; padding: 10px 4px; color: #cfc9b2; font-size: 12px; }
+.game-app .quickbag-note { margin: 0; color: #a9a48f; font-size: 10px; line-height: 1.5; }
+.game-app .quickbag-detail { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid #5b604f; }
+.game-app .quickbag-detail-head { display: flex; align-items: center; gap: 12px; }
+.game-app .quickbag-detail-head h3 { margin: 0 0 2px; color: #ffff44; font-size: 15px; text-shadow: 1px 1px 0 #0009; }
+.game-app .quickbag-detail-head small { color: #c6b68b; font-size: 10px; }
+.game-app .quickbag-description { margin: 0; color: #e6dfca; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+.game-app .quickbag-description em { color: #ffff44; font-style: normal; }
+.game-app .quickbag-stats { display: grid; gap: 1px; margin: 0; }
+.game-app .quickbag-stats > div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid #565b4c; }
+.game-app .quickbag-stats dt { color: #96a796; font-size: 11px; }
+.game-app .quickbag-stats dd { margin: 0; color: #ece1c2; font-size: 11px; }
+.game-app .quickbag-detail-actions { margin: 4px 0 0; }
+
+/* ---------- WndScoreBreakdown ---------- */
+.game-app .score-breakdown { display: grid; gap: 6px; margin: 10px 0 0; padding: 8px; border: 1px solid #5b604f; background: #2b2e27; text-align: left; }
+.game-app .score-breakdown-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.game-app .score-breakdown-head h3 { margin: 0; color: #dfc996; font-size: 14px; }
+.game-app .score-breakdown-head small { font-size: 10px; }
+.game-app .score-breakdown-lines { display: grid; gap: 2px; margin: 0; }
+.game-app .score-breakdown-lines > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted #4b5044; }
+.game-app .score-breakdown-lines dt { display: grid; gap: 1px; color: #c9c0a6; font-size: 12px; }
+.game-app .score-breakdown-lines dt small { color: #8f8a78; font-size: 10px; line-height: 1.35; }
+.game-app .score-breakdown-lines dd { margin: 0; color: #ece1c2; font-size: 12px; font-variant-numeric: tabular-nums; }
+.game-app .score-breakdown-lines .score-highlight dt,
+.game-app .score-breakdown-lines .score-highlight dd { color: #ffff44; }
+.game-app .score-breakdown-lines .score-total { margin-top: 3px; border-top: 1px solid #6f7365; border-bottom: 0; padding-top: 5px; }
+.game-app .score-breakdown-lines .score-total dt,
+.game-app .score-breakdown-lines .score-total dd { color: #ffe6a1; font-size: 14px; }
+.game-app .score-gaps { color: #a9a284; font-size: 11px; }
+.game-app .score-gaps summary { cursor: pointer; color: #c6b26b; }
+.game-app .score-gaps ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 2px; }
+.game-app .score-note { margin: 0; font-size: 10px; line-height: 1.5; }
+
+/* ---------- WndVictoryCongrats ---------- */
+.game-app .game-dialog.victory-window { width: min(540px, calc(100vw - 24px)); }
+.game-app .victory-congrats { display: grid; gap: 10px; }
+.game-app .victory-head { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid #5b604f; }
+.game-app .victory-head h3 { margin: 0; color: #ffff44; font-size: 20px; text-shadow: 1px 1px 0 #0009; }
+.game-app .victory-lead { margin: 0; color: #e6dfca; font-size: 13px; line-height: 1.7; }
+.game-app .victory-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.game-app .victory-list li { display: flex; align-items: flex-start; gap: 8px; }
+.game-app .victory-list li p { margin: 0; color: #e6dfca; font-size: 12px; line-height: 1.65; }
+.game-app .victory-list em, .game-app .victory-thanks em, .game-app .victory-support em, .game-app .victory-lead em { color: #ffff44; font-style: normal; }
+.game-app .victory-thanks { margin: 0; color: #ffe6a1; font-size: 13px; }
+.game-app .victory-support { margin: 0; color: #d9cbb0; font-size: 12px; line-height: 1.65; }
+.game-app .victory-actions { margin: 4px 0 0; }
+.game-app .victory-note { margin: 0; font-size: 10px; }
+
+/* ---------- WndStory (Chrome.SCROLL) ---------- */
+.game-app .game-dialog.story-dialog {
+  width: min(560px, calc(100vw - 24px));
+  padding: 0;
+  border-width: 22px 10px;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url('/assets/interfaces/derived/scroll.png') 11 5 fill / 22px 10px / 0 stretch;
+  background: transparent;
+  box-shadow: 0 22px 80px #000d;
+}
+.game-app .story-scroll { display: grid; gap: 10px; padding: 4px 6px 6px; color: #221d14; font-family: var(--pixel-font); }
+.game-app .story-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #8c7f5e; }
+.game-app .story-heading { display: grid; gap: 1px; }
+.game-app .story-head h2 { margin: 0; color: #221d14; font-size: 19px; line-height: 1.2; text-shadow: none; }
+.game-app .story-heading small { color: #5e523b; font-size: 10px; }
+.game-app .story-body { display: grid; gap: 8px; max-height: min(64dvh, 560px); overflow: auto; scrollbar-width: thin; }
+.game-app .story-body p { margin: 0; color: #2b2418; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.game-app .story-body em { color: #6b4a00; font-style: normal; font-weight: 700; }
+.game-app .story-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
+.game-app .story-source { color: #5e523b; font-size: 10px; }
+.game-app .story-close {
+  min-height: 34px; padding: 3px 16px;
+  border: 2px solid #5e523b; border-radius: 0; background: #e9dfc5; color: #221d14;
+  box-shadow: 1px 1px 0 #8c7f5e; font: inherit; font-size: 12px;
+}
+.game-app .story-close:hover { background: #f4ecd8; }
+
+/* ---------- WndJournal NotesTab quests + story links ---------- */
+.game-app .journal-quest-list { display: grid; gap: 4px; margin: 6px 0; }
+.game-app .journal-quest {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: 42px; padding: 4px 8px; text-align: left;
+  border: 2px solid #5b604f; border-radius: 0; background: #2b2e27; color: #e6dfca;
+}
+.game-app .journal-quest:hover { border-color: #8d927f; background: #343830; }
+.game-app .journal-quest-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.game-app .journal-quest-main strong { color: #f0e6c8; font-size: 13px; }
+.game-app .journal-quest-main small { color: #a9a48f; font-size: 10px; line-height: 1.4; }
+.game-app .journal-quest-stage { flex: none; padding: 1px 5px; border: 1px solid #6f7365; color: #c6b68b; font-size: 10px; }
+.game-app .journal-quest-ready .journal-quest-stage { color: #ffe08a; border-color: #9a8757; }
+.game-app .journal-quest-completed { opacity: .72; }
+.game-app .journal-quest-completed .journal-quest-stage { color: #a9cf9f; border-color: #5e7a58; }
+.game-app .journal-detail-head { display: flex; align-items: center; gap: 10px; }
+.game-app .journal-detail-head h3 { margin: 0 0 2px; }
+.game-app .journal-detail-head small { color: #c6b68b; font-size: 10px; }
+.game-app .journal-story-group { display: grid; gap: 4px; }
+.game-app .journal-story-group h3 { margin: 2px 0; }
+.game-app .journal-story-open { margin-top: 10px; }
+@media (max-width: 560px) {
+  .game-app .quickbag-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .game-app .subclass-head, .game-app .buff-info-head, .game-app .victory-head { align-items: flex-start; }
+  .game-app .score-breakdown-lines dt small { display: none; }
+}

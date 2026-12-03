@@ -1,0 +1,25 @@
+/*
+ * Shattered Dungeon Web — game shell styles entry point.
+ * Presentation only. No gameplay state is expressed here.
+ * Pixel Dungeon © Oleg Dolya; Shattered Pixel Dungeon © Evan Debenham.
+ * GPL-3.0-or-later. Modified Web UI, 2026.
+ *
+ * The cascade is intentionally split by ownership; keep this import order:
+ * base → HUD viewport → nine-patch windows/panels → compact surfaces/overrides.
+ */
+@import './game-base.css';
+@import './game-hud.css';
+@import './game-windows.css';
+@import './game-surfaces.css';
+@import './game-settings.css';
+@import './pause-menu.css';
+@import './challenges-window.css';
+@import './hero-info.css';
+@import './info-windows.css';
+@import './window-batch.css';
+@import './title.css';
+@import './hero-select.css';
+@import './start-scene.css';
+@import './scenario-select.css';
+@import './journal-scene.css';
+@import './rankings-scene.css';

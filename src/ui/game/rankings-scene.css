@@ -1,0 +1,40 @@
+.game-app .rankings-scene { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; overflow: hidden; color: #e8e0c8; }
+.game-app .rankings-shade { position: absolute; inset: 0; background: #05080ab8; pointer-events: none; }
+.game-app .rankings-header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; width: min(900px, 94vw); margin-top: max(14px, env(safe-area-inset-top)); padding: 6px 10px; background: #171a16e8; border: 1px solid #8b826a; box-shadow: 0 2px 0 #080e13; }
+.game-app .rankings-header h1 { margin: 0; color: #ffff44; font-size: 18px; letter-spacing: .08em; }
+.game-app .rankings-exit { position: absolute; right: 8px; top: 5px; width: 28px; height: 28px; }
+.game-app .rankings-panel { position: relative; z-index: 2; width: min(900px, 94vw); max-height: 72vh; margin-top: 12px; padding: 10px 12px; overflow: auto; background: #171a16e8; border: 1px solid #8b826a; box-shadow: 0 2px 0 #080e13, inset 0 0 0 1px #343a30; }
+.game-app .rankings-note { margin: 0 0 8px; color: #aaa58f; font-size: 11px; line-height: 1.55; }
+.game-app .rankings-table { display: grid; gap: 2px; }
+.game-app .rankings-row { display: grid; grid-template-columns: 28px 1.1fr 1fr 1fr 1.5fr; gap: 6px; padding: 5px 6px; border-bottom: 1px solid #4a4f42; font-size: 12px; }
+.game-app .rankings-head { color: #c6b26b; font-size: 11px; border-bottom-color: #8b826a; }
+.game-app .rank-win { color: #a8e6a3; }
+.game-app .rank-dead { color: #e6a08a; }
+.game-app .rankings-empty { margin: 12px 0; color: #d8d3c4; font-size: 13px; }
+@media (max-width: 640px) {
+  .game-app .rankings-row { grid-template-columns: 22px 1fr 1fr 1fr; font-size: 11px; }
+  .game-app .rankings-row > :last-child { display: none; }
+}
+
+.game-app .rankings-actions { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.game-app .rankings-actions button { font-size: 11px; }
+
+/* WndDailies: 115x144 scroll pane, title tint (0.5,1,2), latest replay tint
+   (1,0.5,2). The Web port keeps the upstream row grid and separators. */
+.game-app .rankings-calendar { position: absolute; left: 8px; top: 5px; width: 30px; height: 26px; padding: 2px; }
+.game-app .rankings-modal { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; background: #05080ac9; }
+.game-app .rankings-dailies { display: flex; flex-direction: column; width: min(330px, 86vw); max-height: min(70vh, 470px); border: 12px solid transparent; border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch; background: #3e4039; padding: 4px 6px 8px; image-rendering: pixelated; box-shadow: 0 18px 60px #000c; }
+.game-app .rankings-dailies-head { display: grid; grid-template-columns: 20px 1fr auto 20px; align-items: center; gap: 4px; margin-bottom: 4px; }
+.game-app .rankings-daily-replay { width: 20px; height: 20px; padding: 0; filter: sepia(1) saturate(3) hue-rotate(240deg) brightness(1.2); }
+.game-app .rankings-dailies-head h2 { margin: 0; color: #80ffff; font-size: 14px; text-align: center; }
+.game-app .rankings-dailies-close { width: 20px; height: 20px; padding: 0; color: #ffff44; font-size: 16px; line-height: 16px; }
+.game-app .rankings-dailies-columns { display: grid; grid-template-columns: 16px 1fr 1fr; gap: 4px; padding: 1px 2px; color: #c6b26b; font-size: 7px; border-bottom: 1px solid #000; }
+.game-app .rankings-dailies-list { flex: 1; min-height: 64px; max-height: 44vh; overflow-y: auto; background: #2c2e29; }
+.game-app .rankings-dailies-row { display: grid; grid-template-columns: 16px 1fr 1fr; gap: 4px; width: 100%; padding: 3px 2px; border: 0; border-top: 1px solid #000; color: #ddd8c8; font-size: 9px; text-align: left; background: transparent; }
+.game-app .rankings-dailies-row:first-child { padding-top: 5px; }
+.game-app .rankings-daily-info { color: #80ffff; font-style: italic; font-size: 8px; }
+.game-app .rankings-dailies-empty { margin: 8px; color: #aaa58f; font-size: 10px; text-align: center; }
+.game-app .rankings-dailies-latest { margin-top: 4px; padding-top: 3px; border-top: 1px solid #000; color: #cfc9b6; font-size: 9px; }
+.game-app .rankings-dailies-latest summary { cursor: pointer; color: #80ffff; }
+.game-app .rankings-dailies-latest p { margin: 3px 0 0; }
+.game-app .rankings-dailies-replay { color: #ff80ff; }

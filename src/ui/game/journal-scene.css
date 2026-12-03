@@ -1,0 +1,353 @@
+/*
+ * JournalScene + JournalTabs styles — panel/tabs mirror
+ * scenes/JournalScene.java (WIDTH_P 126 / WIDTH_L 216, four icon tabs at the
+ * panel bottom, active tab 25 vs inactive 20 virtual units).
+ */
+.game-app .journal-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0f14;
+  color: #eee5d2;
+  font-family: var(--pixel-font);
+  animation: journal-fade .3s linear;
+}
+.game-app .journal-scene > .title-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.game-app .journal-scene-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #05080722, #05080766 65%, #05080788);
+  pointer-events: none;
+}
+.game-app .journal-scene-header {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.game-app .journal-scene-header h1 {
+  margin: 0;
+  color: #ffff44;
+  font-size: clamp(20px, 2vw, 28px);
+  text-shadow: 2px 2px 0 #000a;
+}
+.game-app .journal-scene-icon { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.game-app .journal-scene-exit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .journal-scene-exit:hover { filter: brightness(1.18); background: transparent; }
+.game-app .journal-scene-panel {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  bottom: 52px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: min(900px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 0;
+  border: 12px solid transparent;
+  /* WndTabbed body: Chrome.TAB_SET (chrome.png 64,0,20,20), slice 6. */
+  border-image: url('/assets/interfaces/derived/tab-set.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  box-shadow: 0 18px 60px #000a;
+}
+.game-app .journal-scene-panel.portrait { width: min(520px, calc(100vw - 16px)); top: 52px; bottom: 48px; padding: 8px 8px 0; }
+.game-app .journal-scene-content { flex: 1; min-height: 0; overflow: auto; padding: 0 2px 8px; }
+.game-app .journal-tabs { position: relative; min-height: 100%; }
+
+/* Tab row, shared by JournalScene and the in-game WndJournal dialog.
+   WndTabbed.layoutTabs: fullWidth = width + marginHor - 2, even widths with
+   1 unit gaps (2px at this scale); Tab height 25 units = 50px, hung off the
+   body bottom so 38px of it sits below the frame. */
+.game-app .journal-tabbar {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  height: 50px;
+  margin: 0 -12px -50px;
+  border: 0;
+  background: none;
+}
+/* Tab buttons: TAB_UNSELECTED / TAB_SELECTED (chrome.png 75,22 / 65,22),
+   nine-patch slice left 3, top 7, right 3, bottom 5. */
+.game-app .journal-tab {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  height: 50px;
+  min-width: 0;
+  padding: 0;
+  border: 14px 6px 10px 6px solid transparent;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 14px 6px 10px 6px stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .journal-tab.active {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
+}
+.game-app .journal-tab .journal-tab-icon,
+.game-app .journal-tab .item-atlas-icon { image-rendering: pixelated; }
+.game-app .journal-tab:not(.active) .journal-tab-icon,
+.game-app .journal-tab:not(.active) .item-atlas-icon { filter: brightness(.6); }
+.game-app .journal-tab:hover { filter: brightness(1.15); }
+
+/* Badges tab. */
+.game-app .journal-tabs .badges-panel { gap: 8px; }
+.game-app .journal-tabs .badges-grid { max-height: none; padding: 4px 0; }
+
+/* Catalog tab. */
+.game-app .journal-note { margin: 0 0 8px; color: #a9a48f; font-size: 11px; line-height: 1.5; }
+.game-app .journal-catalog-section h3 {
+  margin: 8px 0 4px;
+  color: #c6b26b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.game-app .journal-catalog-section h3 small { color: #7f8374; font-size: 11px; }
+.game-app .journal-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+.game-app .journal-catalog-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 6px;
+  border: 1px solid #5d6253;
+  border-radius: 0;
+  background: #33352f;
+  box-shadow: none;
+  color: #e7e0cc;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.game-app .journal-catalog-entry:hover { background: #41443a; }
+.game-app .journal-mob-letter {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 1px solid #6f7365;
+  background: #1e211c;
+  color: #c6b26b;
+  font-size: 16px;
+}
+.game-app .journal-detail-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0009;
+}
+.game-app .journal-detail-card {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  box-shadow: 0 18px 60px #000a;
+}
+.game-app .journal-detail-card h3 { margin: 0; color: #ffff44; font-size: 16px; }
+.game-app .journal-detail-meta { margin: 0; color: #a9a48f; font-size: 11px; overflow-wrap: anywhere; text-align: center; }
+.game-app .journal-detail-card button {
+  min-height: 32px;
+  padding: 3px 12px;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  color: #f1ecda;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Guide tab. */
+.game-app .journal-guide-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 10px; align-items: start; }
+.game-app .journal-guide-pages { display: grid; gap: 2px; max-height: 52vh; overflow: auto; }
+.game-app .journal-guide-page[data-newest="true"] { border-color: #c6b26b; outline: 1px solid #c6b26b; }
+.game-app .journal-guide-page {
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 1px solid #4c5145;
+  border-radius: 0;
+  background: #33352f;
+  box-shadow: none;
+  color: #d8d3c4;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.game-app .journal-guide-page.active { border-color: #c6b26b; color: #ffff44; background: #41443a; }
+.game-app .journal-guide-body { min-height: 120px; padding: 0 4px; }
+.game-app .journal-guide-body h3 { margin: 0 0 6px; color: #ffff44; font-size: 15px; }
+.game-app .journal-guide-body p { margin: 0 0 8px; color: #d8d3c4; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+
+/* Alchemy tab. */
+.game-app .journal-alchemy { display: grid; gap: 6px; }
+.game-app .journal-alchemy-guide { display: grid; gap: 4px; padding-bottom: 5px; border-bottom: 1px solid #5d6253; }
+.game-app .journal-alchemy-guide h3 { margin: 0; color: #ffff44; font-size: 15px; }
+.game-app .journal-alchemy-guide h3 small { color: #a9a48f; font-size: 10px; font-weight: normal; }
+.game-app .journal-alchemy-guide .journal-guide-pages { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); max-height: 180px; }
+.game-app .journal-recipe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid #5d6253;
+  background: #33352f;
+}
+.game-app .journal-recipe-side { display: flex; align-items: center; gap: 5px; color: #e7e0cc; font-size: 12px; }
+.game-app .journal-recipe-arrow { color: #c6b26b; }
+.game-app .journal-recipe-energy { margin-left: auto; color: #c6b26b; font-size: 11px; }
+
+/* In-game WndJournal dialog: the <dialog> supplies the tabbed body frame. */
+.game-app .journal-panel { position: relative; display: flex; flex-direction: column; min-height: 0; height: min(78vh, 720px); }
+.game-app .journal-panel .journal-tabs { flex: 1; min-height: 0; overflow: auto; }
+.game-app .game-dialog.journal-window {
+  width: min(900px, calc(100vw - 16px));
+  border-image-source: url('/assets/interfaces/derived/tab-set.png');
+  overflow: visible;
+}
+
+@keyframes journal-fade { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .game-app .journal-scene { animation: none; } }
+@media (max-width: 640px) {
+  .game-app .journal-scene-panel { width: calc(100vw - 12px); top: 48px; bottom: 46px; padding: 6px 6px 0; }
+  .game-app .journal-guide-layout { grid-template-columns: 1fr; }
+  .game-app .journal-guide-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 140px; }
+  .game-app .journal-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-app .journal-scene-header h1 { font-size: 20px; }
+}
+
+/* Discovery state: registered but unseen entries stay as ??? like Catalog. */
+.game-app .journal-catalog-entry.undiscovered {
+  opacity: .55;
+  cursor: default;
+  border-style: dashed;
+}
+.game-app .journal-guide-page[data-discovered='false'] { opacity: .58; }
+.game-app .journal-guide-page[data-discovered='false']::after { content: ' · 未读'; color: #7f8374; }
+/* Region lore pages are found from the region drop, not merely unread. */
+.game-app .journal-lore-group .journal-guide-page[data-discovered='false']::after { content: ' · 未发现'; }
+/* Alchemy guide pages are likewise found from LaboratoryRoom drops. */
+.game-app .journal-alchemy-guide .journal-guide-page[data-discovered='false']::after { content: ' · 未发现'; }
+
+.game-app .journal-notes h3 { margin: 4px 0 8px; color: #ffff44; font-size: 16px; }
+.game-app .journal-note-section { margin: 0 0 10px; padding: 7px 8px; border: 1px solid #5d6253; background: #33352f; }
+.game-app .journal-note-section h4 { margin: 0 0 4px; color: #c6b26b; font-size: 12px; }
+.game-app .journal-note-list { margin: 0; color: #d8d3c4; font-size: 12px; line-height: 1.6; }
+.game-app .journal-landmark-groups { display: grid; gap: 8px; }
+.game-app .journal-landmark-group h5 { margin: 0 0 3px; color: #a9a48f; font-size: 11px; font-weight: normal; }
+.game-app .journal-landmark-list { display: grid; gap: 3px; }
+.game-app .journal-landmark {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px;
+  padding: 3px 6px; text-align: left;
+  border: 1px solid transparent; border-radius: 0; background: transparent;
+  box-shadow: none; color: #d8d3c4; font-size: 12px; line-height: 1.4;
+}
+.game-app .journal-landmark:hover { border-color: #5b604f; background: #3a3d34; }
+
+/* Custom-note group: the inline form replaces WndTextInput/CustomNoteWindow. */
+.game-app .journal-note-section h4 small { margin-left: 4px; color: #a9a48f; font-size: 10px; font-weight: normal; }
+.game-app .journal-custom-note-list { display: grid; gap: 3px; margin: 0 0 5px; }
+.game-app .journal-custom-note {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px;
+  padding: 3px 6px; text-align: left;
+  border: 1px solid #4c5145; border-radius: 0; background: #2b2e27;
+  box-shadow: none; color: #d8d3c4; font-size: 12px; line-height: 1.4; cursor: pointer;
+}
+.game-app .journal-custom-note:hover { border-color: #5b604f; background: #3a3d34; }
+.game-app .journal-custom-note.active { border-color: #c6b26b; background: #3e4039; }
+.game-app .journal-custom-note-icons { position: relative; display: inline-flex; flex-shrink: 0; }
+.game-app .journal-custom-note-depth-badge {
+  position: absolute; right: -3px; bottom: -3px; color: #ffe9a0; font: 10px/1 var(--pixel-font);
+  text-shadow: 1px 1px 0 #000;
+}
+.game-app .journal-custom-note-second-icon { position: absolute; right: -4px; bottom: -4px; }
+.game-app .journal-custom-note-main { display: grid; min-width: 0; }
+.game-app .journal-custom-note-main strong { overflow: hidden; color: #e7e0cc; font-size: 12px; font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
+.game-app .journal-custom-note-main small { color: #8f9284; font-size: 10px; }
+.game-app .journal-custom-note-limit { margin: 0 0 5px; }
+.game-app .journal-custom-note-new {
+  min-height: 26px; padding: 3px 10px; margin: 0 0 5px;
+  border: 1px solid #4c5145; border-radius: 0; background: #2b2e27;
+  box-shadow: none; color: #d8d3c4; font-size: 11px; cursor: pointer;
+}
+.game-app .journal-custom-note-new:hover { border-color: #c6b26b; color: #ffff44; }
+.game-app .journal-custom-note-new:disabled { opacity: .5; cursor: default; }
+.game-app .journal-custom-note-error { margin: 0 0 5px; color: #e08b7b; font-size: 11px; }
+.game-app .journal-custom-note-form { display: grid; gap: 6px; padding: 6px; border: 1px solid #4c5145; background: #2b2e27; }
+.game-app .journal-custom-note-field { display: grid; gap: 2px; color: #a9a48f; font-size: 11px; }
+.game-app .journal-custom-note-field input,
+.game-app .journal-custom-note-field textarea {
+  box-sizing: border-box; width: 100%; padding: 3px 5px;
+  border: 1px solid #4c5145; border-radius: 0; background: #23251f;
+  color: #e7e0cc; font: inherit; font-size: 12px; line-height: 1.5; resize: vertical;
+}
+.game-app .journal-custom-note-field input:focus,
+.game-app .journal-custom-note-field textarea:focus { outline: 1px solid #c6b26b; border-color: #c6b26b; }
+.game-app .journal-custom-note-counter { justify-self: end; color: #7f8374; font-size: 10px; }
+.game-app .journal-custom-note-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+.game-app .journal-custom-note-buttons button,
+.game-app .journal-custom-note-confirm button {
+  min-height: 26px; padding: 3px 10px;
+  border: 1px solid #4c5145; border-radius: 0; background: #2b2e27;
+  box-shadow: none; color: #d8d3c4; font-size: 11px; cursor: pointer;
+}
+.game-app .journal-custom-note-buttons button:hover,
+.game-app .journal-custom-note-confirm button:hover { border-color: #c6b26b; color: #ffff44; }
+.game-app .journal-custom-note-buttons .journal-custom-note-delete:last-child { margin-left: auto; color: #e08b7b; }
+.game-app .journal-custom-note-confirm { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-top: 2px; color: #e08b7b; font-size: 11px; }
+
+.game-app .journal-catalog-tabs { display: flex; gap: 2px; margin: 0 0 6px; }
+.game-app .journal-catalog-tab {
+  flex: 1; min-height: 28px; padding: 3px 6px;
+  border: 1px solid #4c5145; border-radius: 0;
+  background: #2b2e27; box-shadow: none; color: #b8b19b; font-size: 11px; cursor: pointer;
+}
+.game-app .journal-catalog-tab.active { border-color: #c6b26b; background: #3e4039; color: #ffff44; }
+.game-app .journal-lore { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-items: start; }
+.game-app .journal-lore .journal-guide-pages { max-height: 52vh; }
+.game-app .journal-lore-note { grid-column: 1 / -1; }
+.game-app .journal-lore-group h3 small { color: #a9a48f; font-size: 10px; font-weight: normal; }
+@media (max-width: 640px) { .game-app .journal-lore { grid-template-columns: 1fr; } }
+
+.game-app .journal-detail-desc { margin: 0; color: #d8d3c4; font-size: 12px; line-height: 1.65; white-space: pre-wrap; text-align: left; }
+
+.game-app .journal-mob-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 8px 0 0; }
+.game-app .journal-mob-stats > div { padding: 4px 6px; border: 1px solid #5d6253; background: #33352f; }
+.game-app .journal-mob-stats dt { color: #a9a48f; font-size: 10px; }
+.game-app .journal-mob-stats dd { margin: 0; color: #e7e0cc; font-size: 12px; }
