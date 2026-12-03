@@ -15,7 +15,8 @@ import { cloakStealthActive, CLOAK_STEALTH_TURNS_KEY, cloakStealthTick, cloakNor
 import { HOLY_TOME_CHARGE_CAP } from './cleric-spells'
 import { TRINKET_IDS, CENSER_TRACKER_INITIAL_LEFT, type CenserGas, chaoticCenserAverageTurnsUntilGas, chaoticCenserProduceGas } from './trinkets'
 import { distanceMap, neighbours8, circle8, ballistica, BallisticaFlags, trueDistance } from './grid'
-import { DRIED_ROSE_TYPE_ID, ROSE_GHOST_TYPE_ID, type RoseGhostCombat, roseGhostCombat, roseHealTick, ROSE_CHARGE_CAP, roseRechargeTick, ROSE_MESSAGE_KEYS, spellbookChargeCap, spellbookRechargeGain, SPELLBOOK_READ_ACTION, SPELLBOOK_MESSAGE_KEYS, spellbookRollScroll, ROSE_SUMMON_ACTION, ROSE_DIRECT_ACTION, ROSE_OUTFIT_ACTION, roseGhostMaxHp, ROSE_GHOST_MESSAGE_KEYS, roseGhostBossKey, roseGhostAppearedKey, roseGhostStrength, roseCanOutfit, roseOutfitVerdict, roseGhostSpeedMultiplier, spellbookChargeFromAmount, SPELLBOOK_ADD_ACTION, SPELLBOOK_ADD_REQUEST_PREFIX, spellbookSetupScrolls, spellbookTrimDeck, spellbookAddVerdict, spellbookAddSlot, spellbookScrollSelectable, roseChargeFromAmount, roseHealFromAmount, roseQuestRecordCompleted, rosePetalVerdict, roseDroppedPetalsOnUpgrade, roseGhostHpOnUpgrade, ROSE_PETAL_MESSAGE_KEYS, ARTIFACT_LEVEL_CAP, type RosePetalVerdict } from './artifact-spellbook-rose'
+import { roseQuestCompletedFromMobs } from './rose-quest-state'
+import { DRIED_ROSE_TYPE_ID, ROSE_GHOST_TYPE_ID, type RoseGhostCombat, roseGhostCombat, roseHealTick, ROSE_CHARGE_CAP, roseRechargeTick, ROSE_MESSAGE_KEYS, spellbookChargeCap, spellbookRechargeGain, SPELLBOOK_READ_ACTION, SPELLBOOK_MESSAGE_KEYS, spellbookRollScroll, ROSE_SUMMON_ACTION, ROSE_DIRECT_ACTION, ROSE_OUTFIT_ACTION, roseGhostMaxHp, ROSE_GHOST_MESSAGE_KEYS, roseGhostBossKey, roseGhostAppearedKey, roseGhostStrength, roseCanOutfit, roseOutfitVerdict, roseGhostSpeedMultiplier, spellbookChargeFromAmount, SPELLBOOK_ADD_ACTION, SPELLBOOK_ADD_REQUEST_PREFIX, spellbookSetupScrolls, spellbookTrimDeck, spellbookAddVerdict, spellbookAddSlot, spellbookScrollSelectable, roseChargeFromAmount, roseHealFromAmount, rosePetalVerdict, roseDroppedPetalsOnUpgrade, roseGhostHpOnUpgrade, ROSE_PETAL_MESSAGE_KEYS, ARTIFACT_LEVEL_CAP, type RosePetalVerdict } from './artifact-spellbook-rose'
 import { isRecord, clone, requireRule, RuleError } from './validation'
 import { terrainFlags, Terrain, TerrainFlag, type TerrainCode } from './terrain'
 import { readAscensionState } from './engine-ascension'
@@ -478,12 +479,7 @@ export function spellbookEquippedImpl(this: Engine, item: ItemState): boolean {
    * codec, so completion survives the quest NPC leaving the floor.
    */
 export function roseQuestCompletedImpl(this: Engine): boolean {
-    return this.w.mobs.some(mob => {
-      const component = this.ghostQuestComponent(mob)
-      if (!component || !isRecord(component.data)) return false
-      const quest = component.data.quest as { readonly spawned?: unknown; readonly processed?: unknown; readonly weapon?: unknown; readonly armor?: unknown } | null
-      return roseQuestRecordCompleted(quest)
-    })
+    return roseQuestCompletedFromMobs(this.w.mobs)
   }
 
 /** `DriedRose.findGhost()`: the live ghost actor behind `ghostID`, if any. */

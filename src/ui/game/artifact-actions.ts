@@ -3,16 +3,16 @@
  *
  * Upstream `WndUseItem` lists `item.actions(hero)` and runs
  * `item.execute(hero, action)` for the chosen entry. The Web item panel had a
- * single generic action button, so the ported Horn of Plenty, Chalice of Blood
- * and Sandals of Nature actions were unreachable from the GUI even though the
- * engine and headless adapter already support the commands.
+ * single generic action button, so the ported Horn of Plenty, Chalice of Blood,
+ * Sandals of Nature and Dried Rose actions were unreachable from the GUI even
+ * though the engine and headless adapter already support the commands.
  *
  * This module does not implement rules: it only exposes the exact `use`
  * command the engine already accepts (`{ type: 'use', itemId, action }`, plus
  * `cell` for ROOT) and mirrors the upstream action gates from
- * `HornOfPlenty.actions`, `ChaliceOfBlood.actions` and
- * `SandalsOfNature.actions`. Damage, charge costs, charges to eat and seed
- * eligibility stay in `src/game`.
+ * `HornOfPlenty.actions`, `ChaliceOfBlood.actions`, `SandalsOfNature.actions`
+ * and `DriedRose.actions`. Damage, charge costs, charges to eat, seed
+ * eligibility and ghost-outfit verdicts stay in `src/game`.
  */
 import type { ItemState, SelectionRequest } from '../../game/contracts'
 import { hasMessage, messageRawText, messageText } from './messages'
@@ -25,11 +25,21 @@ import {
   sandalsRootReady,
   type SandalsState,
 } from '../../game/artifact-passives'
+import { ROSE_CHARGE_CAP, roseCanOutfit } from '../../game/artifact-spellbook-rose'
 
 /** `Item.execute(hero, action)` values wired by the Web `use` command. */
-export type ArtifactUseAction = 'snack' | 'eat' | 'store' | 'prick' | 'feed' | 'root'
-/** `EquipableItem.actions` plus the three ported artifact action lists. */
+export type ArtifactUseAction = 'snack' | 'eat' | 'store' | 'prick' | 'feed' | 'root' | 'summon' | 'direct' | 'outfit'
+/** `EquipableItem.actions` plus the four ported artifact action lists. */
 export type ArtifactActionId = 'equip' | 'unequip' | ArtifactUseAction
+
+/**
+ * Read-only world facts the upstream `actions(hero)` list consults. The rose
+ * hides every action until `Ghost.Quest.completed()`, and SUMMON additionally
+ * needs a full charge.
+ */
+export interface ArtifactActionContext {
+  readonly roseQuestCompleted: boolean
+}
 
 export interface ArtifactActionView {
   readonly id: ArtifactActionId
@@ -38,7 +48,7 @@ export interface ArtifactActionView {
   readonly primary: boolean
   /** `null` for equip/unequip; otherwise the `use` action payload. */
   readonly useAction: ArtifactUseAction | null
-  /** ROOT needs the upstream CellSelector target; every other action is immediate. */
+  /** ROOT and DIRECT need a cell; every other action is immediate. */
   readonly needsTarget: boolean
 }
 
@@ -55,6 +65,9 @@ const ACTION_LABELS: Readonly<Record<ArtifactUseAction, string>> = {
   prick: '血祭',
   feed: '喂食',
   root: '扎根',
+  summon: '召唤',
+  direct: '指引',
+  outfit: '配装',
 }
 
 /** Web artifact id -> upstream `items.artifacts.<class>` segment. */
@@ -62,6 +75,7 @@ const ARTIFACT_CLASS: Readonly<Record<string, string>> = Object.freeze({
   [ITEM_IDS.hornOfPlenty]: 'hornofplenty',
   [ITEM_IDS.chaliceOfBlood]: 'chaliceofblood',
   [ITEM_IDS.sandalsOfNature]: 'sandalsofnature',
+  [ITEM_IDS.driedRose]: 'driedrose',
 })
 
 /** `Item.AC_*` label from the pinned bundle, with the established Web fallback. */
@@ -76,9 +90,10 @@ function actionLabel(typeId: string, id: ArtifactActionId): string {
   return ACTION_LABELS[id]
 }
 
-/** The three artifacts whose implemented action lists are ported. */
+/** The four artifacts whose implemented action lists are ported. */
 export function isArtifactActionType(typeId: string): boolean {
-  return typeId === ITEM_IDS.hornOfPlenty || typeId === ITEM_IDS.chaliceOfBlood || typeId === ITEM_IDS.sandalsOfNature
+  return typeId === ITEM_IDS.hornOfPlenty || typeId === ITEM_IDS.chaliceOfBlood
+    || typeId === ITEM_IDS.sandalsOfNature || typeId === ITEM_IDS.driedRose
 }
 
 function artifactData(item: ItemState): Record<string, unknown> {
@@ -112,10 +127,17 @@ function sandalsState(item: ItemState): SandalsState {
  *  - Chalice: PRICK needs equipment, `level() < levelCap` and `!cursed`.
  *  - Sandals: FEED needs equipment and `!cursed`; ROOT additionally needs a
  *    current seed effect and enough charge (`sandalsRootReady`).
+ *  - Rose: no actions until the Sad Ghost quest is complete. SUMMON then needs
+ *    a full charge (`ROSE_CHARGE_CAP`), an uncursed rose and no stored ghost;
+ *    DIRECT appears once a ghost id is stored; OUTFIT needs an identified,
+ *    uncursed rose (`roseCanOutfit`). The engine still owns level validation.
  * `MagicImmune`, class invulnerability and the unported `RESIN` state are not
  * in this port, matching the engine's own gates in `src/game/engine.ts`.
  */
-export function artifactActionViews(item: ItemState): ArtifactActionView[] {
+export function artifactActionViews(
+  item: ItemState,
+  context: ArtifactActionContext = { roseQuestCompleted: false },
+): ArtifactActionView[] {
   if (!isArtifactActionType(item.typeId)) return []
   const equipped = isEquipped(item)
   const views: ArtifactActionView[] = [{
@@ -151,6 +173,17 @@ export function artifactActionViews(item: ItemState): ArtifactActionView[] {
     if (item.cursed) return views
     views.push(action('feed'))
     if (sandalsRootReady(sandalsState(item))) views.push(action('root', true, true))
+    return views
+  }
+
+  if (item.typeId === ITEM_IDS.driedRose) {
+    if (!context.roseQuestCompleted) return views
+    const hasGhost = Math.trunc(Number(data.ghostId ?? 0)) !== 0
+    if (!hasGhost && charge === ROSE_CHARGE_CAP && !item.cursed) views.push(action('summon', true))
+    if (hasGhost) views.push(action('direct', true, true))
+    if (roseCanOutfit({ identified: item.identified, cursed: item.cursed, vaultLevel: false })) {
+      views.push(action('outfit'))
+    }
     return views
   }
 
@@ -197,6 +230,11 @@ export function artifactSelectionPrompt(
       ? messageRawText('items.artifacts.sandalsofnature.prompt')
       : '选择一颗种子喂给自然凉鞋。凉鞋无法吸收的种子不可选；取消不会消耗行动。'
   }
+  if (typeId === ITEM_IDS.driedRose) {
+    return hasMessage('items.artifacts.driedrose$wndghosthero.desc')
+      ? messageRawText('items.artifacts.driedrose$wndghosthero.desc')
+      : '选择要交给幽灵的武器或护甲。幽灵只能使用你已确定无诅咒的普通装备。'
+  }
   return null
 }
 
@@ -212,6 +250,11 @@ export function artifactRequestTitle(
   const typeId = selectionSourceType(stateItems, request)
   if (typeId === ITEM_IDS.hornOfPlenty) return '贮存食物'
   if (typeId === ITEM_IDS.sandalsOfNature) return '喂食种子'
+  if (typeId === ITEM_IDS.driedRose) {
+    return hasMessage('items.artifacts.driedrose$wndghosthero.title')
+      ? messageText('items.artifacts.driedrose$wndghosthero.title')
+      : '幽灵的装备'
+  }
   return null
 }
 

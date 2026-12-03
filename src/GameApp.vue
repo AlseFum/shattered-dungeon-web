@@ -8,6 +8,7 @@ import { ARMOR_CHARGE_MAX, armorAbilityCost } from './game/class-armor'
 import { berserkerRageMax } from './game/subclass'
 import { monkEnergyCapOf } from './game/monk-energy'
 import { challengeMaskFromSystems } from './game/challenges'
+import { roseQuestCompletedFromMobs } from './game/rose-quest-state'
 import { BLANDFRUIT_SEED_POTIONS, CONTENT_DEFINITIONS, HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
 import type { ContentDefinition, ContentId, Depth, EquipmentSlot, GameEngine, GameEngineModule, HeroClass, ItemState, WorldState } from './game/contracts'
 import DungeonStage from './ui/game/DungeonStage.vue'
@@ -227,7 +228,7 @@ function openJournalPanel(): void {
   if (journalFlashTimer !== undefined) { clearTimeout(journalFlashTimer); journalFlashTimer = undefined }
   panel.value = 'journal'
 }
-const selected = ref<number|null>(null), itemId = ref<string|null>(null), targetingItemId = ref<string|null>(null), targetingKind = ref<'zap'|'scry'|'throw'|'shoot'|'drink'|'ratmogrify'|'heroic-leap'|'elemental-blast'|'smoke-bomb'|'spectral-blades'|'feint'|'warp-beacon'|'death-mark'|'challenge'|'guiding-light'|'shield-of-light'|'sunray'|'lay-on-hands'|'holy-lance'|'mnemonic-prayer'|'bless'|'hallowed-ground'|'wall-of-light'|'ally-warp'|'smite'|'flash'|'weapon-ability'|'power-of-many'|'spirit-hawk'|'monk-flurry'|'monk-dash'|'monk-dragon-kick'|'shockwave'|'wild-magic'|'shadow-clone'|'elemental-strike'|'trinity-mind'|'sandals-root'|ComboTargetingKind|null>(null)
+const selected = ref<number|null>(null), itemId = ref<string|null>(null), targetingItemId = ref<string|null>(null), targetingKind = ref<'zap'|'scry'|'throw'|'shoot'|'drink'|'ratmogrify'|'heroic-leap'|'elemental-blast'|'smoke-bomb'|'spectral-blades'|'feint'|'warp-beacon'|'death-mark'|'challenge'|'guiding-light'|'shield-of-light'|'sunray'|'lay-on-hands'|'holy-lance'|'mnemonic-prayer'|'bless'|'hallowed-ground'|'wall-of-light'|'ally-warp'|'smite'|'flash'|'weapon-ability'|'power-of-many'|'spirit-hawk'|'monk-flurry'|'monk-dash'|'monk-dragon-kick'|'shockwave'|'wild-magic'|'shadow-clone'|'elemental-strike'|'trinity-mind'|'sandals-root'|'rose-direct'|ComboTargetingKind|null>(null)
 const walkTarget = ref<number|null>(null)
 const actionMenu = ref(false)
 let walkTimer: ReturnType<typeof setTimeout> | undefined
@@ -443,7 +444,7 @@ const cancelSelectionLabel = computed(()=>{
  return t('common.cancelSelection')
 })
 const comboMoveTarget = computed(()=>comboMoveFromTargetingKind(targetingKind.value))
-const targetingPromptText = computed(()=>comboMoveTarget.value?t('target.combo'):targetingKind.value==='drink'?t('target.breath'):targetingKind.value==='sandals-root'?t('target.root'):t('target.default'))
+const targetingPromptText = computed(()=>comboMoveTarget.value?t('target.combo'):targetingKind.value==='drink'?t('target.breath'):targetingKind.value==='sandals-root'?t('target.root'):targetingKind.value==='rose-direct'?t('target.roseDirect'):t('target.default'))
 // Entering target mode arms the reticle at the hero; arrows move it and
 // Enter confirms, mirroring upstream CellSelector's keyboard path.
 watch([targetingItemId,targetingKind],([item,kind],[prevItem,prevKind])=>{
@@ -624,7 +625,9 @@ const divineTiers = computed<readonly number[]>(()=>{
 const selectedItem = computed(()=>inventory.value.find(i=>i.id===itemId.value))
 function displayItem(item: import('./game/contracts').ItemState){ return itemPresentation(item, itemAppearances.value?.[item.typeId] ?? null) }
 /** Upstream `WndUseItem` action list for the ported artifact actions (no rules here). */
-const selectedArtifactActions = computed(()=>selectedItem.value?artifactActionViews(selectedItem.value):[])
+const selectedArtifactActions = computed(()=>selectedItem.value
+ ?artifactActionViews(selectedItem.value,{roseQuestCompleted:state.value?roseQuestCompletedFromMobs(state.value.mobs):false})
+ :[])
 function wandMax(item: ItemState){const definition=CONTENT_DEFINITIONS.get(item.typeId) as {wand?:{initialCharges:number}}|undefined;return definition?.wand?Math.min(definition.wand.initialCharges+Math.max(0,item.level),10):null}
 function artifactStats(item: ItemState){return (CONTENT_DEFINITIONS.get(item.typeId) as {artifact?:{chargeCap:number}}|undefined)?.artifact??null}
 function artifactCharge(item: ItemState){const part=item.components.find(c=>c.typeId==='content:artifact');return part?Number(part.data.charge)||0:0}
@@ -1447,7 +1450,7 @@ function activate(cell:number){
  if(targetingKind.value==='shadow-clone'){targetingKind.value=null;stopWalk();dispatch({type:'shadow-clone',cell});return}
  if(targetingKind.value==='elemental-strike'){targetingKind.value=null;stopWalk();dispatch({type:'elemental-strike',cell});return}
  if(targetingKind.value==='trinity-mind'){targetingKind.value=null;stopWalk();dispatch({type:'trinity',form:'mind',cell});return}
- if(targetingKind.value==='sandals-root'){const artifactId=targetingItemId.value;targetingKind.value=null;targetingItemId.value=null;stopWalk();if(artifactId)dispatch({type:'use',itemId:artifactId,action:'root',cell},false,true);return}
+ if(targetingKind.value==='sandals-root'||targetingKind.value==='rose-direct'){const artifactId=targetingItemId.value;const action=targetingKind.value==='rose-direct'?'direct':'root';targetingKind.value=null;targetingItemId.value=null;stopWalk();if(artifactId)dispatch({type:'use',itemId:artifactId,action,cell},false,true);return}
  if(targetingKind.value?.startsWith('use-action-')){recordQuickslotTarget(cell);const action=targetingKind.value.slice('use-action-'.length) as 'cast'|'insert';const targetItemId=targetingItemId.value;targetingKind.value=null;targetingItemId.value=null;stopWalk();if(targetItemId)dispatch({type:'use',itemId:targetItemId,action,cell},false,true);return}
  if(targetingItemId.value&&targetingKind.value){recordQuickslotTarget(cell);const itemId=targetingItemId.value,kind=targetingKind.value;targetingItemId.value=null;targetingKind.value=null;stopWalk();dispatch({type:kind as Exclude<typeof kind,ComboTargetingKind>,itemId,cell});return}
  if(panel.value||request.value||!canAct.value)return
@@ -1668,9 +1671,9 @@ function equipSecondarySelected(){ const item=selectedItem.value; if(item&&canEq
 function useItemAction(item: ItemState | undefined, override?: 'throw'){stopWalk();if(!item)return;const action=override ?? itemPresentation(item).action;if(!action||!canAct.value)return;actionMenu.value=false;if(action==='drink'&&item.typeId==='item:potion-of-dragons-breath'){targetingItemId.value=item.id;targetingKind.value='drink';panel.value=null;itemId.value=null;return}if(action==='zap'||action==='scry'||action==='throw'||action==='shoot'){targetingItemId.value=item.id;targetingKind.value=action;panel.value=null;itemId.value=null;return}dispatch({type:action,itemId:item.id})}
 /**
  * Runs one upstream artifact action from the item detail pane. Immediate
- * actions dispatch the same command headless uses; ROOT only arms the existing
- * cell-targeting overlay, so cancelling sends no command and cannot spend a
- * turn. Engine rejections are surfaced verbatim.
+ * actions dispatch the same command headless uses; ROOT and DIRECT only arm the
+ * existing cell-targeting overlay, so cancelling sends no command and cannot
+ * spend a turn. Engine rejections are surfaced verbatim.
  */
 function runArtifactAction(view: ArtifactActionView){
  const item=selectedItem.value
@@ -1679,7 +1682,7 @@ function runArtifactAction(view: ArtifactActionView){
  if(view.needsTarget){
   stopWalk()
   targetingItemId.value=item.id
-  targetingKind.value='sandals-root'
+  targetingKind.value=view.useAction==='direct'?'rose-direct':'sandals-root'
   panel.value=null
   itemId.value=null
   return

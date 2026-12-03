@@ -30,9 +30,9 @@ import { ItemGenerator, ITEM_GENERATOR_SCHEMA, ITEM_GENERATOR_VERSION, type Item
 import { createItemGeneratorFactoryRegistry } from './item-generator-factories'
 import { createEquipmentGeneratorFactoryRegistry } from './item-generator-equipment'
 import type { GeneratedItemSpawn } from './rooms/room'
-import { GHOST_QUEST_COMPONENT } from './engine-constants'
 import { ITEM_IDS } from './content-ids'
-import { roseDropsPetals, roseQuestRecordCompleted, type RoseQuestRecord } from './artifact-spellbook-rose'
+import { roseDropsPetals } from './artifact-spellbook-rose'
+import { roseQuestCompletedFromMobs } from './rose-quest-state'
 import { RuleError, validateLastLevelMap } from './validation'
 import { decodePlants, PLANTS_SAVE_VERSION } from './plants'
 import { LAST_LEVEL_TYPE_ID } from './last-level'
@@ -147,8 +147,7 @@ export function installBootstrapContent(content: BootstrapContent): EngineDepend
       && (item.location.kind === 'inventory' || item.location.kind === 'equipped')
       && item.location.ownerId === world.hero.id)
     const carriedRoseData = carriedRose?.components.find(component => component.typeId === 'content:artifact')
-    const roseQuestDone = (world?.mobs ?? []).some(mob => roseQuestRecordCompleted(
-      mob.components.find(component => component.typeId === GHOST_QUEST_COMPONENT)?.data.quest as RoseQuestRecord | null | undefined))
+    const roseQuestDone = roseQuestCompletedFromMobs(world?.mobs ?? [])
     const rosePetals = carriedRose && carriedRoseData && roseDropsPetals({
       hasRose: true,
       identified: carriedRose.identified,

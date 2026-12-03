@@ -90,6 +90,7 @@ export const zhCN = {
   'target.combo': '选择目标 · 点击视野内的敌人施放连击战技',
   'target.breath': '选择吐息目标 · 点击视野内格子',
   'target.root': '选择目标 · 点击 3 格视野内的格子扎根',
+  'target.roseDirect': '选择目标 · 点击幽灵要前往、防守或攻击的格子',
   'target.default': '选择目标 · 点击视野内格子施放',
 
   // Hero subclasses
