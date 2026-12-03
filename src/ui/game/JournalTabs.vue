@@ -47,6 +47,8 @@ const props = defineProps<{
   itemUses: Readonly<Record<string, number>>
   encounters: Readonly<Record<string, number>>
   state?: WorldState
+  /** A pot is adjacent, so the in-game journal can jump to the workbench. */
+  alchemyAvailable?: boolean
 }>()
 const emit = defineEmits<{
   'discover-page': [pageId: string]
@@ -569,6 +571,7 @@ function itemId(entry: CatalogEntry): string | undefined {
     </div>
 
     <div v-else class="journal-alchemy" data-testid="journal-alchemy">
+      <button v-if="alchemyAvailable" type="button" class="journal-story-open" data-testid="journal-open-alchemy" @click="emit('open-alchemy')">{{ t('journal.openAlchemy') }}</button>
       <section class="journal-story-group journal-alchemy-guide" data-testid="journal-alchemy-guide" :data-seen="alchemySeenCount">
         <h3>{{ ALCHEMY_GUIDE_STORY_TITLE }} <small data-testid="journal-alchemy-guide-count">{{ alchemySeenCount }}/{{ ALCHEMY_GUIDE_STORY_PAGES.length }}</small></h3>
         <nav class="journal-guide-pages" :aria-label="t('journal.alchemyAria')">

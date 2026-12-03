@@ -14,7 +14,7 @@ import DungeonStage from './ui/game/DungeonStage.vue'
 import SettingsPanel from './ui/game/SettingsPanel.vue'
 import LogPanel from './ui/game/LogPanel.vue'
 import TalkPanel from './ui/game/TalkPanel.vue'
-import AlchemyPanel from './ui/game/AlchemyPanel.vue'
+import AlchemyScene from './ui/game/AlchemyScene.vue'
 import InventoryPanel from './ui/game/InventoryPanel.vue'
 import CellInspector from './ui/game/CellInspector.vue'
 import ShopTradeWindow from './ui/game/ShopTradeWindow.vue'
@@ -182,7 +182,10 @@ const activeChallengeMask = computed(()=>state.value ? challengeMaskFromSystems(
 // One run-level appearance table for every item icon in this app.
 const itemAppearances = provideItemAppearances(() => state.value?.seed, () => state.value?.runId)
 const error = ref(''), storageError = ref(''), notice = ref(''), seed = ref(''), developer = ref(false), heroClass = ref<HeroClass>('warrior'), selectedClass = ref<HeroClass | null>(null), customSeedSet = ref(false), challengesMask = ref(0), randomizedStart = ref(false)
-const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'challenges'|'inspect'|'alchemy'|'talk'|'hero'|'journal'|'title-notice'|'combo'|'quickbag'|'buff'|'subclass'|'monk'|'victory'|'hero-info'|null>(null)
+const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'challenges'|'inspect'|'talk'|'hero'|'journal'|'title-notice'|'combo'|'quickbag'|'buff'|'subclass'|'monk'|'victory'|'hero-info'|null>(null)
+/** Full-screen alchemy scene; the origin drives the close/back destination. */
+const alchemySceneOpen = ref(false)
+const alchemyOrigin = ref<'game'|'journal'>('game')
 const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'news'|'changes'|'about'|'supporters'>('title')
 const rankingRows = ref<RankingRow[]>([])
 const journalTab = ref<JournalTab>('badges')
@@ -802,6 +805,18 @@ const trinketUpgrade = computed(()=>{
 })
 function brewRecipe(recipeId:string){dispatch({type:'brew',recipeId})}
 function brewSeeds(seedTypeIds:string[]){dispatch({type:'brew-seeds',seedTypeIds:seedTypeIds as ContentId[]})}
+function openAlchemy(origin:'game'|'journal'='game'){
+ alchemyOrigin.value=origin
+ alchemySceneOpen.value=true
+ actionMenu.value=false
+ panel.value=null
+}
+function closeAlchemy(){
+ alchemySceneOpen.value=false
+ if(alchemyOrigin.value==='journal'){journalTab.value='alchemy';panel.value='journal'}
+ alchemyOrigin.value='game'
+ nextTick(()=>root.value?.focus())
+}
 function openBuy(){if(shopBuy.value)trade.value={kind:'buy',cell:shopBuy.value.cell}}
 function openSell(){trade.value={kind:'sell'}}
 function buyNow(){const current=trade.value;if(!current||current.kind!=='buy'||!shopBuy.value)return;dispatch({type:'buy',cell:current.cell});trade.value=null}
@@ -1078,7 +1093,7 @@ function cellDetailsFor(c: number | null) {
 }
 const inspectorDetails = computed(()=>cellDetailsFor(inspectorCell.value))
 const title = computed(()=>{
- const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),alchemy:t('panel.alchemy'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
+ const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
  'hero-info':t('panel.heroInfo')}
  if (restartConfirm.value) return t('panel.restartConfirm')
  if (blacksmithMenu.value) return t('panel.blacksmith')
@@ -1447,6 +1462,7 @@ function activate(cell:number){
 function recordQuickslotTarget(cell:number){const slot=quickslotTargetingSlot.value;if(slot>=0){quickslotLastTargets.value=[...quickslotLastTargets.value];quickslotLastTargets.value[slot]=cell;quickslotTargetingSlot.value=-1}}
 function cancelTargeting(){targetingItemId.value=null;targetingKind.value=null;quickslotTargetingSlot.value=-1;stopWalk()}
 function key(e:KeyboardEvent){
+ if(alchemySceneOpen.value){if(e.key==='Escape'){e.preventDefault();closeAlchemy()}return}
  if(!state.value||e.isComposing||e.repeat||showDialog.value||storyOpen.value||e.ctrlKey||e.altKey||e.metaKey)return
  const el=e.target as HTMLElement;if(el.closest('input,textarea,select,[contenteditable=true]'))return
  const onButton=!!el.closest('button')
@@ -1497,7 +1513,7 @@ function close(){
  if(panel.value==='buff')buffInfo.value=null
  panel.value=null;restartConfirm.value=false;if(ended.value)outcomeDismissed.value=true;itemId.value=null
 }
-function returnToMenu(){stopWalk();clearTimeout(autosaveTimer);persistCurrentSlot();freezePlayClock();state.value=null;currentSlot.value=null;screen.value='title';panel.value=null;restartConfirm.value=false;noteDraft.value=null;selected.value=null;itemId.value=null;targetingItemId.value=null;targetingKind.value=null;actionMenu.value=false;inspectView.value=null;settingsOrigin.value=null;notice.value='';refreshSlots();nextTick(()=>{root.value?.focus();maybeShowVictoryCongrats()})}
+function returnToMenu(){stopWalk();clearTimeout(autosaveTimer);persistCurrentSlot();freezePlayClock();state.value=null;currentSlot.value=null;screen.value='title';panel.value=null;restartConfirm.value=false;noteDraft.value=null;selected.value=null;itemId.value=null;targetingItemId.value=null;targetingKind.value=null;actionMenu.value=false;inspectView.value=null;settingsOrigin.value=null;notice.value='';alchemySceneOpen.value=false;alchemyOrigin.value='game';refreshSlots();nextTick(()=>{root.value?.focus();maybeShowVictoryCongrats()})}
 function selectItem(item:ItemState){const r=request.value;if(r?.kind==='item'||r?.kind==='trinity-form'){if(r.candidates.includes(item.id))dispatch({type:'select-item',requestId:r.requestId,itemId:item.id})}else itemId.value=item.id}
 function beginRatmogrify(){if(!canAct.value)return;targetingKind.value='ratmogrify';targetingItemId.value=null;panel.value=null;itemId.value=null}
 function beginHeroicLeap(){if(!canAct.value)return;targetingKind.value='heroic-leap';targetingItemId.value=null;panel.value=null;itemId.value=null}
@@ -1893,7 +1909,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 </script>
 
 <template>
-<main comp-name="GameApp" ref="root" tabindex="0" :data-motion="motionMode" class="game-app" data-testid="game-root" :data-hero-cell="state?.hero.pos ?? ''" :data-map-width="scene?.width ?? ''" :data-walk-target="walkTarget ?? ''" :data-target-cell="(targetingItemId || targetingKind) ? selected ?? '' : ''" :data-input-mode="showDialog?'modal':state?.phase.kind??'start'" @keydown="key">
+<main comp-name="GameApp" ref="root" tabindex="0" :data-motion="motionMode" class="game-app" data-testid="game-root" :data-hero-cell="state?.hero.pos ?? ''" :data-map-width="scene?.width ?? ''" :data-walk-target="walkTarget ?? ''" :data-target-cell="(targetingItemId || targetingKind) ? selected ?? '' : ''" :data-input-mode="alchemySceneOpen||showDialog?'modal':state?.phase.kind??'start'" @keydown="key">
   <SupporterScene
     v-if="screen === 'supporters'"
     :motion="motionMode !== 'off'"
@@ -2087,7 +2103,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <button v-if="adjacentChest !== null" data-testid="action-open" :disabled="!canAct" @click="adjacentChest !== null && dispatch({ type: 'open', cell: adjacentChest })"><span>{{ t('hud.openChest') }}</span></button>
         <button v-if="shopBuy" data-testid="action-shop-buy" :disabled="!canAct" @click="openBuy"><span>{{ t('hud.buyPrice',{price:shopBuy.price}) }}</span></button>
         <button v-if="shopkeeperAdjacent" data-testid="action-shop-sell" :disabled="!canAct" @click="openSell"><span>{{ t('hud.sellItem') }}</span></button>
-        <button v-if="alchemyPot !== null" data-testid="action-alchemy" :disabled="!canAct" @click="panel = 'alchemy'"><span>{{ t('hud.alchemy') }}</span></button>
+        <button v-if="alchemyPot !== null" data-testid="action-alchemy" :disabled="!canAct" @click="openAlchemy('game')"><span>{{ t('hud.alchemy') }}</span></button>
         <button v-if="talkNpcAdjacent" data-testid="action-talk" :disabled="!canAct" @click="dispatch({ type: 'talk' }); panel = 'talk'"><span>{{ t('hud.talk') }}</span></button>
         <button data-testid="action-quickbag" :disabled="!state" @click="openQuickBag()"><span>{{ t('hud.quickbag') }}</span><kbd>Shift+B</kbd></button>
         <button data-testid="action-descend" :disabled="!canAct || !stairs || map?.locked" @click="stairs && dispatch({ type: 'descend', transitionId: stairs.id })"><span>{{ t('hud.descend') }}</span></button>
@@ -2106,7 +2122,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   <SurfaceScene v-if="showVictorySurface" :hero-class="state?.hero.heroClass ?? 'warrior'" @finish="surfaceDone = true" />
   <AmuletScene v-if="amuletScene" :text="amuletScene.text" :exit-label="amuletScene.exitLabel" :stay-label="amuletScene.stayLabel" @end="confirmAmulet('end')" @stay="confirmAmulet('stay')" />
 
-  <dialog ref="modal" class="game-dialog" :class="{ silver: !!ended, 'compact-window': panel === 'log' || panel === 'alchemy' || panel === 'talk' || panel === 'combo' || panel === 'title-notice', 'pause-window': panel === 'pause', 'challenge-window': panel === 'challenges', 'hero-window': panel === 'hero', 'journal-window': panel === 'journal', 'inventory-window': panel === 'inventory' || panel === 'items', 'inventory-detail': panel === 'inventory' && !!selectedItem, 'info-window': panel === 'inspect', 'quickbag-window': panel === 'quickbag', 'buff-window': panel === 'buff', 'subclass-window': panel === 'subclass', 'monk-window': panel === 'monk', 'victory-window': panel === 'victory', 'text-log': panel === 'log', 'trade-window': !!trade, 'hero-info-window': panel === 'hero-info' }" @click.self="close" aria-labelledby="dialog-title" @cancel.prevent="close">
+  <dialog ref="modal" class="game-dialog" :class="{ silver: !!ended, 'compact-window': panel === 'log' || panel === 'talk' || panel === 'combo' || panel === 'title-notice', 'pause-window': panel === 'pause', 'challenge-window': panel === 'challenges', 'hero-window': panel === 'hero', 'journal-window': panel === 'journal', 'inventory-window': panel === 'inventory' || panel === 'items', 'inventory-detail': panel === 'inventory' && !!selectedItem, 'info-window': panel === 'inspect', 'quickbag-window': panel === 'quickbag', 'buff-window': panel === 'buff', 'subclass-window': panel === 'subclass', 'monk-window': panel === 'monk', 'victory-window': panel === 'victory', 'text-log': panel === 'log', 'trade-window': !!trade, 'hero-info-window': panel === 'hero-info' }" @click.self="close" aria-labelledby="dialog-title" @cancel.prevent="close">
     <header class="dialog-header">
       <div class="dialog-title-group">
         <WindowIcon v-if="dialogIcon" class="dialog-header-icon" :icon="dialogIcon" :scale="2" />
@@ -2198,25 +2214,10 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       <TalkPanel v-else-if="panel === 'talk'" :title="talkNpcTitle" :icon="talkNpcIcon" :pages="talkPages" />
 
       <div v-else-if="panel === 'journal'" class="journal-panel" data-testid="journal-panel">
-        <JournalTabs ref="journalRef" :tab="journalTab" :catalog-subtab="journalCatalogSubtab ?? undefined" :newest-page-id="journalNewestPageId ?? undefined" :profile="badgeProfile" :storage-error="badgeProfileError" :discovered-items="journalProfile.items" :discovered-mobs="journalProfile.mobs" :discovered-pages="journalProfile.pages" :item-uses="journalProfile.uses" :encounters="journalProfile.encounters" :state="state ?? undefined" @discover-page="discoverJournalPage" @open-story="openStory" @note-add="addJournalNote" @note-edit="editJournalNote" @note-remove="removeJournalNote" />
+        <JournalTabs ref="journalRef" :tab="journalTab" :catalog-subtab="journalCatalogSubtab ?? undefined" :newest-page-id="journalNewestPageId ?? undefined" :profile="badgeProfile" :storage-error="badgeProfileError" :discovered-items="journalProfile.items" :discovered-mobs="journalProfile.mobs" :discovered-pages="journalProfile.pages" :item-uses="journalProfile.uses" :encounters="journalProfile.encounters" :state="state ?? undefined" :alchemy-available="alchemyPot !== null" @open-alchemy="openAlchemy('journal')" @discover-page="discoverJournalPage" @open-story="openStory" @note-add="addJournalNote" @note-edit="editJournalNote" @note-remove="removeJournalNote" />
         <JournalTabBar :tab="journalTab" :tabs="IN_GAME_JOURNAL_TABS" @select="journalTab = $event" />
       </div>
 
-
-      <AlchemyPanel
-        v-else-if="panel === 'alchemy'"
-        :energy="alchemyEnergy"
-        :mystery-meat="mysteryMeatCount"
-        :pot="alchemyPot !== null"
-        :can-act="canAct"
-        :energize-title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')"
-        :upgrade="trinketUpgrade"
-        :recipes="alchemyRecipeViews"
-        :seeds="alchemySeedViews"
-        @energize="dispatch({ type: 'energize' })"
-        @brew="brewRecipe"
-        @brew-seeds="brewSeeds"
-      />
 
       <LogPanel v-else-if="panel === 'log'" :entries="visibleLog" />
 
@@ -2383,6 +2384,22 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       </button>
     </nav>
   </dialog>
+  <AlchemyScene
+    v-if="alchemySceneOpen"
+    :energy="alchemyEnergy"
+    :mystery-meat="mysteryMeatCount"
+    :pot="alchemyPot !== null"
+    :can-act="canAct"
+    :energize-title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')"
+    :upgrade="trinketUpgrade"
+    :recipes="alchemyRecipeViews"
+    :seeds="alchemySeedViews"
+    :origin="alchemyOrigin"
+    @close="closeAlchemy"
+    @energize="dispatch({ type: 'energize' })"
+    @brew="brewRecipe"
+    @brew-seeds="brewSeeds"
+  />
   <ScenarioSelect v-if="scenarioOpen" @select="startScenario" @close="scenarioOpen = false" />
   <StoryWindow ref="storyRef" @close="storyOpen = false" />
   <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" @changes="welcome = null; screen = 'changes'" />

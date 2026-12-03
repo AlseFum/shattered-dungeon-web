@@ -487,6 +487,7 @@ export const zhCN = {
   'journal.alchemyAria': '炼金指南页面',
   'journal.alchemyNote': '本页显示 {count} 条已接入的配方。',
   'journal.alchemyLocked': '尚未发现任何炼金指南残页。指南书页需在炼金釜房间中找到（实验室掉落）。',
+  'journal.openAlchemy': '打开炼金锅',
   'journal.alchemyPageEmpty': '本页是种子炼制指南；在炼金台旁选择 3 颗种子即可炼制。',
   'journal.energy': '能量 {value}',
   'heroName.warrior': '战士',
@@ -968,6 +969,7 @@ export const zhCN = {
   'alchemy.needMeat': '需要神秘肉。',
   'alchemy.note': '在炼金台旁消耗能量炼制；此处只列出已接入的配方。',
   'alchemy.refine': '提炼物品',
+  'alchemy.sceneHint': 'Esc 或返回按钮离开炼金锅。',
 
   // Hero / status panel
   'hero.title': '英雄信息',
