@@ -5,82 +5,24 @@
  * Upstream: Shattered Pixel Dungeon, Oleg Dolya / Evan Debenham,
  * GPL-3.0-or-later. This is an original Web adapter, not a line-by-line Java
  * translation; the exact upstream trigger points are recorded in
- * the pinned upstream source and in `SOUND_ASSETS` below.
+ * the pinned upstream source and in `MUSIC_ASSETS` below.
  *
- * This module is presentation-only by contract:
- * - it never imports the engine, WorldState, a scheduler or an RNG;
- * - it reads `DomainEvent` objects without mutating them;
- * - it never acknowledges presentation tickets, saves, or changes game state;
- * - it plays at most one cue per distinct domain event id, so re-rendering or
- *   re-feeding an event array cannot replay past sounds.
+ * This module is presentation-only by contract: it never imports the engine,
+ * WorldState, a scheduler or an RNG, and it never acknowledges presentation
+ * tickets, saves, or changes game state.
  *
- * Deliberately omitted sounds are not guessed. Every sound
- * whose upstream trigger cannot be reconstructed from the event payload alone
- * is *not* guessed here (for example HIT vs MISS vs HIT_PARRY, step terrain,
- * descend depth checks, eat vs drink, and hero death vs mob death).
+ * This module owns only the music channel. One-shot sound effects and UI
+ * clicks live in `renderer/game/audio.ts` (`GameAudio`), which exposes the
+ * single global SFX mute/volume channel. Keeping music separate avoids two
+ * overlapping event-to-SFX pipelines with subtly different dedupe rules.
  *
- * The same module owns the music channel (the `Music*` section below). Music
+ * Music
  * selection is a pure projection of presentation state (screen, floor, the
  * existing boss-bar projection, statistics) onto the pinned upstream
  * `Level.playLevelMusic()` and scene `Music.INSTANCE.playTracks()` calls. It
  * never reads or consumes the gameplay RNG: track chances use an explicit,
  * separately seeded presentation PRNG.
  */
-
-import type { DomainEvent } from '../game/contracts'
-
-/** Stable id for diagnostics/reporting. */
-export const BROWSER_AUDIO_SCHEMA = 'shattered-web:browser-audio' as const
-/** Schema version of the adapter diagnostics/API surface. */
-export const BROWSER_AUDIO_VERSION = 1 as const
-/** Voices kept alive at once; older voices are stopped when the limit is hit. */
-export const DEFAULT_MAX_VOICES = 8
-/** Default public asset directory, relative to the document base. */
-export const DEFAULT_SOUNDS_DIRECTORY = 'assets/sounds/'
-
-/** Sounds that currently have an event-driven mapping. */
-export type SoundId = 'levelup' | 'read' | 'chargeup' | 'zap' | 'unlock' | 'teleport' | 'eat' | 'drink' | 'dewdrop'
-
-/** Why a cue was produced; useful for reports and dedupe diagnostics. */
-export type SoundCause =
-  | 'hero-level-up'
-  | 'scroll-identify'
-  | 'scroll-upgrade'
-  | 'goo-pump-up'
-  | 'wand-zap'
-  | 'skeleton-key-unlock'
-  | 'skeleton-key-teleport'
-  | 'food-eat'
-  | 'potion-drink'
-  | 'scroll-read'
-  | 'dewdrop-collect'
-
-export interface SoundAsset {
-  /** File name below the sounds directory. */
-  readonly file: string
-  /** Pinned upstream file and line of the trigger. */
-  readonly upstream: string
-}
-
-/**
- * Only assets which are actually reachable through the finite mapping are
- * listed. public/assets/sounds contains the full 67-file upstream set; do not
- * add entries here before their trigger is understood.
- */
-export const SOUND_ASSETS: Readonly<Record<SoundId, SoundAsset>> = Object.freeze({
-  levelup: Object.freeze({ file: 'levelup.mp3', upstream: 'actors/hero/Hero.java:2095' }),
-  read: Object.freeze({ file: 'read.mp3', upstream: 'items/scrolls/InventoryScroll.java:134, windows/WndUpgrade.java:442' }),
-  chargeup: Object.freeze({ file: 'chargeup.mp3', upstream: 'sprites/GooSprite.java:97' }),
-  zap: Object.freeze({ file: 'zap.mp3', upstream: 'items/wands/Wand.java:447' }),
-  unlock: Object.freeze({ file: 'unlock.mp3', upstream: 'items/artifacts/SkeletonKey.java:177' }),
-  teleport: Object.freeze({ file: 'teleport.mp3', upstream: 'items/artifacts/SkeletonKey.java:377' }),
-  eat: Object.freeze({ file: 'eat.mp3', upstream: 'items/food/Food.java:98' }),
-  drink: Object.freeze({ file: 'drink.mp3', upstream: 'items/potions/Potion.java:296' }),
-  dewdrop: Object.freeze({ file: 'dewdrop.mp3', upstream: 'items/Dewdrop.java:76' }),
-})
-
-/** Stable, deterministic playback order used by preload and diagnostics. */
-export const MAPPED_SOUND_IDS: readonly SoundId[] = Object.freeze(['levelup', 'read', 'chargeup', 'zap', 'unlock', 'teleport', 'eat', 'drink', 'dewdrop'])
 
 /* ------------------------------------------------------------------------- */
 /* Music channel                                                             */
@@ -701,92 +643,6 @@ interface PausedMusic {
   readonly program: MusicProgram
 }
 
-export interface SoundCue {
-  readonly sound: SoundId
-  readonly cause: SoundCause
-  /** `Sample.play` volume argument; 1 unless upstream passes another value. */
-  readonly volume: number
-  /** `Sample.play` pitch argument (Web Audio `playbackRate`). */
-  readonly pitch: number
-  readonly upstream: string
-}
-
-function cue(sound: SoundId, cause: SoundCause, volume: number, pitch: number): SoundCue {
-  return Object.freeze({ sound, cause, volume, pitch, upstream: SOUND_ASSETS[sound].upstream })
-}
-
-function stringData(event: DomainEvent, key: string): string | null {
-  const value = event.data[key]
-  return typeof value === 'string' ? value : null
-}
-
-function numberData(event: DomainEvent, key: string): number | null {
-  const value = event.data[key]
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-/**
- * Pure event -> sound mapping. Returns `null` for every event whose upstream
- * sound is not fully determined by the event payload.
- *
- * Mapped trigger points (all one cue per event, all with deterministic
- * volume/pitch, so the adapter needs no presentation RNG):
- *
- * 1. `log` + `data.action === 'level-up'` -> LEVELUP.
- *    Engine: engine.ts emits during Hero level-up. Upstream: Hero.earnExp
- *    plays LEVELUP once per gained level (Hero.java:2095).
- * 2. `item` + `data.action === 'identify'` -> READ.
- *    Engine: successful Scroll of Identify target selection (engine.ts).
- *    Upstream: InventoryScroll.itemSelector plays READ after the selection
- *    (InventoryScroll.java:133-134); ScrollOfIdentify never plays READ before
- *    the selection, so the engine's earlier `read-select` event stays silent.
- * 3. `item` + `data.action === 'upgrade'` -> READ.
- *    Engine: confirmed Scroll of Upgrade application. Upstream: the confirm
- *    button in WndUpgrade plays READ after upgrading (WndUpgrade.java:438-442).
- * 4. `attack` + `data.stage === 'windup'` -> CHARGEUP with the upstream pitch.
- *    Engine: Goo two-step wind-up (engine.ts `gooAttackDecision`). Upstream:
- *    GooSprite.pumpUp(warnDist) plays CHARGEUP when warnDist > 0 with pitch
- *    0.8 for warnDist == 1 and 1.0 otherwise (GooSprite.java:95-98).
- *
- * Nothing else is mapped on purpose; rejected mappings stay out until the
- * event contract carries the data they would need.
- */
-export function mapDomainEventToSound(event: DomainEvent): SoundCue | null {
-  switch (event.type) {
-    case 'log':
-      return stringData(event, 'action') === 'level-up'
-        ? cue('levelup', 'hero-level-up', 1, 1)
-        : null
-    case 'item': {
-      const action = stringData(event, 'action')
-      if (action === 'read') return cue('read', 'scroll-read', 1, 1)
-      if (action === 'drink') return cue('drink', 'potion-drink', 1, 1)
-      if (action === 'eat' || action === 'horn-eat') return cue('eat', 'food-eat', 1, 1)
-      if (action === 'dew-collect') return cue('dewdrop', 'dewdrop-collect', 1, 1)
-      if (action === 'upgrade') return cue('read', 'scroll-upgrade', 1, 1)
-      return null
-    }
-    case 'attack': {
-      if (event.data.wand === true) return cue('zap', 'wand-zap', 1, 1)
-      if (stringData(event, 'stage') !== 'windup') return null
-      const pumpedUp = numberData(event, 'pumpedUp')
-      // The engine only emits pumpedUp 1 or 2. Do not invent a pitch for an
-      // unknown value.
-      if (pumpedUp !== 1 && pumpedUp !== 2) return null
-      return cue('chargeup', 'goo-pump-up', 1, pumpedUp === 1 ? 0.8 : 1)
-    }
-    case 'terrain': {
-      const action = stringData(event, 'action')
-      if (action === 'zap') return cue('zap', 'wand-zap', 1, 1)
-      if (action === 'skeleton-key-wall') return cue('teleport', 'skeleton-key-teleport', 1, 1)
-      if (action?.startsWith('skeleton-key-')) return cue('unlock', 'skeleton-key-unlock', 1, 1)
-      return null
-    }
-    default:
-      return null
-  }
-}
-
 export type BrowserAudioState =
   | 'idle'
   | 'unlocking'
@@ -796,66 +652,17 @@ export type BrowserAudioState =
   | 'destroyed'
 
 export interface BrowserAudioOptions {
-  /** Sounds directory. Defaults to `${BASE_URL}assets/sounds/`. */
-  readonly assetBaseUrl?: string
-  /** Initial 0..1 channel volume. Default 1. */
-  readonly volume?: number
-  /** Initial mute flag. Default false; persistence belongs to the caller. */
-  readonly muted?: boolean
-  /** Maximum concurrently playing voices. Default `DEFAULT_MAX_VOICES`. */
-  readonly maxVoices?: number
-  /** Preload the three mapped sounds after a successful unlock. Default true. */
-  readonly preloadOnUnlock?: boolean
-  /** Optional music channel configuration. Independent of the SFX channel. */
+  /** Optional music channel configuration. */
   readonly music?: BrowserMusicOptions
 }
 
 export type AudioUnlockResult =
-  | {
-      readonly ok: true
-      readonly state: 'running'
-      readonly failedSounds: readonly SoundId[]
-    }
+  | { readonly ok: true; readonly state: 'running' }
   | {
       readonly ok: false
       readonly reason: 'unsupported' | 'destroyed' | 'suspended' | 'context-failed'
       readonly detail: string
     }
-
-export interface AudioDispatchReport {
-  /** Cues that actually started a voice. */
-  readonly played: number
-  /** Events whose id had already been processed. */
-  readonly duplicates: number
-  /** Events with no explicit mapping. */
-  readonly unmapped: number
-  /** Mapped cues skipped because audio was not running (includes pre-gesture). */
-  readonly dropped: number
-  /** Mapped cues that failed to load/start. */
-  readonly failed: number
-}
-
-export interface BrowserAudioDiagnostics {
-  readonly schema: typeof BROWSER_AUDIO_SCHEMA
-  readonly version: typeof BROWSER_AUDIO_VERSION
-  readonly state: BrowserAudioState
-  readonly contextState: AudioContextState | null
-  readonly muted: boolean
-  readonly volume: number
-  readonly played: number
-  readonly duplicates: number
-  readonly unmapped: number
-  readonly dropped: number
-  readonly failed: number
-  readonly failedSounds: readonly SoundId[]
-  readonly activeVoices: number
-  readonly lastError: string | null
-}
-
-interface Voice {
-  readonly source: AudioBufferSourceNode
-  readonly gain: GainNode
-}
 
 type AudioContextConstructor = new (options?: AudioContextOptions) => AudioContext
 
@@ -880,12 +687,6 @@ function documentBaseUri(): string {
   return typeof document !== 'undefined' ? document.baseURI : 'http://localhost/'
 }
 
-function defaultSoundsDirectory(): string {
-  const env = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env
-  const basePath = env?.BASE_URL ?? './'
-  return new URL(`${normalizeDirectory(basePath)}${DEFAULT_SOUNDS_DIRECTORY}`, documentBaseUri()).toString()
-}
-
 function defaultMusicDirectory(): string {
   const env = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env
   const basePath = env?.BASE_URL ?? './'
@@ -896,14 +697,6 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** `event:<n>` ids are monotonic per engine run; other ids fall back to a set. */
-function eventOrdinal(id: string): number | null {
-  const match = /^event:(\d+)$/.exec(id)
-  if (!match) return null
-  const value = Number(match[1])
-  return Number.isSafeInteger(value) ? value : null
-}
-
 /**
  * Presentation-only Web Audio adapter.
  *
@@ -911,41 +704,17 @@ function eventOrdinal(id: string): number | null {
  * 1. `new BrowserAudioAdapter()` / `createBrowserAudioAdapter()` during UI setup.
  * 2. Call `unlock()` directly inside a real user gesture handler
  *    (pointerdown/keydown/submit), once. It creates and resumes the audio
- *    context synchronously before any await, then preloads mapped buffers.
- * 3. Call `handleEvents(session.events)` after a dispatch/acknowledge drain.
- *    Only new event ids produce sound; the full history can be passed safely.
- * 4. Call `reset()` when `GameSession.attach()` switches engine/save, so ids
- *    from a different run cannot suppress new ones.
+ *    context synchronously before any await.
+ * 3. Feed the current scene/floor with `setMusicSelection()` on every
+ *    presentation revision; identical programs never restart.
+ * 4. Call `reset()` when a new run replaces the scene, so tracks from the
+ *    previous floor cannot leak into the new one.
  * 5. Call `suspend()`/`resume()` on tab visibility if desired.
  * 6. Call `destroy()` before dropping the page/session.
- *
- * If events arrive before `unlock()` succeeds they are dropped, not queued:
- * unlocking must not replay sounds for actions the player already completed
- * while the page was silent.
  */
 export class BrowserAudioAdapter {
-  private readonly assetBaseUrl: string | undefined
-  private readonly maxVoices: number
-  private readonly preloadOnUnlock: boolean
   private stateValue: BrowserAudioState = 'idle'
   private context: AudioContext | null = null
-  private master: GainNode | null = null
-  private readonly buffers = new Map<SoundId, AudioBuffer>()
-  private readonly loading = new Map<SoundId, Promise<AudioBuffer | null>>()
-  private readonly failedSounds = new Set<SoundId>()
-  private readonly voices = new Set<Voice>()
-  private readonly seenIds = new Set<string>()
-  private lastEventSequence = -1
-  private epoch = 0
-  private volumeValue: number
-  private mutedValue: boolean
-  private playedTotal = 0
-  private duplicateTotal = 0
-  private unmappedTotal = 0
-  private droppedTotal = 0
-  private failedTotal = 0
-  private lastError: string | null = null
-
   // Music channel. Selections are stored even before unlock so the first
   // accepted gesture can start the track the current scene asked for.
   private readonly musicAssetBaseUrl: string | undefined
@@ -973,13 +742,6 @@ export class BrowserAudioAdapter {
   private readonly musicLog: MusicLogEntry[] = []
 
   constructor(options: BrowserAudioOptions = {}) {
-    this.assetBaseUrl = options.assetBaseUrl
-    this.maxVoices = Number.isSafeInteger(options.maxVoices) && (options.maxVoices ?? 0) > 0
-      ? options.maxVoices!
-      : DEFAULT_MAX_VOICES
-    this.preloadOnUnlock = options.preloadOnUnlock !== false
-    this.volumeValue = options.volume === undefined ? 1 : clamp01(options.volume)
-    this.mutedValue = options.muted === true
     const music = options.music
     this.musicAssetBaseUrl = music?.assetBaseUrl
     this.musicEnabledValue = music?.enabled !== false
@@ -989,14 +751,6 @@ export class BrowserAudioAdapter {
 
   get state(): BrowserAudioState {
     return this.stateValue
-  }
-
-  get muted(): boolean {
-    return this.mutedValue
-  }
-
-  get volume(): number {
-    return this.volumeValue
   }
 
   /**
@@ -1017,9 +771,8 @@ export class BrowserAudioAdapter {
           detail: `AudioContext is ${this.context.state}`,
         }
       }
-      const failedSounds = this.preloadOnUnlock ? await this.preload() : []
       this.onAudioReady()
-      return { ok: true, state: 'running', failedSounds }
+      return { ok: true, state: 'running' }
     }
 
     const Constructor = resolveAudioContextConstructor()
@@ -1039,27 +792,20 @@ export class BrowserAudioAdapter {
       // run yet, which is what browser autoplay policies require.
       const context = new Constructor({ latencyHint: 'interactive' })
       created = context
-      const master = context.createGain()
-      master.gain.value = this.mutedValue ? 0 : this.volumeValue
-      master.connect(context.destination)
-      // Music has its own gain stage so the SFX mute/volume cannot silence it
-      // and vice versa, matching Sample.globalVolume vs Music.volume.
       const musicMaster = context.createGain()
       musicMaster.gain.value = this.effectiveMusicGain()
       musicMaster.connect(context.destination)
       this.context = context
-      this.master = master
       this.musicMaster = musicMaster
       await context.resume()
     } catch (error) {
-      this.lastError = `AudioContext creation failed: ${errorMessage(error)}`
       this.stateValue = 'unsupported'
       this.context = null
-      this.master = null
+      this.musicMaster = null
       if (created && created.state !== 'closed') {
         void created.close().catch(() => undefined)
       }
-      return { ok: false, reason: 'context-failed', detail: this.lastError }
+      return { ok: false, reason: 'context-failed', detail: `AudioContext creation failed: ${errorMessage(error)}` }
     }
 
     const context = this.context
@@ -1077,88 +823,8 @@ export class BrowserAudioAdapter {
     }
 
     this.stateValue = 'running'
-    const failedSounds = this.preloadOnUnlock ? await this.preload() : []
     this.onAudioReady()
-    return { ok: true, state: 'running', failedSounds }
-  }
-
-  /** Load all mapped sounds; returns the ids that failed. Never throws. */
-  async preload(): Promise<readonly SoundId[]> {
-    if (!this.context || this.stateValue === 'destroyed') return MAPPED_SOUND_IDS.slice()
-    const results = await Promise.all(MAPPED_SOUND_IDS.map(sound => this.loadSound(sound)))
-    return MAPPED_SOUND_IDS.filter((_, index) => results[index] === null)
-  }
-
-  /**
-   * Processes a batch of domain events. Duplicate ids (for example the UI
-   * re-feeding `session.events` every render) are ignored. Events seen while
-   * not running are recorded as processed and are never replayed after unlock.
-   */
-  async handleEvents(events: readonly DomainEvent[]): Promise<AudioDispatchReport> {
-    let played = 0
-    let duplicates = 0
-    let unmapped = 0
-    let dropped = 0
-    let failed = 0
-
-    const pending: SoundCue[] = []
-    for (const event of events) {
-      if (this.isDuplicate(event.id)) {
-        duplicates++
-        continue
-      }
-      this.markSeen(event.id)
-
-      if (this.stateValue === 'destroyed') {
-        dropped++
-        continue
-      }
-
-      const ready = this.stateValue === 'running' && this.context?.state === 'running'
-      const mapped = mapDomainEventToSound(event)
-      if (!mapped) {
-        unmapped++
-        continue
-      }
-      if (!ready) {
-        dropped++
-        continue
-      }
-      pending.push(mapped)
-    }
-
-    const epoch = this.epoch
-    for (const mapped of pending) {
-      if (this.epoch !== epoch) {
-        // reset()/destroy() happened while earlier cues were loading. Do not
-        // start sounds from the replaced session.
-        dropped++
-        continue
-      }
-      if (await this.playCue(mapped, epoch)) played++
-      else if (this.epoch !== epoch) dropped++
-      else failed++
-    }
-
-    this.playedTotal += played
-    this.duplicateTotal += duplicates
-    this.unmappedTotal += unmapped
-    this.droppedTotal += dropped
-    this.failedTotal += failed
-
-    return { played, duplicates, unmapped, dropped, failed }
-  }
-
-  setMuted(muted: boolean): void {
-    this.mutedValue = muted
-    this.applyMasterGain()
-  }
-
-  /** Clamps to 0..1. Non-finite input is ignored. */
-  setVolume(volume: number): void {
-    if (!Number.isFinite(volume)) return
-    this.volumeValue = clamp01(volume)
-    this.applyMasterGain()
+    return { ok: true, state: 'running' }
   }
 
   async suspend(): Promise<void> {
@@ -1167,8 +833,8 @@ export class BrowserAudioAdapter {
     try {
       await this.context.suspend()
       if (!this.isDestroyed()) this.stateValue = 'suspended'
-    } catch (error) {
-      this.lastError = `AudioContext suspend failed: ${errorMessage(error)}`
+    } catch {
+      // A suspended/closed context is not fatal; resume() retries.
     }
   }
 
@@ -1183,17 +849,11 @@ export class BrowserAudioAdapter {
   }
 
   /**
-   * Clears event-id dedupe and stops any active voices. Call this whenever the
-   * UI attaches a different GameSession/engine (new run, load, restart).
-   * Decoded buffers are kept.
+   * Stops the current track and clears the scene projection. Call this
+   * whenever a new run replaces the GameSession; decoded music buffers are
+   * kept so a restart does not re-download the same tracks.
    */
   reset(): void {
-    this.epoch++
-    this.stopAllVoices()
-    this.seenIds.clear()
-    this.lastEventSequence = -1
-    // A new GameSession replaces the scene; the integrator immediately feeds a
-    // new `setMusicSelection`. Decoded music buffers are kept.
     this.musicEpoch++
     this.musicPendingStart = false
     this.stopMusicVoice()
@@ -1211,17 +871,10 @@ export class BrowserAudioAdapter {
     }
   }
 
-  /** Idempotent teardown. No sounds can start afterwards. */
+  /** Idempotent teardown. No music can start afterwards. */
   destroy(): void {
     if (this.stateValue === 'destroyed') return
     this.stateValue = 'destroyed'
-    this.epoch++
-    this.stopAllVoices()
-    this.buffers.clear()
-    this.loading.clear()
-    this.failedSounds.clear()
-    this.seenIds.clear()
-    this.lastEventSequence = -1
     this.musicEpoch++
     this.musicPendingStart = false
     this.stopMusicVoice()
@@ -1236,30 +889,8 @@ export class BrowserAudioAdapter {
     this.musicMaster = null
     const context = this.context
     this.context = null
-    this.master = null
     if (context && context.state !== 'closed') {
-      void context.close().catch((error: unknown) => {
-        this.lastError = `AudioContext close failed: ${errorMessage(error)}`
-      })
-    }
-  }
-
-  diagnostics(): BrowserAudioDiagnostics {
-    return {
-      schema: BROWSER_AUDIO_SCHEMA,
-      version: BROWSER_AUDIO_VERSION,
-      state: this.stateValue,
-      contextState: this.context?.state ?? null,
-      muted: this.mutedValue,
-      volume: this.volumeValue,
-      played: this.playedTotal,
-      duplicates: this.duplicateTotal,
-      unmapped: this.unmappedTotal,
-      dropped: this.droppedTotal,
-      failed: this.failedTotal,
-      failedSounds: [...this.failedSounds],
-      activeVoices: this.voices.size,
-      lastError: this.lastError,
+      void context.close().catch(() => undefined)
     }
   }
 
@@ -1727,28 +1358,6 @@ export class BrowserAudioAdapter {
     return context.state === 'running'
   }
 
-  private isContextRunning(context: AudioContext): boolean {
-    return this.stateValue === 'running' && this.isContextActive(context)
-  }
-
-  private isDuplicate(id: string): boolean {
-    const ordinal = eventOrdinal(id)
-    if (ordinal !== null) return ordinal <= this.lastEventSequence
-    return this.seenIds.has(id)
-  }
-
-  private markSeen(id: string): void {
-    const ordinal = eventOrdinal(id)
-    if (ordinal !== null) {
-      if (ordinal > this.lastEventSequence) this.lastEventSequence = ordinal
-      return
-    }
-    // Non-engine ids are not expected in production, but keep dedupe strict
-    // with a bounded set so foreign id formats cannot grow without limit.
-    if (this.seenIds.size >= 512) this.seenIds.clear()
-    this.seenIds.add(id)
-  }
-
   private async resumeContext(): Promise<boolean> {
     const context = this.context
     if (!context || this.stateValue === 'destroyed') return false
@@ -1759,7 +1368,6 @@ export class BrowserAudioAdapter {
     try {
       await context.resume()
     } catch (error) {
-      this.lastError = `AudioContext resume failed: ${errorMessage(error)}`
       return false
     }
     if (this.isContextActive(context)) {
@@ -1769,111 +1377,6 @@ export class BrowserAudioAdapter {
     return false
   }
 
-  private applyMasterGain(): void {
-    if (!this.master) return
-    this.master.gain.value = this.mutedValue ? 0 : this.volumeValue
-  }
-
-  private soundsDirectory(): string {
-    if (!this.assetBaseUrl) return defaultSoundsDirectory()
-    return new URL(normalizeDirectory(this.assetBaseUrl), documentBaseUri()).toString()
-  }
-
-  private urlFor(sound: SoundId): string {
-    return new URL(SOUND_ASSETS[sound].file, this.soundsDirectory()).toString()
-  }
-
-  private loadSound(sound: SoundId): Promise<AudioBuffer | null> {
-    const cached = this.buffers.get(sound)
-    if (cached) return Promise.resolve(cached)
-    const pending = this.loading.get(sound)
-    if (pending) return pending
-    const context = this.context
-    if (!context || this.stateValue === 'destroyed') return Promise.resolve(null)
-
-    const promise = (async (): Promise<AudioBuffer | null> => {
-      try {
-        const response = await fetch(this.urlFor(sound))
-        if (!response.ok) throw new Error(`HTTP ${response.status} for ${response.url}`)
-        const encoded = await response.arrayBuffer()
-        const decoded = await context.decodeAudioData(encoded)
-        if (this.context === context && !this.isDestroyed()) {
-          this.buffers.set(sound, decoded)
-          this.failedSounds.delete(sound)
-          return decoded
-        }
-        return null
-      } catch (error) {
-        this.failedSounds.add(sound)
-        this.lastError = `Failed to load ${sound}: ${errorMessage(error)}`
-        return null
-      } finally {
-        this.loading.delete(sound)
-      }
-    })()
-
-    this.loading.set(sound, promise)
-    return promise
-  }
-
-  private async playCue(mapped: SoundCue, epoch: number): Promise<boolean> {
-    const context = this.context
-    if (!context || !this.master || !this.isContextRunning(context)) return false
-
-    let buffer = this.buffers.get(mapped.sound)
-    if (!buffer) {
-      buffer = (await this.loadSound(mapped.sound)) ?? undefined
-      if (!buffer) return false
-      // The context/session may have been destroyed or replaced while loading.
-      if (this.epoch !== epoch || this.context !== context || !this.isContextRunning(context)) return false
-    }
-    if (this.epoch !== epoch) return false
-
-    if (this.voices.size >= this.maxVoices) {
-      const oldest = this.voices.values().next().value
-      if (oldest) this.stopVoice(oldest)
-    }
-
-    const source = context.createBufferSource()
-    source.buffer = buffer
-    source.playbackRate.value = mapped.pitch
-    const gain = context.createGain()
-    gain.gain.value = clamp01(mapped.volume)
-    source.connect(gain)
-    gain.connect(this.master)
-    const voice: Voice = { source, gain }
-    source.onended = () => {
-      this.voices.delete(voice)
-      source.disconnect()
-      gain.disconnect()
-    }
-    this.voices.add(voice)
-    try {
-      source.start()
-      return true
-    } catch (error) {
-      this.voices.delete(voice)
-      source.disconnect()
-      gain.disconnect()
-      this.lastError = `Failed to start ${mapped.sound}: ${errorMessage(error)}`
-      return false
-    }
-  }
-
-  private stopVoice(voice: Voice): void {
-    this.voices.delete(voice)
-    try {
-      voice.source.stop()
-    } catch {
-      // Already stopped/ended; disconnect still applies.
-    }
-    voice.source.disconnect()
-    voice.gain.disconnect()
-  }
-
-  private stopAllVoices(): void {
-    for (const voice of [...this.voices]) this.stopVoice(voice)
-  }
 }
 
 export function createBrowserAudioAdapter(options: BrowserAudioOptions = {}): BrowserAudioAdapter {

@@ -136,8 +136,6 @@ const rankingDaily = ref<DailyHistoryView>(initialDailyHistory)
 /** `RankingsScene` opens `WndDailies` automatically after a daily run. */
 const rankingsAutoDailies = ref(false)
 const audio = createBrowserAudioAdapter({
-  volume: volumeGain(soundVolume.value),
-  muted: !soundEnabled.value,
   music: { enabled: musicEnabled.value, volume: volumeGain(musicVolume.value) },
 })
 // `Sample.INSTANCE` is one global channel: SFX mute/volume cover UI clicks too.
@@ -169,8 +167,8 @@ if (initialSettings.repaired) {
   if (!repaired.ok) settingsError.value = repaired.error
 }
 onBeforeUnmount(()=>audio.destroy())
-watch(soundEnabled,value=>{audio.setMuted(!value);gameAudio.setMuted(!value);persistSettings()})
-watch(soundVolume,value=>{audio.setVolume(volumeGain(value));gameAudio.setVolume(volumeGain(value));persistSettings()})
+watch(soundEnabled,value=>{gameAudio.setMuted(!value);persistSettings()})
+watch(soundVolume,value=>{gameAudio.setVolume(volumeGain(value));persistSettings()})
 watch(musicEnabled,value=>{audio.setMusicEnabled(value);persistSettings()})
 watch(musicVolume,value=>{audio.setMusicVolume(volumeGain(value));persistSettings()})
 watch([motionMode,grid,lastDaily],persistSettings)
