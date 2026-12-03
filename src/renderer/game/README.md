@@ -5,7 +5,7 @@
 已实际核对本地上游：
 
 - `Assets.java`：TILES_SEWERS=environment/tiles_sewers.png、WARRIOR=sprites/warrior.png、RAT=sprites/rat.png、GOO=sprites/goo.png。
-- `HeroSprite.java:42–43,73–76,168–174`：12×15 帧，按 armor tier 切横条，idle 第一帧 0。本版暂固定原始 tier 0，装备换装未接入，不猜装备与 tier 映射。
+- `HeroSprite.java:42–43,73–76,168–174`：12×15 帧，按 armor tier 切横条，idle 第一帧 0。本版按已装备护甲的 tier 选择帧带，无甲与未知护甲回落到 tier 0。
 - `RatSprite.java:32–37`：16×15，idle frame 0。
 - `GooSprite.java:54–59`：20×14，idle 有 2,1,0,0,1，本版静态 frame 0（非动画首帧）。
 - `Terrain.java:26–71`：原始整数地形码。SECRET_DOOR 显示墙、SECRET_TRAP 显示地面，不揭露秘密。

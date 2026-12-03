@@ -2577,14 +2577,13 @@ export const ITEM_DEFINITIONS = {
     validation: [], nameKey: 'items.artifacts.driedrose.name', descriptionKey: 'items.artifacts.driedrose.desc', displayName: '干枯玫瑰',
     category: 'artifact', stackable: false, unique: true, bones: false, upgradable: false,
     identifiedByDefault: true, levelKnownByDefault: false, cursedKnownByDefault: false,
-    // Upstream `defaultAction()` is SUMMON/DIRECT (dynamic). The Web item panel
-    // has no cell-targeting flow for DIRECT, so it exposes no generic action
-    // button; the headless `use` command resolves the default action itself.
+    // Upstream `defaultAction()` is dynamic SUMMON/DIRECT. The item panel lists
+    // both through artifactActionViews and arms cell targeting for DIRECT; the
+    // headless `use` command still resolves the default action itself.
     defaultAction: null, equipmentSlot: 'artifact',
     value: { base: 0, perQuantity: false },
     actions: ['summon', 'direct', 'outfit'], implementedActions: ['summon', 'direct', 'outfit'],
     unavailable: [
-      'artifact action menu (WndUseItem SUMMON/DIRECT/OUTFIT buttons): the engine/headless accept the use actions; the item panel does not project them yet',
       'GhostHero weapon enchantment procs and armor glyph effects',
       'GhostHero CorrosiveGas/Burning/ScrollOfRetribution/PsionicBlast/AllyBuff immunities',
       'MagicImmune buff lifecycle (the guard is modeled, no buff actor exists yet)',
