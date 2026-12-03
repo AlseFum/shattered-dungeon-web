@@ -617,11 +617,16 @@ export function ascendImpl(this: Engine, id: string): void {
     this.spend(this.w.hero, 1)
   }
 
-export function changeFloorImpl(this: Engine, depth: Depth, cell: number | null, branch: 0 | 1 = 0, destinationType?: import('./contracts').LevelTransitionType | null, falling?: boolean): void {
+export function changeFloorImpl(this: Engine, depth: Depth, cell: number | null, branch: 0 | 1 = 0, destinationType?: import('./contracts').LevelTransitionType | null, falling?: boolean, regenerate?: boolean): void {
     // `Level.beforeTransition` disarms pending TimeFreeze presses (the buff
     // itself stays attached if the player is still frozen).
     this.disarmHourglassPresses()
     const departing = this.map()
+    // `InterlevelScene.resurrect` calls `Dungeon.newLevel()` on a locked floor:
+    // the current map is replaced by a fresh generation at the same depth. Drop
+    // the old map so the lookup below takes the generation branch; the caller
+    // removes its orphaned mobs/items after the new map exists.
+    if (regenerate) this.w.levels = this.w.levels.filter(level => level.id !== departing.id)
     const destination = { depth, branch }
     const changingMap = !sameLevelAddress(departing, destination)
     const goingUp = depth < departing.depth

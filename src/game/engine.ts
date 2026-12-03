@@ -2051,7 +2051,8 @@ export class Engine implements GameEngine {
   /** `Badges.validateDeathFromFriendlyMagic/EnemyMagic` for that same hit. */
   lastHeroDamageMagic: 'friendly' | 'enemy' | 'falling' | null = null
 
-  changeFloor(depth: Depth, cell: number | null, branch: 0 | 1 = 0, destinationType?: import('./contracts').LevelTransitionType | null, falling?: boolean): void { return changeFloorImpl.call(this, depth, cell, branch, destinationType, falling) }
+  /** `regenerate` replaces the current floor instead of switching to a stored one (`Dungeon.newLevel` for locked-floor resurrection). */
+  changeFloor(depth: Depth, cell: number | null, branch: 0 | 1 = 0, destinationType?: import('./contracts').LevelTransitionType | null, falling?: boolean, regenerate?: boolean): void { return changeFloorImpl.call(this, depth, cell, branch, destinationType, falling, regenerate) }
   spawnItem(typeId: ContentId, cell: number, quantity: number, mutate?: (item: Mutable<ItemState>) => void): void { return spawnItemImpl.call(this, typeId, cell, quantity, mutate) }
   giveItem(typeId: ContentId, quantity = 1, level = 0, charges?: number, cursed = false, depth?: number): void { return giveItemImpl.call(this, typeId, quantity, level, charges, cursed, depth) }
 

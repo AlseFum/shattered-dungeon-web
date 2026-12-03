@@ -12,6 +12,7 @@
 import type { Engine } from './engine'
 import {
   type ActorState,
+  type Cell,
   type ComponentState,
   type GameCommand,
   type HeroState,
@@ -24,6 +25,7 @@ import {
 import { requireRule } from './validation'
 import { trueDistance } from './grid'
 import { Terrain } from './terrain'
+import { itemLandingSurface } from './surfaces'
 import { isSurvivalComponent } from './survival'
 import { ASCENSION_BUFF_CONTENT_IDS } from './engine-ascension'
 import {
@@ -58,11 +60,15 @@ function keepsThroughRevival(typeId: string, components: readonly ComponentState
  * before the window is created, so the run is not ended while the choice is open.
  */
 export function beginAnkhResurrectImpl(this: Engine, ankh: Mutable<ItemState>): void {
+  const requestId = `${RESURRECT_REQUEST_PREFIX}${ankh.id}`
+  // A lethal damage application can reach `die` twice (the survival commit and
+  // the normal post-damage death check); keep the first pending dialog.
+  if (this.w.phase.kind === 'awaiting-selection' && this.w.phase.request.requestId === requestId) return
   this.w.phase = {
     kind: 'awaiting-selection',
     request: {
       kind: 'confirmation',
-      requestId: `${RESURRECT_REQUEST_PREFIX}${ankh.id}`,
+      requestId,
       messageKey: RESURRECT_MESSAGE_KEY,
       promptMessageKey: RESURRECT_MESSAGE_KEY,
       options: [RESURRECT_CONFIRM_OPTION],
@@ -91,13 +97,15 @@ export function resolveAnkhResurrectImpl(this: Engine, c: GameCommand, request: 
 
 function resurrectWithAnkhImpl(this: Engine, ankh: Mutable<ItemState>): void {
   const hero = this.w.hero as Mutable<HeroState>
-  const level = this.map() as Mutable<MapState>
+  let level = this.map() as Mutable<MapState>
   // `InterlevelScene.resurrect` starts with `Dungeon.level.locked`: it preserves
-  // the level heaps, generates a fresh `Dungeon.newLevel()` and drops the
-  // LostBackpack on a random cell. Regenerating a visited floor in place is not
-  // ported, so the locked branch is an explicit gap instead of an invented flow.
-  requireRule(!level.locked, 'unimplemented',
-    'Locked-floor ankh resurrection (Dungeon.newLevel) is not implemented')
+  // every HEAP item, generates a fresh `Dungeon.newLevel()` at the same depth,
+  // then drops those items and the LostBackpack on random cells.
+  const lockedFloor = level.locked
+  const oldLevelId = level.id
+  const preservedItemIds = lockedFloor
+    ? level.heaps.filter(heap => heap.type === 'heap').flatMap(heap => [...heap.itemIds])
+    : []
   // `WndResurrect.resurrect`: Statistics.ankhsUsed++ and Catalog.countUse(Ankh)
   // have no Web model (recorded in the ankh content definition).
   this.w.items = this.w.items.filter(item => item.id !== ankh.id)
@@ -106,31 +114,55 @@ function resurrectWithAnkhImpl(this: Engine, ankh: Mutable<ItemState>): void {
   for (const slot of EQUIPMENT_SLOTS) if (hero.equipment[slot] === ankh.id) hero.equipment[slot] = null
 
   const deathPos = hero.pos
-  // Non-locked branch: `BArray.setFalse` on heroFov/visited/mapped.
-  level.heroFov.fill(false)
-  level.visited.fill(false)
-  level.mapped.fill(false)
-  // `randomRespawnCell` counts every `Actor.findChar` occupant. The dead hero is
-  // still in the actor list upstream, so exclude the previous candidate cell.
-  let previous = deathPos
-  let tries = 0
   let pos = -1
-  for (;;) {
-    pos = this.randomRespawnCell(hero, previous)
-    tries++
-    // Safety deviation: upstream's trap check is unbounded, so a floor whose
-    // only passable cells are trapped would spin forever.
-    requireRule(tries <= 5000, 'unimplemented', 'Level.randomRespawnCell retry loop did not settle')
-    requireRule(pos !== -1, 'unimplemented',
-      'Level.randomRespawnCell found no cell; InterlevelScene.resurrect has no fallback outside locked floors')
-    const trap = this.trapEntries().some(entry => Number(entry.cell) === pos)
-    const plant = (level.plants ?? []).some(entry => entry.pos === pos)
-    if (!trap && !(plant && tries < 500)
-      && trueDistance(level.width, deathPos, pos) > 30 - Math.trunc(tries / 10)) break
-    previous = pos
+  if (lockedFloor) {
+    // `Dungeon.newLevel()` at the same depth. `changeFloor` drops the old map
+    // and generates a fresh one; the old floor's mobs and unpreserved heaps are
+    // removed here so they cannot leak into saves or the scheduler.
+    const depth = level.depth
+    const branch = level.branch
+    this.changeFloor(depth, null, branch, undefined, undefined, true)
+    level = this.map() as Mutable<MapState>
+    const kept = new Set<string>(preservedItemIds)
+    ;(this.w as Mutable<WorldState>).mobs = this.w.mobs.filter(mob => mob.levelId !== oldLevelId)
+    ;(this.w as Mutable<WorldState>).actors = this.w.actors.filter(actor =>
+      hero.buffIds.includes(actor.id) || actor.levelId !== oldLevelId)
+    ;(this.w as Mutable<WorldState>).items = this.w.items.filter(item =>
+      kept.has(item.id) || item.location.kind !== 'heap' || item.location.levelId !== oldLevelId)
+    // `level.randomRespawnCell(hero)`; the new hero-less floor falls back to
+    // `level.entrance()` when every passable cell is occupied or visible.
+    pos = this.randomRespawnCell(hero)
+    if (pos === -1) pos = entranceCellFor.call(this, level)
+    // The regenerated boss/quest floor stays sealed, matching the locked state
+    // that triggered `Dungeon.newLevel`.
+    level.locked = true
+    hero.levelId = level.id
+  } else {
+    // Non-locked branch: `BArray.setFalse` on heroFov/visited/mapped.
+    level.heroFov.fill(false)
+    level.visited.fill(false)
+    level.mapped.fill(false)
+    // `randomRespawnCell` counts every `Actor.findChar` occupant. The dead hero is
+    // still in the actor list upstream, so exclude the previous candidate cell.
+    let previous = deathPos
+    let tries = 0
+    for (;;) {
+      pos = this.randomRespawnCell(hero, previous)
+      tries++
+      // Safety deviation: upstream's trap check is unbounded, so a floor whose
+      // only passable cells are trapped would spin forever.
+      requireRule(tries <= 5000, 'unimplemented', 'Level.randomRespawnCell retry loop did not settle')
+      requireRule(pos !== -1, 'unimplemented',
+        'Level.randomRespawnCell found no cell; InterlevelScene.resurrect has no fallback outside locked floors')
+      const trap = this.trapEntries().some(entry => Number(entry.cell) === pos)
+      const plant = (level.plants ?? []).some(entry => entry.pos === pos)
+      if (!trap && !(plant && tries < 500)
+        && trueDistance(level.width, deathPos, pos) > 30 - Math.trunc(tries / 10)) break
+      previous = pos
+    }
+    // "directly trample grass".
+    if (level.terrain[pos] === Terrain.HIGH_GRASS || level.terrain[pos] === Terrain.FURROWED_GRASS) this.setTerrain(pos, Terrain.GRASS)
   }
-  // "directly trample grass".
-  if (level.terrain[pos] === Terrain.HIGH_GRASS || level.terrain[pos] === Terrain.FURROWED_GRASS) this.setTerrain(pos, Terrain.GRASS)
   hero.pos = pos
   hero.previousPos = pos
 
@@ -197,15 +229,53 @@ function resurrectWithAnkhImpl(this: Engine, ankh: Mutable<ItemState>): void {
   this.w.phase = { kind: 'awaiting-command' }
 
   // `level.drop(new LostBackpack(), invPos)` + `Notes.add(LOST_PACK)` in
-  // `InterlevelScene.resurrect`.
-  this.spawnItem(LOST_BACKPACK_TYPE_ID, deathPos, 1)
+  // `InterlevelScene.resurrect`. On a sealed floor the preserved HEAP items and
+  // the backpack are dropped on random cells of the new map instead.
+  if (lockedFloor) {
+    for (const id of preservedItemIds) {
+      const item = this.w.items.find(entry => entry.id === id)
+      if (item) dropPreservedItemImpl.call(this, item as Mutable<ItemState>, randomDropCellImpl.call(this, level))
+    }
+    this.spawnItem(LOST_BACKPACK_TYPE_ID, randomDropCellImpl.call(this, level), 1)
+  } else {
+    this.spawnItem(LOST_BACKPACK_TYPE_ID, deathPos, 1)
+  }
   this.noteLandmark('LOST_PACK')
+  if (lockedFloor) this.ensureLockedFloor()
   // `Dungeon.switchLevel` -> `GameScene.switchLevel` -> `Dungeon.observe()`.
   this.refreshVision()
   this.emit('item', hero, null, {
     action: 'ankh-resurrect', itemId: ankh.id, typeId: ankh.typeId, hp: hero.hp,
     cell: pos, deathCell: deathPos, lostSlots,
   }, deathPos, pos)
+}
+
+/** `Level.entrance()`: the entrance transition's center, or its first cell. */
+function entranceCellFor(this: Engine, level: MapState): number {
+  const entrance = level.transitions.find(transition => transition.kind === 'entrance')
+  return entrance?.centerCell ?? entrance?.cells[0] ?? this.w.hero.pos
+}
+
+/** `Level.drop(item, randomRespawnCell(null))` for a preserved heap item. */
+function dropPreservedItemImpl(this: Engine, item: Mutable<ItemState>, cell: number): void {
+  const map = this.map()
+  item.location = { kind: 'heap', levelId: map.id, cell: cell as Cell }
+  let heap = map.heaps.find(entry => entry.cell === cell)
+  if (!heap) {
+    heap = { cell, type: 'heap', seen: !!map.heroFov[cell], autoExplored: true, itemIds: [], components: [] }
+    map.heaps.push(heap)
+  }
+  heap.itemIds.unshift(item.id)
+  this.emit('item', null, null, {
+    action: 'drop', itemId: item.id, typeId: item.typeId, quantity: item.quantity,
+    visible: heap.seen, surface: itemLandingSurface(map, cell),
+  }, null, cell)
+}
+
+/** Random cell for a preserved item or LostBackpack, with `entrance()` fallback. */
+function randomDropCellImpl(this: Engine, level: MapState): number {
+  const cell = this.randomRespawnCell(null)
+  return cell === -1 ? entranceCellFor.call(this, level) : cell
 }
 
 /**

@@ -65,9 +65,16 @@ export function dieImpl(this: Engine, target: Mutable<CharState>, options: { rea
     if (target.kind === 'mob' && deathFloor && isStatueMob(target.typeId)) this.unnoteLandmark('STATUE', deathFloor.depth)
     if (target.typeId === 'mob:eye' || target.typeId === 'mob:yog-eye' || target.typeId === 'mob:crystal-wisp' || isElementalMobType(target.typeId)) target.flying = false
     const sacrificialMarked = this.hasBuff(target, SACRIFICIAL_MARKED_BUFF_TYPE)
-    target.active = false
-    this.w.scheduler.actorOrder = this.w.scheduler.actorOrder.filter(id => id !== target.id && !target.buffIds.includes(id))
-    for (const buff of this.w.actors.filter(a => target.buffIds.includes(a.id))) buff.active = false
+    // `Hero.die` opens `WndResurrect` before `super.die`, so an unblessed ankh
+    // leaves the hero and their survival buffs attached while the choice is open.
+    // Deactivating them here would make the post-damage survival read fail.
+    const pendingAnkh = target.kind === 'hero' ? chooseCarriedAnkh(this.w.items, this.w.hero.id) : null
+    const pendingUnblessedAnkh = pendingAnkh !== null && !ankhBlessed(pendingAnkh)
+    if (!pendingUnblessedAnkh) {
+      target.active = false
+      this.w.scheduler.actorOrder = this.w.scheduler.actorOrder.filter(id => id !== target.id && !target.buffIds.includes(id))
+      for (const buff of this.w.actors.filter(a => target.buffIds.includes(a.id))) buff.active = false
+    }
     // `LifeLink.detach`: when the linked character dies, the partner's link
     // whose `object` points at it detaches recursively. Timed expiry on a live
     // target leaves the partner alone.
