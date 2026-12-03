@@ -7,11 +7,16 @@ import { browserBonesStorage, loadBones, persistBonesLeave } from './adapters/bo
 import { ARMOR_CHARGE_MAX, armorAbilityCost } from './game/class-armor'
 import { berserkerRageMax } from './game/subclass'
 import { monkEnergyCapOf } from './game/monk-energy'
-import { itemAllowsBaseActions } from './game/item-actions'
 import { challengeMaskFromSystems } from './game/challenges'
 import { CONTENT_DEFINITIONS, HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
 import type { ContentDefinition, ContentId, Depth, EquipmentSlot, GameEngine, GameEngineModule, HeroClass, ItemState, WorldState } from './game/contracts'
 import DungeonStage from './ui/game/DungeonStage.vue'
+import SettingsPanel from './ui/game/SettingsPanel.vue'
+import LogPanel from './ui/game/LogPanel.vue'
+import TalkPanel from './ui/game/TalkPanel.vue'
+import TitleNoticePanel from './ui/game/TitleNoticePanel.vue'
+import AlchemyPanel from './ui/game/AlchemyPanel.vue'
+import InventoryPanel from './ui/game/InventoryPanel.vue'
 import CellInspector from './ui/game/CellInspector.vue'
 import ShopTradeWindow from './ui/game/ShopTradeWindow.vue'
 import JournalScene from './ui/game/JournalScene.vue'
@@ -40,7 +45,6 @@ import ComboMovePanel from './ui/game/ComboMovePanel.vue'
 import InspectWindow from './ui/game/InspectWindow.vue'
 import PauseMenuWindow from './ui/game/PauseMenuWindow.vue'
 import ChallengesWindow from './ui/game/ChallengesWindow.vue'
-import TitledMessageWindow from './ui/game/TitledMessageWindow.vue'
 import StoryWindow from './ui/game/StoryWindow.vue'
 import BuffInfoWindow from './ui/game/BuffInfoWindow.vue'
 import SubclassInfoWindow from './ui/game/SubclassInfoWindow.vue'
@@ -63,15 +67,14 @@ import {
 } from './ui/game/combo-presentation'
 import { clericBasicSpellViews, clericTier3SpellViews, clericAscendedSpellViews, holyTomeChargeView, type ClericBasicSpellId, type ClericTier3SpellId, type ClericAscendedSpellId } from './ui/game/cleric-spell-presentation'
 import { GameSession, type Intent } from './ui/game/session'
-import { actionName, confirmationLeadText, differences, itemAffixDescriptionKey, itemName, itemPresentation, logText } from './ui/game/presentation'
+import { confirmationLeadText, differences, itemName, itemPresentation, logText } from './ui/game/presentation'
 import { t } from './ui/game/i18n'
 import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
 import { ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
 import { artifactActionCommand, artifactActionViews, artifactRequestPrompt, artifactRequestTitle, type ArtifactActionView } from './ui/game/artifact-actions'
-import { contentDescriptionHtml } from './ui/game/content-descriptions'
 import { QUICKSLOT_SIZE, isQuickslotPlaceholder, nextFreeQuickslot, quickslotItemId, quickslotSlotOf } from './game/quickslot'
-import { artifactStatusText, itemStatLines } from './ui/game/item-stats'
+import { artifactStatusText } from './ui/game/item-stats'
 import { projectInspect, type InspectView } from './ui/game/inspect-presentation'
 import { trapInfo } from './ui/game/trap-info'
 import { itemValue, shopBuyPrice } from './game/item-value'
@@ -225,9 +228,8 @@ const insetTop = ref(0), insetBottom = ref(0)
 const cancelConfirm = ref(false), restartConfirm = ref(false)
 type TradeState = { kind: 'buy'; cell: number } | { kind: 'sell' } | null
 const trade = ref<TradeState>(null)
-const devDepth = ref(1), devCell = ref(0), spawnId = ref(''), spawnQuantity = ref(1)
+const devCell = ref(0)
 const devPick = ref<'teleport'|'spawn'|null>(null)
-const itemQuery = ref(''), itemCategory = ref(''), debugLevel = ref(0), debugQuantity = ref(1), debugCharges = ref(20)
 const scenarioOpen = ref(false)
 const settingsTab = ref<'prefs'|'audio'|'data'|'camera'|'controls'|'developer'>('prefs')
 const settingsOrigin = ref<'pause'|null>(null)
@@ -540,12 +542,6 @@ const divineTiers = computed<readonly number[]>(()=>{
  return Array.isArray(tiers)?tiers.map(Number).filter(tier=>Number.isInteger(tier)&&tier>=1&&tier<=4):[]
 })
 const selectedItem = computed(()=>inventory.value.find(i=>i.id===itemId.value))
-const selectedAffixDescription = computed(()=>{
- const item = selectedItem.value
- if(!item) return null
- const key = itemAffixDescriptionKey(item)
- return key && hasMessage(key) ? messageText(key) : null
-})
 function displayItem(item: import('./game/contracts').ItemState){ return itemPresentation(item, itemAppearances.value?.[item.typeId] ?? null) }
 /** Upstream `WndUseItem` action list for the ported artifact actions (no rules here). */
 const selectedArtifactActions = computed(()=>selectedItem.value?artifactActionViews(selectedItem.value):[])
@@ -900,45 +896,6 @@ watch(()=>request.value?.requestId ?? null,()=>{
  selectedBag.value=resolveBagTab(bagTabs.value, req.kind === 'item' ? preferredBagForRequest(req) : null, lastBagId.value)
 })
 const importName = ref('')
-const spawnable = computed(()=>(props.content??[...CONTENT_DEFINITIONS.values()]).filter(c=>(c.kind==='mob'||c.kind==='item')&&c.status!=='unimplemented'))
-const spawnQuery = ref(''), spawnOpen = ref(false), spawnActive = ref(0)
-function spawnName(entry: ContentDefinition): string {
- const def = CONTENT_DEFINITIONS.get(entry.id) as (ContentDefinition & { displayName?: string }) | undefined
- return def?.displayName ?? entry.id
-}
-const spawnOptions = computed(()=>spawnable.value.map(entry=>({ id: entry.id, kind: entry.kind, status: entry.status, name: spawnName(entry) })).sort((a,b)=>a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'zh-Hans-CN')))
-const spawnFiltered = computed(()=>{
- const q = spawnQuery.value.trim().toLowerCase()
- if(!q) return spawnOptions.value
- return spawnOptions.value.filter(entry => entry.name.toLowerCase().includes(q) || entry.id.toLowerCase().includes(q) || entry.kind.includes(q) || entry.status.includes(q))
-})
-const spawnSelected = computed(()=>spawnOptions.value.find(entry=>entry.id===spawnId.value) ?? null)
-function openSpawn(){ spawnOpen.value=true; spawnActive.value=0 }
-function onSpawnInput(){ spawnId.value=''; spawnOpen.value=true; spawnActive.value=0 }
-function selectSpawn(entry: { id: string; name: string }){ spawnId.value=entry.id; spawnQuery.value=''; spawnOpen.value=false; spawnActive.value=0 }
-function clearSpawn(){ spawnId.value=''; spawnQuery.value=''; spawnOpen.value=false }
-function spawnKeydown(event: KeyboardEvent){
- if(event.key==='ArrowDown'){ event.preventDefault(); spawnOpen.value=true; spawnActive.value=Math.min(spawnActive.value+1, Math.max(0, spawnFiltered.value.length-1)) }
- else if(event.key==='ArrowUp'){ event.preventDefault(); spawnOpen.value=true; spawnActive.value=Math.max(0, spawnActive.value-1) }
- else if(event.key==='Enter'){ event.preventDefault(); const option=spawnFiltered.value[spawnActive.value]; if(spawnOpen.value && option) selectSpawn(option) }
- else if(event.key==='Escape'){ spawnOpen.value=false }
-}
-const CATEGORY_NAMES: Record<string,string> = { weapon:t('category.weapon'), armor:t('category.armor'), food:t('category.food'), potion:t('category.potion'), scroll:t('category.scroll'), bag:t('category.bag'), quest:t('category.quest'), key:t('category.key'), wand:t('category.wand'), ring:t('category.ring'), artifact:t('category.artifact'), bomb:t('category.bomb'), runestone:t('category.runestone') }
-const categoryName = (category: string) => CATEGORY_NAMES[category] ?? category
-const itemDefinitions = computed(()=> [...CONTENT_DEFINITIONS.values()].filter((entry): entry is ItemDefinition => entry.kind === 'item'))
-const itemCategories = computed(()=> [...new Set(itemDefinitions.value.map(entry=>entry.category))])
-const itemCatalog = computed(()=>{
- const query = itemQuery.value.trim().toLowerCase()
- return itemDefinitions.value
-  .filter(entry => (!itemCategory.value || entry.category === itemCategory.value) && (!query || entry.displayName.toLowerCase().includes(query) || entry.id.toLowerCase().includes(query)))
-  .slice().sort((a,b) => a.category.localeCompare(b.category) || a.displayName.localeCompare(b.displayName))
-})
-function giveDebugItem(entry: ItemDefinition) {
- if (entry.status === 'unimplemented') return
- const charges = entry.wand || entry.artifact ? Math.max(0, Math.min(999, debugCharges.value || 0)) : undefined
- dispatch({ type: 'dev:give-item', typeId: entry.id, level: debugLevel.value, quantity: entry.stackable ? Math.max(1, debugQuantity.value) : 1, ...(charges === undefined ? {} : { charges }) })
- notice.value = t('notice.itemGained',{name:entry.displayName})
-}
 const inspectorCell = ref<number | null>(null)
 const inspectorCollapsed = ref(false)
 function trapInfoFor(c: number | null) {
@@ -1729,7 +1686,7 @@ function recordFinishedRun(){
 function openJournal(){ journalTab.value = journalTab.value ?? 'badges'; screen.value = 'journal' }
 function openPlay(){ refreshSlots(); if(playSlots.value.length>0){ screen.value='start' } else { pendingSlot.value=firstEmptyGameSlot(); screen.value='hero' } }
 function toggleSlotSort(){ slotSort.value = slotSort.value==='level' ? 'recent' : 'level'; saveSlotSort(slotSort.value); refreshSlots() }
-async function importFile(e:Event){storageError.value='';const input=e.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;importName.value=file.name;try{if(file.size>20_000_000)throw new Error(t('error.importTooLarge'));restore(JSON.parse(await file.text()))}catch(err){storageError.value=t('error.import',{error:String(err)})}finally{input.value=''}}
+async function importSave(file:File){storageError.value='';importName.value=file.name;try{if(file.size>20_000_000)throw new Error(t('error.importTooLarge'));restore(JSON.parse(await file.text()))}catch(err){storageError.value=t('error.import',{error:String(err)})}}
 function download(value:unknown,name:string){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportSave(){try{const r=session.save();if(!r.ok)throw new Error(r.error.message);download(r.save,`dungeon-${r.save.runId}.json`)}catch(e){storageError.value=t('error.export',{error:String(e)})}}
 function downloadText(text:string,name:string){const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -1774,7 +1731,6 @@ function report(){
  ]
  downloadText(lines.join('\n'),`shattered-dungeon-report-${(s?.seed ?? 'title').replace(/[^0-9A-Za-z_-]/g,'_')}-${stamp}.txt`)
 }
-function spawn(){const def=spawnable.value.find(d=>d.id===spawnId.value);if(!def)return;dispatch(def.kind==='mob'?{type:'dev:spawn-mob',typeId:def.id as ContentId,cell:devCell.value}:{type:'dev:spawn-item',typeId:def.id as ContentId,cell:devCell.value,quantity:spawnQuantity.value})}
 watch(notice,value=>{if(value)setTimeout(()=>{if(notice.value===value)notice.value=''},3000)})
 watch(()=>visibleLog.value.length,async()=>{await nextTick();const el=logEl.value;if(el)el.scrollTop=el.scrollHeight})
 watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=null;await nextTick();if(modal.value)modal.value.scrollTop=0})
@@ -2035,51 +1991,29 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
       <ComboMovePanel v-else-if="panel === 'combo' && comboView" :count="comboView.count" :moves="comboView.moves" :disabled="!canAct" @select="chooseComboMove" @cancel="panel = null" />
 
-      <section v-else-if="panel === 'talk'" data-testid="talk-panel" class="talk-panel">
-        <TitledMessageWindow :title="talkNpcTitle" :icon="talkNpcIcon" :body="talkText" />
-      </section>
+      <TalkPanel v-else-if="panel === 'talk'" :title="talkNpcTitle" :icon="talkNpcIcon" :body="talkText" />
 
       <div v-else-if="panel === 'journal'" class="journal-panel" data-testid="journal-panel">
         <JournalTabs ref="journalRef" :tab="journalTab" :catalog-subtab="journalCatalogSubtab ?? undefined" :newest-page-id="journalNewestPageId ?? undefined" :profile="badgeProfile" :storage-error="badgeProfileError" :discovered-items="journalProfile.items" :discovered-mobs="journalProfile.mobs" :discovered-pages="journalProfile.pages" :item-uses="journalProfile.uses" :encounters="journalProfile.encounters" :state="state ?? undefined" @discover-page="discoverJournalPage" @open-story="openStory" @note-add="addJournalNote" @note-edit="editJournalNote" @note-remove="removeJournalNote" />
         <JournalTabBar :tab="journalTab" :tabs="IN_GAME_JOURNAL_TABS" @select="journalTab = $event" />
       </div>
 
-      <section v-else-if="panel === 'title-notice' && titleNotice" data-testid="title-notice-panel" class="title-notice-panel">
-        <p v-for="(paragraph, index) in titleNotice.body" :key="index" class="section-lead">{{ paragraph }}</p>
-        <div v-if="titleNotice.links.length" class="title-notice-links">
-          <a v-for="link in titleNotice.links" :key="link.href" :href="link.href" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
-        </div>
-        <p v-if="titleNotice.note" class="muted">{{ titleNotice.note }}</p>
-        <button data-testid="title-notice-close" @click="panel = null">{{ t('common.close') }}</button>
-      </section>
+      <TitleNoticePanel v-else-if="panel === 'title-notice' && titleNotice" :notice="titleNotice" @close="panel = null" />
 
-      <section v-else-if="panel === 'alchemy'" data-testid="alchemy-panel" class="alchemy-panel">
-        <div class="panel-summary">
-          <span><GameIcon name="coin" /> {{ t('alchemy.energy',{value:alchemyEnergy}) }}</span>
-          <button class="alchemy-energize" data-testid="alchemy-energize-open" :disabled="!canAct || alchemyPot === null" :title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')" @click="dispatch({ type: 'energize' })">+</button>
-          <span class="muted">{{ t('alchemy.mysteryMeat',{value:mysteryMeatCount}) }}</span>
-        </div>
-        <div class="inv-section">
-          <div class="section-head"><h3>{{ t('alchemy.brewable') }}</h3><span class="muted">{{ t('alchemy.laboratory') }}</span></div>
-          <button v-if="trinketUpgrade" class="item-action" data-testid="alchemy-trinket-upgrade" :disabled="!canAct || alchemyPot === null || alchemyEnergy < trinketUpgrade.cost" @click="brewRecipe('trinket-upgrade')">
-            {{ t('alchemy.upgradeTrinket',{name:trinketUpgrade.name,level:trinketUpgrade.nextLevel,cost:trinketUpgrade.cost}) }}
-          </button>
-          <button v-for="view in alchemyRecipeViews" :key="view.recipe.id" class="item-action" :data-testid="`alchemy-recipe-${view.recipe.id}`" :disabled="!view.available" @click="brewRecipe(view.recipe.id)">
-            {{ t('alchemy.recipeLine',{name:view.outputName,quantity:view.recipe.output.quantity,inputs:view.inputNames,cost:view.recipe.energyCost}) }}
-            <small v-if="view.missingInputs.length" class="muted">{{ t('alchemy.missing',{inputs:view.missingInputs.join(t('common.enumSeparator'))}) }}</small>
-          </button>
-          <p v-if="alchemyEnergy < 1" class="muted">{{ t('alchemy.needEnergy') }}</p>
-          <p v-else-if="mysteryMeatCount < 1" class="muted">{{ t('alchemy.needMeat') }}</p>
-        </div>
-        <p class="muted">{{ t('alchemy.note') }}</p>
-      </section>
+      <AlchemyPanel
+        v-else-if="panel === 'alchemy'"
+        :energy="alchemyEnergy"
+        :mystery-meat="mysteryMeatCount"
+        :pot="alchemyPot !== null"
+        :can-act="canAct"
+        :energize-title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')"
+        :upgrade="trinketUpgrade"
+        :recipes="alchemyRecipeViews"
+        @energize="dispatch({ type: 'energize' })"
+        @brew="brewRecipe"
+      />
 
-      <section v-else-if="panel === 'log'" data-testid="log-panel" class="log-panel">
-        <ol class="full-log" role="log" aria-live="polite">
-          <li v-for="entry in visibleLog" :key="entry.sequence" :class="entry.level">{{ logText(entry) }}</li>
-          <li v-if="!visibleLog.length" class="log-empty">{{ t('hud.logEmptyShort') }}</li>
-        </ol>
-      </section>
+      <LogPanel v-else-if="panel === 'log'" :entries="visibleLog" />
 
       <section v-else-if="panel === 'hero'" data-testid="hero-panel" class="hero-panel">
         <template v-if="state">
@@ -2148,222 +2082,75 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
       <InspectWindow v-else-if="panel === 'inspect' && inspectView" :view="inspectView" @close="close" @open-hero="openHeroFromInspect" />
 
-      <section v-else-if="panel === 'inventory'" data-testid="inventory-panel" class="inventory-panel">
-        <div class="inventory-layout" :class="{ 'has-detail': !!selectedItem }">
-          <div class="inventory-main">
-            <div class="equipment-strip" data-testid="equipment-slots" :aria-label="t('hud.equipmentSlots')">
-              <button v-for="slot in equipmentViews" :key="slot.slot" class="equipment-slot" data-ui-click="slot" :class="{ empty: !slot.item }" :data-slot="slot.slot" data-testid="equipment-slot" :disabled="!slot.item" :title="slot.item ? t('hud.equipSlot',{slot:slot.label,item:itemPresentation(slot.item).name}) : t('hud.slotEmpty',{slot:slot.label})" :aria-label="slot.item ? t('hud.equipSlot',{slot:slot.label,item:itemPresentation(slot.item).name}) : t('hud.slotEmpty',{slot:slot.label})" @click="slot.item && selectItem(slot.item)">
-                <ItemIcon v-if="slot.item" :item="slot.item" :scale="2" />
-              </button>
-            </div>
-            <div class="inv-section">
-              <div class="inventory-section-head"><h3 data-testid="inventory-section-title">{{ selectedBagName }}</h3></div>
-              <div class="inventory-grid">
-                <button v-for="item in containerItems" :key="item.id" :class="{ selected: itemId === item.id, secondary: item.location.kind === 'equipped' && item.location.slot === 'second-weapon' }" :title="displayItem(item).name" :aria-label="displayItem(item).name" data-ui-click="slot" data-testid="inventory-slot" :data-item-id="item.id" @click="selectItem(item)">
-                  <div class="item-icon-wrap">
-                    <ItemIcon :item="item" :scale="2" />
-                    <span v-if="item.quantity > 1" class="item-count">{{ item.quantity }}</span>
-                    <span v-if="item.location.kind === 'equipped' && item.location.slot === 'second-weapon'" class="item-secondary-mark">{{ t('item.offhand') }}</span>
-                    <span v-if="artifactStats(item) !== null" class="item-charge"><span class="visually-hidden">{{ t('settings.charge') }} </span>{{ t('hud.chargeValue',{current:artifactCharge(item),max:artifactStats(item)!.chargeCap}) }}</span>
-                    <span v-else-if="wandMax(item) !== null" class="item-charge"><span class="visually-hidden">{{ t('settings.charge') }} </span>{{ t('hud.chargeValue',{current:item.charges ?? 0,max:wandMax(item) ?? 0}) }}</span>
-                  </div>
-                </button>
-                <div v-for="slot in emptyBagSlots" :key="`empty-${slot}`" class="inventory-empty-slot" data-testid="inventory-empty-slot" aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-          <aside v-if="selectedItem" data-testid="item-detail" class="inventory-detail-pane">
-            <button class="text-back" @click="itemId = null">{{ t('item.backToBag') }}</button>
-            <div class="item-hero">
-              <ItemIcon :item="selectedItem" :scale="5" />
-              <div class="item-heading">
-                <h3>{{ displayItem(selectedItem).name }}</h3>
-                <div class="item-meta">
-                  <span class="chip">{{ itemPresentation(selectedItem).category }}</span>
-                  <span class="chip">{{ t('item.quantityValue',{value:selectedItem.quantity}) }}</span>
-                  <span v-if="selectedItem.levelKnown && selectedItem.level > 0" class="chip gold-chip">+{{ selectedItem.level }}</span>
-                  <span v-if="selectedItem.location.kind === 'equipped'" class="chip gold-chip">{{ t('item.equipped') }}</span>
-                  <span v-if="wandMax(selectedItem) !== null" class="chip">{{ t('item.chargeRatio',{current:selectedItem.charges ?? 0,max:wandMax(selectedItem) ?? 0}) }}</span>
-                  <span v-if="artifactStats(selectedItem)" class="chip">{{ t('item.chargeRatio',{current:artifactCharge(selectedItem),max:artifactStats(selectedItem)!.chargeCap}) }}</span>
-                </div>
-              </div>
-            </div>
-            <p v-if="selectedItem.cursedKnown" :class="selectedItem.cursed ? 'warning' : 'muted'">{{ selectedItem.cursed ? t('item.cursed') : t('item.noCurse') }}</p>
-            <p class="item-description" data-testid="item-description" v-html="contentDescriptionHtml(selectedItem.typeId, selectedItem)"></p>
-            <p v-if="selectedAffixDescription" class="item-description" data-testid="item-affix-description" v-html="selectedAffixDescription"></p>
-            <dl v-if="itemStatLines(selectedItem).length" class="item-stats" data-testid="item-stats">
-              <div v-for="line in itemStatLines(selectedItem)" :key="line.label"><dt>{{ line.label }}</dt><dd>{{ line.value }}</dd></div>
-            </dl>
-            <button v-if="bagDefinition(selectedItem)" data-testid="item-open-container" :disabled="!canAct || bagContentsCount(selectedItem.id) === 0" class="primary item-action" @click="openBagWindow(selectedItem)">{{ t('item.openContainer',{count:bagContentsCount(selectedItem.id)}) }}</button>
-            <template v-if="selectedArtifactActions.length">
-              <button v-for="view in selectedArtifactActions" :key="view.id" data-testid="artifact-action" :data-action="view.id" :disabled="!canAct" class="item-action" :class="{ primary: view.primary }" @click="runArtifactAction(view)">{{ view.label }}<template v-if="view.needsTarget">{{ t('item.needsTarget') }}</template></button>
-            </template>
-            <button v-else-if="itemPresentation(selectedItem).action" data-testid="item-action" :data-action="itemPresentation(selectedItem).action" :disabled="!canAct" class="primary item-action" @click="useItem">{{ actionName[itemPresentation(selectedItem).action!] }}</button>
-            <button v-if="canSealTransfer(selectedItem)" data-testid="seal-transfer" :disabled="!canAct" class="item-action" @click="sealTransferSelected">{{ t('item.transferSeal') }}</button>
-            <button v-if="canImbue(selectedItem)" data-testid="imbue-wand" :disabled="!canAct" class="item-action" @click="imbueSelected">{{ t('item.imbueWand') }}</button>
-            <button v-if="canEquipSecondary(selectedItem)" data-testid="item-equip-secondary" :disabled="!canAct" class="item-action" @click="equipSecondarySelected">{{ t('item.equipSecondary') }}</button>
-            <button v-if="secondaryItemAction(selectedItem)" data-testid="item-secondary-action" :data-action="secondaryItemAction(selectedItem)!" :disabled="!canAct" class="item-action" @click="useSecondaryItemAction">{{ actionName[secondaryItemAction(selectedItem)!] }}</button>
-            <p v-else-if="bagDefinition(selectedItem)" class="muted">{{ t('item.containerEmpty') }}</p>
-            <p v-else class="muted">{{ t('item.unsupported') }}</p>
-            <div v-if="canAssignQuickslot(selectedItem)" class="quickslot-assign" data-testid="quickslot-assign">
-              <span class="quickslot-assign-label">{{ t('item.quickslotLabel') }}</span>
-              <button v-for="slot in QUICKSLOT_SIZE" :key="slot" type="button" class="quickslot-assign-slot" :class="{ assigned: quickslotItems[slot - 1]?.id === selectedItem.id }" :data-slot="slot - 1" data-testid="quickslot-assign-slot" :title="quickslotItems[slot - 1] ? t('item.quickslotTitle',{slot,item:itemPresentation(quickslotItems[slot - 1]!).name}) : t('item.quickslotEmpty',{slot})" @click="assignQuickslotTo(selectedItem, slot - 1)">{{ slot }}</button>
-              <button type="button" class="quickslot-assign-next" data-testid="quickslot-assign-next" @click="assignQuickslotNext(selectedItem)">{{ t('item.nextEmptySlot') }}</button>
-              <button v-if="selectedQuickslot >= 0" type="button" class="quickslot-assign-clear" data-testid="quickslot-clear" @click="clearSelectedQuickslot">{{ t('item.clearSlot',{slot:selectedQuickslot + 1}) }}</button>
-            </div>
-            <button v-if="selectedItem.components.some(component => component.typeId === 'content:seal-attachment')" data-testid="item-seal-detach" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-detach' })">{{ t('item.detachSeal') }}</button>
-            <button v-if="selectedItem.location.kind === 'equipped' && selectedItem.location.slot === 'armor' && state?.hero.armorAbility" data-testid="item-class-armor-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'class-armor-transfer' })">{{ t('item.transferUpgrade') }}</button>
-            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-affix" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-affix' })">{{ t('item.fixToArmor') }}</button>
-            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-transfer' })">{{ t('item.transferGlyph') }}</button>
-            <button v-if="selectedItem.location.kind === 'inventory'" data-testid="item-journal-note" :disabled="!canAct" class="item-action" @click="addItemJournalNote(selectedItem)">{{ t('item.addNote') }}</button>
-            <button v-if="selectedItem.location.kind === 'inventory' && itemAllowsBaseActions(ITEM_DEFINITIONS_BY_ID.get(selectedItem.typeId))" data-testid="item-drop" :disabled="!canAct" class="item-action" @click="dropSelected">{{ t('item.drop') }}</button>
-          </aside>
-        </div>
-      </section>
+      <InventoryPanel
+        v-else-if="panel === 'inventory' && state"
+        :state="state"
+        :equipment="equipmentViews"
+        :bag-name="selectedBagName"
+        :items="containerItems"
+        :empty-slots="emptyBagSlots"
+        :selected="selectedItem ?? null"
+        :selected-bag-contents-count="selectedItem ? bagContentsCount(selectedItem.id) : 0"
+        :artifact-actions="selectedArtifactActions"
+        :quickslots="quickslotItems"
+        :selected-quickslot="selectedQuickslot"
+        :can-act="canAct"
+        :can-seal-transfer="canSealTransfer(selectedItem)"
+        :can-imbue="canImbue(selectedItem)"
+        :can-equip-secondary="canEquipSecondary(selectedItem)"
+        :secondary-action="secondaryItemAction(selectedItem)"
+        :can-assign-quickslot="canAssignQuickslot(selectedItem)"
+        @select="selectItem"
+        @clear="itemId = null"
+        @open-bag="openBagWindow"
+        @artifact-action="runArtifactAction"
+        @use="useItem"
+        @seal-transfer="sealTransferSelected"
+        @imbue="imbueSelected"
+        @equip-secondary="equipSecondarySelected"
+        @secondary-action="useSecondaryItemAction"
+        @assign-slot="selectedItem && assignQuickslotTo(selectedItem, $event)"
+        @assign-next="assignQuickslotNext(selectedItem)"
+        @clear-quickslot="clearSelectedQuickslot"
+        @command="dispatch"
+        @add-note="addItemJournalNote(selectedItem)"
+        @drop="dropSelected"
+      />
 
-      <section v-else-if="panel === 'settings'" data-testid="settings-dialog" class="settings-panel">
-        <nav class="settings-tabs" role="tablist" :aria-label="t('settings.tabsAria')">
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='prefs' }" data-testid="settings-tab-prefs" role="tab" :aria-selected="settingsTab==='prefs'" @click="settingsTab='prefs'">{{ t('settings.display') }}</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='audio' }" data-testid="settings-tab-audio" role="tab" :aria-selected="settingsTab==='audio'" @click="settingsTab='audio'">{{ t('settings.audio') }}</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='data' }" data-testid="settings-tab-data" role="tab" :aria-selected="settingsTab==='data'" @click="settingsTab='data'">{{ t('settings.data') }}</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='camera' }" data-testid="settings-tab-camera" role="tab" :aria-selected="settingsTab==='camera'" @click="settingsTab='camera'">{{ t('settings.camera') }}</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='controls' }" data-testid="settings-tab-controls" role="tab" :aria-selected="settingsTab==='controls'" @click="settingsTab='controls'">{{ t('settings.controls') }}</button>
-          <button v-if="state?.developer.enabled" type="button" class="settings-tab" :class="{ active: settingsTab==='developer' }" data-testid="dev-toggle" role="tab" :aria-selected="settingsTab==='developer'" @click="devTab='overview'; settingsTab='developer'">{{ t('settings.developer') }}</button>
-        </nav>
-
-        <div class="settings-body">
-          <template v-if="settingsTab==='prefs'">
-            <p v-if="!state" class="muted" data-testid="title-settings-note">{{ t('settings.titleNote') }}</p>
-            <div class="settings-section">
-              <h3>{{ t('settings.display') }}</h3>
-              <label class="check"><input v-model="grid" type="checkbox" data-testid="setting-grid" /> {{ t('settings.showGrid') }}</label>
-              <label>{{ t('settings.motion') }}<select v-model="motionMode" data-testid="setting-motion"><option value="auto">{{ t('settings.motionAuto') }}</option><option value="off">{{ t('settings.motionOff') }}</option></select></label>
-            </div>
-          </template>
-
-          <template v-else-if="settingsTab==='audio'">
-            <div class="settings-section">
-              <h3>{{ t('settings.music') }}</h3>
-              <label class="check"><input v-model="musicEnabled" type="checkbox" data-testid="setting-music" /> {{ t('settings.musicEnabled') }}</label>
-              <label class="settings-slider">{{ t('settings.musicVolume') }}<output>{{ musicVolume }}</output><input v-model.number="musicVolume" type="range" min="0" max="10" step="1" data-testid="setting-music-volume" :disabled="!musicEnabled" /></label>
-              <h3>{{ t('settings.sound') }}</h3>
-              <label class="check"><input v-model="soundEnabled" type="checkbox" data-testid="setting-sound" /> {{ t('settings.soundEnabled') }}</label>
-              <label class="settings-slider">{{ t('settings.soundVolume') }}<output>{{ soundVolume }}</output><input v-model.number="soundVolume" type="range" min="0" max="10" step="1" data-testid="setting-sfx-volume" :disabled="!soundEnabled" /></label>
-              <p class="muted">{{ t('settings.volumeNote') }}</p>
-              <p class="muted">{{ t('settings.persistNote') }}</p>
-              <p v-if="settingsError" class="warning callout" data-testid="settings-error" role="alert">{{ settingsError }}</p>
-              <p v-else-if="settingsNotice" class="inline-notice" data-testid="settings-notice" role="status">{{ settingsNotice }}</p>
-            </div>
-          </template>
-
-          <template v-else-if="settingsTab==='data'">
-            <div class="settings-section">
-              <h3>{{ t('settings.slots') }}</h3>
-              <p v-if="state" class="muted">{{ t('settings.currentSlot',{slot:currentSlot ?? '—'}) }}</p>
-              <p v-else class="muted">{{ t('settings.noGame') }}</p>
-              <div class="button-row">
-                <button v-if="state" data-testid="save-button" :disabled="!stable" @click="saveLocal">{{ t('settings.save') }}</button>
-                <button v-if="state" data-testid="export-save" :disabled="!stable" @click="exportSave">{{ t('settings.export') }}</button>
-              </div>
-              <label class="file-picker">
-                <input class="visually-hidden" type="file" accept="application/json,.json" data-testid="import-save" @change="importFile" />
-                <span class="file-button">{{ t('settings.chooseFile') }}</span>
-                <span class="file-name" :class="{ muted: !importName }">{{ importName || t('settings.noFile') }}</span>
-              </label>
-              <p v-if="notice" class="inline-notice" role="status">{{ notice }}</p>
-            </div>
-          </template>
-
-          <template v-else-if="settingsTab==='camera'">
-            <div v-if="state" class="settings-section">
-              <h3>{{ t('settings.cameraTitle') }}</h3>
-              <p class="muted">{{ t('settings.cameraHelp') }}</p>
-              <div class="button-row">
-                <button data-testid="setting-camera-fit" @click="stageRef?.fitToContent(); panel = null">{{ t('settings.fit') }}</button>
-                <button data-testid="setting-camera-recenter" @click="stageRef?.recenter(); panel = null">{{ t('settings.recenter') }}</button>
-              </div>
-            </div>
-            <p v-else class="muted">{{ t('settings.cameraUnavailable') }}</p>
-          </template>
-
-          <template v-else-if="settingsTab==='controls'">
-            <div class="settings-section">
-              <h3>{{ t('settings.controlsTitle') }}</h3>
-              <dl class="shortcuts">
-                <div><dt>{{ t('settings.move') }}</dt><dd><kbd>WASD</kbd> / <kbd>{{ t('settings.arrowKeys') }}</kbd></dd></div>
-                <div><dt>{{ t('settings.attack') }}</dt><dd>{{ t('settings.attackValue') }}</dd></div>
-                <div><dt>{{ t('settings.wait') }}</dt><dd><kbd>{{ t('settings.space') }}</kbd></dd></div>
-                <div><dt>{{ t('settings.bag') }}</dt><dd><kbd>B</kbd></dd></div>
-                <div><dt>{{ t('settings.quickbag') }}</dt><dd>{{ t('settings.quickbagValue',{shift:'Shift',b:'B'}) }}</dd></div>
-                <div><dt>{{ t('settings.log') }}</dt><dd><kbd>J</kbd></dd></div>
-                <div><dt>{{ t('settings.map') }}</dt><dd>{{ t('settings.mapValue',{zoom:'±'}) }}</dd></div>
-              </dl>
-            </div>
-          </template>
-
-          <template v-else-if="settingsTab==='developer'">
-            <p v-if="!state?.developer.enabled" class="warning">{{ t('settings.noDeveloper') }}</p>
-            <template v-else>
-              <nav class="dev-tabs" role="tablist" :aria-label="t('settings.devTabAria')">
-                <button type="button" class="dev-tab" :class="{ active: devTab==='overview' }" data-testid="dev-tab-overview" role="tab" :aria-selected="devTab==='overview'" @click="devTab='overview'">{{ t('settings.overview') }}</button>
-                <button type="button" class="dev-tab" :class="{ active: devTab==='location' }" data-testid="dev-tab-location" role="tab" :aria-selected="devTab==='location'" @click="devTab='location'">{{ t('settings.location') }}</button>
-                <button type="button" class="dev-tab" :class="{ active: devTab==='items' }" data-testid="dev-tab-items" role="tab" :aria-selected="devTab==='items'" @click="devTab='items'">{{ t('settings.items') }}</button>
-              </nav>
-
-              <div v-if="devTab==='overview'" class="dev-body" data-testid="dev-pane-overview">
-                <dl class="debug-facts"><dt>{{ t('settings.seed') }}</dt><dd>{{state.seed}}</dd><dt>{{ t('settings.runId') }}</dt><dd>{{state.runId}}</dd><dt>{{ t('settings.position') }}</dt><dd>{{ t('settings.positionValue',{depth:map?.depth ?? '?',pos:state.hero.pos}) }}</dd><dt>{{ t('settings.logicalTime') }}</dt><dd>{{state.scheduler.now}}</dd><dt>{{ t('settings.schema') }}</dt><dd>{{state.schemaVersion}}</dd><dt>RNG</dt><dd>{{state.random.algorithm}} · {{state.random.stack.map(s=>s.draws).join('/')}}{{ t('settings.rngDraws',{count:''}) }}</dd></dl>
-                <fieldset :disabled="!state.developer.enabled||!canAct"><legend>{{ t('settings.testControls') }}</legend><div class="button-row"><button data-testid="dev-full-vision" :aria-pressed="state.developer.fullVision" @click="dispatch({type:'dev:full-vision',enabled:!state.developer.fullVision})">{{ t('settings.fullVision',{state:state.developer.fullVision?t('common.on'):t('common.off')}) }}</button><button data-testid="dev-invulnerable" :aria-pressed="state.developer.invulnerable" @click="dispatch({type:'dev:invulnerable',enabled:!state.developer.invulnerable})">{{ t('settings.invulnerable',{state:state.developer.invulnerable?t('common.on'):t('common.off')}) }}</button><button data-testid="dev-heal" @click="dispatch({type:'dev:heal'})">{{ t('settings.heal') }}</button></div></fieldset>
-                <div class="button-row"><button data-testid="dev-export-report" @click="report">{{ t('settings.exportReport') }}</button></div>
-                <p class="muted">{{ t('settings.inspectorHelp') }}</p>
-              </div>
-
-              <div v-else-if="devTab==='location'" class="dev-body" data-testid="dev-pane-location">
-                <dl class="debug-facts"><dt>{{ t('settings.currentPosition') }}</dt><dd>{{ t('settings.positionValue',{depth:map?.depth ?? '?',pos:state.hero.pos}) }}</dd><dt>{{ t('settings.selectedCell') }}</dt><dd data-testid="dev-selected-cell">{{selected ?? '—'}}</dd></dl>
-                <div class="button-row"><button data-testid="dev-pick-cell" @click="beginDevPick('teleport')">{{ t('settings.pickTeleport') }}</button></div>
-                <div class="form-row"><label>{{ t('settings.targetDepth') }}<input v-model.number="devDepth" type="number" min="1" max="24"/></label><button data-testid="dev-goto-depth" @click="dispatch({type:'dev:goto-depth',depth:devDepth as Depth})">{{ t('settings.gotoDepth') }}</button></div>
-                <div class="button-row"><button data-testid="dev-goo-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:5})">{{ t('settings.gooScenario') }}</button><button data-testid="dev-prison-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:6})">{{ t('settings.prisonScenario') }}</button></div>
-              </div>
-
-              <div v-else class="dev-body" data-testid="dev-pane-items">
-                <div class="debug-item-filters">
-                  <label class="field">{{ t('settings.search') }}<input v-model="itemQuery" data-testid="item-debug-search" :placeholder="t('settings.searchPlaceholder')" /></label>
-                  <label class="field">{{ t('settings.category') }}<select v-model="itemCategory" data-testid="item-debug-category"><option value="">{{ t('settings.all') }}</option><option v-for="category in itemCategories" :key="category" :value="category">{{ categoryName(category) }}</option></select></label>
-                  <label class="field">{{ t('settings.level') }}<input v-model.number="debugLevel" data-testid="item-debug-level" type="number" min="-3" max="24" /></label>
-                  <label class="field">{{ t('settings.quantity') }}<input v-model.number="debugQuantity" data-testid="item-debug-quantity" type="number" min="1" max="999" /></label>
-                  <label class="field">{{ t('settings.charge') }}<input v-model.number="debugCharges" data-testid="item-debug-charges" type="number" min="0" max="999" /></label>
-                </div>
-                <div class="debug-item-summary"><span>{{ t('settings.itemCount',{shown:itemCatalog.length,total:itemDefinitions.length}) }}</span><span class="muted">{{ t('settings.itemSource') }}</span></div>
-                <ul class="debug-item-list">
-                  <li v-for="entry in itemCatalog" :key="entry.id" class="debug-item" :data-item-id="entry.id">
-                    <ItemIcon :type-id="entry.id" :identified="true" :scale="2" />
-                    <div class="debug-item-main"><strong>{{ entry.displayName }}</strong><code>{{ entry.id }}</code><span>{{ categoryName(entry.category) }} · {{ entry.status }}<template v-if="entry.wand">{{ t('settings.maxCharge',{value:Math.min(entry.wand.initialCharges + Math.max(0, debugLevel), 10)}) }}</template><template v-if="entry.artifact">{{ t('settings.chargeCap',{value:entry.artifact.chargeCap}) }}</template></span></div>
-                    <button data-testid="debug-give-item" :data-item="entry.id" :disabled="entry.status === 'unimplemented' || !state.developer.enabled" @click="giveDebugItem(entry)">{{ entry.status === 'unimplemented' ? t('settings.unimplemented') : t('settings.giveItem') }}</button>
-                  </li>
-                </ul>
-                <p v-if="!itemCatalog.length" class="muted">{{ t('settings.noItems') }}</p>
-                <details>
-                  <summary>{{ t('settings.spawnSection') }}</summary>
-                  <div class="dev-combobox" data-testid="dev-spawn-combobox" :data-selected="spawnId">
-                    <label class="field">{{ t('settings.spawnSection') }}<input v-model="spawnQuery" type="search" data-testid="dev-spawn-search" :placeholder="t('settings.spawnSearchPlaceholder')" autocomplete="off" role="combobox" aria-controls="dev-spawn-list" :aria-expanded="spawnOpen" @focus="openSpawn" @blur="spawnOpen = false" @input="onSpawnInput" @keydown="spawnKeydown" /></label>
-                    <div v-if="spawnOpen" id="dev-spawn-list" class="dev-spawn-list" role="listbox" data-testid="dev-spawn-list">
-                      <button v-for="(entry, index) in spawnFiltered" :key="entry.id" type="button" class="dev-spawn-option" :class="{ active: index === spawnActive }" role="option" :aria-selected="spawnId === entry.id" data-testid="dev-spawn-option" :data-spawn-id="entry.id" @mouseenter="spawnActive = index" @mousedown.prevent="selectSpawn(entry)"><ItemIcon v-if="entry.kind === 'item'" :type-id="entry.id" :identified="true" :scale="1" /><span class="dev-spawn-option-name">{{ entry.name }}</span><small>{{ entry.id }} · {{ entry.status }}</small></button>
-                      <p v-if="!spawnFiltered.length" class="dev-spawn-empty">{{ t('settings.noSpawn') }}</p>
-                    </div>
-                    <div v-if="spawnSelected" class="dev-spawn-selected" data-testid="dev-spawn-selected"><span>{{ t('settings.selected',{name:spawnSelected.name}) }}</span><small>{{ spawnSelected.id }}</small><button type="button" data-testid="dev-spawn-clear" @click="clearSpawn">{{ t('common.clear') }}</button></div>
-                  </div>
-                  <label>{{ t('settings.quantity') }}<input v-model.number="spawnQuantity" type="number" min="1"/></label>
-                  <p class="muted">{{ t('settings.spawnCell',{cell:devCell}) }} <button data-testid="dev-pick-spawn-cell" @click="beginDevPick('spawn')">{{ t('settings.pickOnMap') }}</button></p>
-                  <button data-testid="dev-spawn" :disabled="!spawnId" @click="spawn">{{ t('settings.spawn') }}</button>
-                </details>
-              </div>
-            </template>
-          </template>
-        </div>
-
-        <div class="button-row settings-actions">
-          <button data-testid="settings-back" @click="closeSettings">{{ settingsOrigin === 'pause' ? t('settings.backToPause') : state ? t('settings.close') : t('settings.backToTitle') }}</button>
-        </div>
-      </section>
+      <SettingsPanel
+        v-else-if="panel === 'settings'"
+        v-model:tab="settingsTab"
+        v-model:dev-tab="devTab"
+        v-model:grid="grid"
+        v-model:motion="motionMode"
+        v-model:music-enabled="musicEnabled"
+        v-model:music-volume="musicVolume"
+        v-model:sound-enabled="soundEnabled"
+        v-model:sound-volume="soundVolume"
+        :state="state"
+        :map="map"
+        :selected="selected"
+        :can-act="canAct"
+        :stable="stable"
+        :current-slot="currentSlot"
+        :import-name="importName"
+        :notice="notice"
+        :settings-error="settingsError"
+        :settings-notice="settingsNotice"
+        :origin="settingsOrigin"
+        :dev-cell="devCell"
+        :content="props.content"
+        @back="closeSettings"
+        @save="saveLocal"
+        @export="exportSave"
+        @import="importSave"
+        @fit="stageRef?.fitToContent(); panel = null"
+        @recenter="stageRef?.recenter(); panel = null"
+        @dispatch="dispatch"
+        @report="report"
+        @pick="beginDevPick"
+        @notice="notice = $event"
+      />
 
       <section v-else-if="ended" class="outcome" :data-reason="ended">
         <RunSummaryWindow v-if="runSummaryView" :summary="runSummaryView" :reason="ended" :tainted="state?.developer.tainted === true" @inspect="close" @report="report" @restart="restart" @rankings="openRankingsFromRun" />
