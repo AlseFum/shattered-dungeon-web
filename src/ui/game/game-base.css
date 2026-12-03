@@ -101,6 +101,17 @@ body { background: #080e13; overflow: hidden; }
 .game-app .affix-choice { flex-direction: column; align-items: stretch; }
 .game-app .affix-choice button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
 .game-app .affix-choice button small { color: var(--muted); line-height: 1.45; }
+
+/* `TrinketCatalyst` offers exactly three rolled trinkets with their effect
+   text; a wrapping button row would squeeze the descriptions. */
+.game-app .trinket-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 16px 0; }
+.game-app .trinket-choice button { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; padding: 10px 8px; }
+.game-app .trinket-choice button span { font-weight: 600; }
+.game-app .trinket-choice button small { color: var(--muted); line-height: 1.45; font-size: 12px; }
+@media (max-width: 760px) {
+  .game-app .trinket-choice { grid-template-columns: 1fr; }
+  .game-app .trinket-choice button { flex-direction: row; align-items: center; text-align: left; }
+}
 .game-app kbd {
   font: 11px/1.2 ui-monospace, 'SFMono-Regular', Menlo, monospace;
   color: #a7b3a1;

@@ -80,7 +80,7 @@ import { affixDescription, affixName, confirmationLeadText, differences, itemNam
 import { t } from './ui/game/i18n'
 import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
-import { AMULET_END_MESSAGE_KEY, AMULET_PICKUP_MESSAGE_KEY, ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
+import { AMULET_END_MESSAGE_KEY, AMULET_PICKUP_MESSAGE_KEY, AUGMENT_STONE_REQUEST_PREFIX, ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
 import { artifactActionCommand, artifactActionViews, artifactRequestPrompt, artifactRequestTitle, type ArtifactActionView } from './ui/game/artifact-actions'
 import { QUICKSLOT_SIZE, isQuickslotPlaceholder, nextFreeQuickslot, quickslotItemId, quickslotSlotOf } from './game/quickslot'
 import { artifactStatusText } from './ui/game/item-stats'
@@ -380,6 +380,21 @@ const requestLeadText = computed(()=>{
  if(!current) return ''
  const artifactPrompt=artifactRequestPrompt(current,state.value?.items??[])
  if(artifactPrompt) return artifactPrompt
+ // `WndAugment` swaps its copy once the target already carries an augment.
+ // The synthetic request key carries source|target ids, so resolve the target
+ // and read its component instead of treating the key as a bundle entry.
+ if (current.kind === 'confirmation' && current.messageKey?.startsWith(`${AUGMENT_STONE_REQUEST_PREFIX}|`)) {
+  const targetId = current.messageKey.split('|')[2]
+  const target = state.value?.items.find(item => item.id === targetId)
+  const component = target?.components.find(entry => entry.typeId === 'content:weapon' || entry.typeId === 'content:missile' || entry.typeId === 'content:armor')
+  const currentAugment = String(component?.data.augment ?? 'none')
+  const text = confirmationLeadText(`items.stones.stoneofaugmentation$wndaugment.${currentAugment === 'none' ? 'choice' : 'already'}`)
+  if (text) return text
+ }
+ if (current.kind === 'confirmation' && current.messageKey?.startsWith('trinket.catalyst:')) {
+  const text = confirmationLeadText('items.trinkets.trinketcatalyst.window_text')
+  if (text) return text
+ }
  // Port deviation: WndResurrect's two item slots are fixed to the equipped
  // weapon+armor, so the upstream "choose two items" text would mislead.
  if (current.requestId.startsWith(RESURRECT_REQUEST_PREFIX)) return t('request.resurrectLead')
@@ -637,7 +652,25 @@ const pickup = computed(()=>map.value?.heaps.find(h=>h.cell===state.value?.hero.
 const upStairs = computed(()=>map.value?.transitions.find(t=>(t.kind==='entrance'||(t.type==='branch-entrance'&&map.value?.typeId==='level:mining'))&&t.cells.includes(state.value?.hero.pos??-1)))
 const gold = computed(()=>state.value?.gold ?? 0)
 const shopkeeper = computed(()=>state.value?.mobs.find(mob=>mob.active&&mob.hp>0&&mob.typeId==='mob:shopkeeper'&&mob.levelId===state.value?.currentLevelId)??null)
-function confirmationOptionLabel(request:{readonly messageKeys?:readonly string[];readonly energize?:{readonly energy:number;readonly unitEnergy:number}}, option:string, index:number):string {
+const trinketCatalystOptions = computed(()=>{
+ const current=request.value
+ if(current?.kind!=='confirmation'||!current.requestId.startsWith('trinket-catalyst:')) return []
+ return current.options.map(option=>{
+  const definition=CONTENT_DEFINITIONS.get(option as ContentId) as ItemDefinition|undefined
+  return {
+   typeId: option,
+   name: itemName(option),
+   description: definition&&hasMessage(definition.descriptionKey)?messageText(definition.descriptionKey):'',
+  }
+ })
+})
+function confirmationOptionLabel(request:{readonly requestId?:string;readonly messageKey?:string;readonly messageKeys?:readonly string[];readonly energize?:{readonly energy:number;readonly unitEnergy:number}}, option:string, index:number):string {
+ // `WndAugment` uses one label per stat tradeoff, not the raw option id.
+ if(request.messageKey?.startsWith(`${AUGMENT_STONE_REQUEST_PREFIX}|`)){
+  const key=`items.stones.stoneofaugmentation$wndaugment.${option}`
+  if(hasMessage(key)) return messageText(key)
+ }
+ if(request.requestId?.startsWith('trinket-catalyst:')) return itemName(option)
  const key=request.messageKeys?.[index]
  // `WndEnergizeItem` labels carry the melted energy (`energize_1` the per-unit
  // value, `energize_all` the whole stack); those keys never reach
@@ -938,8 +971,18 @@ const blacksmithRewards = computed(()=>{
   }]
  })
 })
-/** Selection grid: equipped items take the backpack tab's first slots (WndBag.placeItems). */
+/**
+ * Selection grid. `WndBag.getBag(selector)` is given an explicit candidate
+ * list, so it must not hide targets that live in another bag or in an
+ * equipment slot (a stone cannot target a weapon sitting in the current bag
+ * tab only). Without a request it falls back to bag order.
+ */
 const selectionItems = computed(()=>{
+ const current=request.value
+ if(current?.kind==='item'||current?.kind==='trinity-form'){
+  const candidates=new Set(current.candidates)
+  return inventory.value.filter(item=>candidates.has(item.id))
+ }
  const equipped = selectedBag.value === null ? inventory.value.filter(item => item.location.kind === 'equipped' && item.location.slot !== 'second-weapon') : []
  return [...equipped, ...containerItems.value]
 })
@@ -2115,6 +2158,13 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           </button>
         </div>
         <BlacksmithMenu v-else-if="request.kind === 'confirmation' && blacksmithMenu" :window="blacksmithMenu" @choose="chooseBlacksmith" />
+        <div v-else-if="request.kind === 'confirmation' && trinketCatalystOptions.length" class="trinket-choice" data-testid="trinket-catalyst-options">
+          <button v-for="entry in trinketCatalystOptions" :key="entry.typeId" data-testid="selection-option" :data-option="entry.typeId" @click="dispatch({ type: 'confirm', requestId: request.requestId, option: entry.typeId })">
+            <ItemIcon :type-id="entry.typeId" :identified="true" :scale="2" />
+            <span>{{ entry.name }}</span>
+            <small v-if="entry.description">{{ entry.description }}</small>
+          </button>
+        </div>
         <div v-else-if="request.kind === 'confirmation'" class="button-row">
           <button v-for="(option, index) in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ confirmationOptionLabel(request, option, index) }}</button>
         </div>
