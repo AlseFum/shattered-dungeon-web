@@ -27,6 +27,8 @@ import { IN_GAME_JOURNAL_TABS, type CatalogTab, type JournalTab } from './ui/gam
 import { journalPageRefForStoryId } from './game/journal-pages'
 import { JOURNAL_DOCUMENT_REGISTRY } from './game/journal-state'
 import TitleScene from './ui/game/TitleScene.vue'
+import AboutScene from './ui/game/AboutScene.vue'
+import SupporterScene from './ui/game/SupporterScene.vue'
 import { CUSTOM_NOTE_BODY_MAX } from './game/notes'
 import TextInputWindow from './ui/game/TextInputWindow.vue'
 import HeroSelectScene from './ui/game/HeroSelectScene.vue'
@@ -36,7 +38,7 @@ import ScenarioSelect from './ui/game/ScenarioSelect.vue'
 import TalentsPane from './ui/game/TalentsPane.vue'
 import TalentIcon from './ui/game/TalentIcon.vue'
 import { CLASS_TALENT_TIERS, TALENT_DEFINITIONS } from './game/talent-data'
-import { ABOUT_NOTICE, APP_VERSION, CHANGES_NOTICE, NEWS_NOTICE, SUPPORT_NOTICE, type TitleNotice } from './ui/game/title-content'
+import { APP_VERSION, CHANGES_NOTICE, NEWS_NOTICE, type TitleNotice } from './ui/game/title-content'
 import { pendingWelcome } from './ui/game/welcome-content'
 import { dialoguePages } from './ui/game/talk-pages'
 import { randomDungeonSeed } from './ui/game/hero-select-content'
@@ -181,7 +183,7 @@ const activeChallengeMask = computed(()=>state.value ? challengeMaskFromSystems(
 const itemAppearances = provideItemAppearances(() => state.value?.seed, () => state.value?.runId)
 const error = ref(''), storageError = ref(''), notice = ref(''), seed = ref(''), developer = ref(false), heroClass = ref<HeroClass>('warrior'), selectedClass = ref<HeroClass | null>(null), customSeedSet = ref(false), challengesMask = ref(0), randomizedStart = ref(false)
 const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'challenges'|'inspect'|'alchemy'|'talk'|'hero'|'journal'|'title-notice'|'combo'|'quickbag'|'buff'|'subclass'|'monk'|'victory'|'hero-info'|null>(null)
-const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'>('title')
+const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'about'|'supporters'>('title')
 const rankingRows = ref<RankingRow[]>([])
 const journalTab = ref<JournalTab>('badges')
 /** `GameScene.flashForDocument`: a newly discovered page makes the journal button blink. */
@@ -421,7 +423,7 @@ onBeforeUnmount(() => clearTimeout(outcomeTimer))
  */
 const musicView = computed<MusicSceneView>(() => {
  const s = state.value
- if (!s) return { screen: screen.value }
+ if (!s) return { screen: screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
  const map = s.levels.find(level => level.id === s.currentLevelId)
  const bossMob = map
    ? s.mobs.find(mob => mob.active && mob.hp > 0 && mob.levelId === map.id && isMusicBossType(mob.typeId))
@@ -1779,8 +1781,14 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
 <template>
 <main comp-name="GameApp" ref="root" tabindex="0" :data-motion="motionMode" class="game-app" data-testid="game-root" :data-hero-cell="state?.hero.pos ?? ''" :data-map-width="scene?.width ?? ''" :data-walk-target="walkTarget ?? ''" :data-input-mode="showDialog?'modal':state?.phase.kind??'start'" @keydown="key">
+  <SupporterScene
+    v-if="screen === 'supporters'"
+    :motion="motionMode !== 'off'"
+    @back="screen = 'title'"
+  />
+
   <TitleScene
-    v-if="!state && screen === 'title'"
+    v-else-if="!state && screen === 'title'"
     :motion="motionMode !== 'off'"
     :version="APP_VERSION"
     @play="openPlay"
@@ -1789,8 +1797,8 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     @rankings="openRankings"
     @news="openTitleNotice(NEWS_NOTICE)"
     @changes="openTitleNotice(CHANGES_NOTICE)"
-    @about="openTitleNotice(ABOUT_NOTICE)"
-    @support="openTitleNotice(SUPPORT_NOTICE)"
+    @about="screen = 'about'"
+    @support="screen = 'supporters'"
   />
 
   <JournalScene
@@ -1808,6 +1816,12 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     @select="journalTab = $event"
     @discover-page="discoverJournalPage"
     @open-story="openStory"
+    @back="screen = 'title'"
+  />
+
+  <AboutScene
+    v-else-if="!state && screen === 'about'"
+    :motion="motionMode !== 'off'"
     @back="screen = 'title'"
   />
 
@@ -2124,7 +2138,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       <SubclassInfoWindow ref="subclassRef" v-else-if="panel === 'subclass' && state?.hero.subclass" :subclass="state.hero.subclass" :talents="state.hero.talents" />
       <MonkAbilitiesWindow v-else-if="panel === 'monk' && state?.hero.subclass === 'monk'" :abilities="monkAbilities" @select="chooseMonkAbility" />
       <QuickBagWindow ref="quickBagRef" v-else-if="panel === 'quickbag'" :items="quickBagItemsView" :disabled="!canAct" @use="useQuickBagItem" />
-      <VictoryCongratsWindow v-else-if="panel === 'victory'" @support="panel = null; openTitleNotice(SUPPORT_NOTICE)" @close="panel = null" />
+      <VictoryCongratsWindow v-else-if="panel === 'victory'" @support="panel = null; screen = 'supporters'" @close="panel = null" />
 
       <PauseMenuWindow v-else-if="panel === 'pause'" :notice="notice" :storage-error="storageError" :dead="ended === 'hero-dead'" :challenge-mask="activeChallengeMask" @settings="openSettings('pause')" @challenges="panel = 'challenges'" @start="startRunFromDeath" @rankings="openRankingsFromRun" @title="returnToMenu" />
 
