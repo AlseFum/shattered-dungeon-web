@@ -28,7 +28,9 @@ import { journalPageRefForStoryId } from './game/journal-pages'
 import { JOURNAL_DOCUMENT_REGISTRY } from './game/journal-state'
 import TitleScene from './ui/game/TitleScene.vue'
 import AboutScene from './ui/game/AboutScene.vue'
+import NewsScene from './ui/game/NewsScene.vue'
 import SupporterScene from './ui/game/SupporterScene.vue'
+import BlacksmithMenu, { type BlacksmithMenuState } from './ui/game/BlacksmithMenu.vue'
 import { CUSTOM_NOTE_BODY_MAX } from './game/notes'
 import TextInputWindow from './ui/game/TextInputWindow.vue'
 import HeroSelectScene from './ui/game/HeroSelectScene.vue'
@@ -38,7 +40,7 @@ import ScenarioSelect from './ui/game/ScenarioSelect.vue'
 import TalentsPane from './ui/game/TalentsPane.vue'
 import TalentIcon from './ui/game/TalentIcon.vue'
 import { CLASS_TALENT_TIERS, TALENT_DEFINITIONS } from './game/talent-data'
-import { APP_VERSION, CHANGES_NOTICE, NEWS_NOTICE, type TitleNotice } from './ui/game/title-content'
+import { APP_VERSION, CHANGES_NOTICE, type TitleNotice } from './ui/game/title-content'
 import { pendingWelcome } from './ui/game/welcome-content'
 import { dialoguePages } from './ui/game/talk-pages'
 import { randomDungeonSeed } from './ui/game/hero-select-content'
@@ -183,7 +185,7 @@ const activeChallengeMask = computed(()=>state.value ? challengeMaskFromSystems(
 const itemAppearances = provideItemAppearances(() => state.value?.seed, () => state.value?.runId)
 const error = ref(''), storageError = ref(''), notice = ref(''), seed = ref(''), developer = ref(false), heroClass = ref<HeroClass>('warrior'), selectedClass = ref<HeroClass | null>(null), customSeedSet = ref(false), challengesMask = ref(0), randomizedStart = ref(false)
 const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'challenges'|'inspect'|'alchemy'|'talk'|'hero'|'journal'|'title-notice'|'combo'|'quickbag'|'buff'|'subclass'|'monk'|'victory'|'hero-info'|null>(null)
-const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'about'|'supporters'>('title')
+const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'news'|'about'|'supporters'>('title')
 const rankingRows = ref<RankingRow[]>([])
 const journalTab = ref<JournalTab>('badges')
 /** `GameScene.flashForDocument`: a newly discovered page makes the journal button blink. */
@@ -332,6 +334,28 @@ const requestTitle = computed(()=>{
  if(current.kind==='talent') return current.stage==='choose' ? t('request.talentReplaceTitle') : t('request.talentChooseTitle')
  return t('request.chooseTarget')
 })
+/**
+ * `WndBlacksmith`: the engine's menu request (requestId `blacksmith:menu:*`)
+ * carries favor, prompt and six cost-labelled services. Only the confirmation
+ * request id identifies it; every other confirmation keeps the generic row.
+ */
+const blacksmithMenu = computed<BlacksmithMenuState|null>(()=>{
+ const current=request.value
+ if(!current||current.kind!=='confirmation'||!current.requestId.startsWith('blacksmith:menu:')) return null
+ const entry=[...(state.value?.log??[])].reverse().find(e=>e.args.action==='blacksmith-window')
+ if(!entry) return null
+ const raw=entry.args as Record<string,unknown>
+ if(!Array.isArray(raw.buttons)) return null
+ return {
+  favor: typeof raw.favor==='number'?raw.favor:0,
+  prompt: typeof raw.text==='string'?raw.text:'',
+  buttons: raw.buttons as BlacksmithMenuState['buttons'],
+ }
+})
+function chooseBlacksmith(option:string):void{
+ const current=request.value
+ if(current?.kind==='confirmation') dispatch({type:'confirm',requestId:current.requestId,option})
+}
 /** `WndMetamorphChoose` / `WndMetamorphReplace` tier groups. */
 const talentChoiceBlocks = computed(()=>{
  const current=request.value
@@ -423,7 +447,7 @@ onBeforeUnmount(() => clearTimeout(outcomeTimer))
  */
 const musicView = computed<MusicSceneView>(() => {
  const s = state.value
- if (!s) return { screen: screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
+ if (!s) return { screen: screen.value === 'news' || screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
  const map = s.levels.find(level => level.id === s.currentLevelId)
  const bossMob = map
    ? s.mobs.find(mob => mob.active && mob.hp > 0 && mob.levelId === map.id && isMusicBossType(mob.typeId))
@@ -886,6 +910,24 @@ const containerItems = computed(()=>{
 const selectedBagName = computed(()=>bagTabs.value.find(tab => tab.id === selectedBag.value)?.label ?? t('bag.backpack'))
 /** `WndBag` is also the item-selection window upstream (`WndBag.getBag(selector)`). */
 const bagWindowOpen = computed(()=>request.value?.kind === 'item' || request.value?.kind === 'trinity-form')
+/** `WndSmith` offers rewards that are still pending, so the grid is built from the window payload. */
+const blacksmithRewards = computed(()=>{
+ const current=request.value
+ if(current?.kind!=='item'||!current.requestId.startsWith('blacksmith:smith:'))return []
+ const entry=[...(state.value?.log??[])].reverse().find(event=>event.args?.action==='blacksmith-smith-window')
+ const rewards=entry?.args?.rewards
+ if(!Array.isArray(rewards))return []
+ return rewards.flatMap(reward=>{
+  if(!reward||typeof reward!=='object')return []
+  const record=reward as Record<string,unknown>
+  if(typeof record.itemId!=='string'||typeof record.typeId!=='string')return []
+  const definition=ITEM_DEFINITIONS_BY_ID.get(record.typeId as ContentId)
+  return [{
+   id:record.itemId, typeId:record.typeId, level:Number(record.level)||0, cursed:record.cursed===true,
+   name:definition?.displayName??record.typeId, category:definition?.category??'weapon',
+  }]
+ })
+})
 /** Selection grid: equipped items take the backpack tab's first slots (WndBag.placeItems). */
 const selectionItems = computed(()=>{
  const equipped = selectedBag.value === null ? inventory.value.filter(item => item.location.kind === 'equipped' && item.location.slot !== 'second-weapon') : []
@@ -983,6 +1025,7 @@ const title = computed(()=>{
  const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),alchemy:t('panel.alchemy'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,'title-notice':titleNotice.value?.title ?? t('panel.notice'),quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
  'hero-info':t('panel.heroInfo')}
  if (restartConfirm.value) return t('panel.restartConfirm')
+ if (blacksmithMenu.value) return t('panel.blacksmith')
  if (request.value) return requestTitle.value
  if (trade.value) return trade.value.kind==='buy'?t('panel.buy'):t('panel.sell')
  if (panel.value === 'talk') return talkNpcTitle.value
@@ -1795,10 +1838,15 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     @journal="openJournal"
     @settings="openSettings(null)"
     @rankings="openRankings"
-    @news="openTitleNotice(NEWS_NOTICE)"
+    @news="screen = 'news'"
     @changes="openTitleNotice(CHANGES_NOTICE)"
     @about="screen = 'about'"
     @support="screen = 'supporters'"
+  />
+
+  <NewsScene
+    v-else-if="!state && screen === 'news'"
+    @back="screen = 'title'"
   />
 
   <JournalScene
@@ -2004,7 +2052,15 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
       <section v-else-if="request" data-testid="selection-dialog" :data-request-id="request.requestId" class="selection-panel">
         <p class="section-lead">{{ requestLeadText }}</p>
-        <div v-if="request.kind === 'item' || request.kind === 'trinity-form'" class="inventory-grid">
+        <div v-if="blacksmithRewards.length" class="inventory-grid blacksmith-rewards" data-testid="blacksmith-rewards">
+          <button v-for="reward in blacksmithRewards" :key="reward.id" data-ui-click="slot" data-testid="inventory-slot" :data-item-id="reward.id" :data-type-id="reward.typeId" @click="selectItem({ id: reward.id } as ItemState)">
+            <ItemIcon :type-id="reward.typeId" :identified="true" :scale="2" />
+            <span>{{ reward.level > 0 ? `${reward.name} +${reward.level}` : reward.name }}</span>
+            <small v-if="reward.cursed" class="cursed">{{ t('common.cursed') }}</small>
+            <small v-else>{{ reward.category === 'armor' ? t('common.armor') : t('common.weapon') }}</small>
+          </button>
+        </div>
+        <div v-else-if="request.kind === 'item' || request.kind === 'trinity-form'" class="inventory-grid">
           <button v-for="item in selectionItems" :key="item.id" data-ui-click="slot" data-testid="inventory-slot" :data-item-id="item.id" :disabled="!request.candidates.includes(item.id)" @click="selectItem(item)">
             <ItemIcon :item="item" :scale="2" />
             <span>{{ displayItem(item).name }}</span>
@@ -2044,6 +2100,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
             <small>{{ affixDescription(request.affix, id) }}</small>
           </button>
         </div>
+        <BlacksmithMenu v-else-if="request.kind === 'confirmation' && blacksmithMenu" :window="blacksmithMenu" @choose="chooseBlacksmith" />
         <div v-else-if="request.kind === 'confirmation'" class="button-row">
           <button v-for="(option, index) in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ confirmationOptionLabel(request, option, index) }}</button>
         </div>
