@@ -15,6 +15,7 @@ import { artifactStatusText, itemStatLines } from './item-stats'
 import { contentDescriptionHtml } from './content-descriptions'
 import { QUICK_BAG_NOTE } from './quickbag'
 import type { ItemState } from '../../game/contracts'
+import { t } from './i18n'
 
 const props = defineProps<{ items: readonly ItemState[]; disabled: boolean }>()
 const appearances = useItemAppearances()
@@ -77,7 +78,7 @@ function useDetail(): void {
 
 function actionLabel(item: ItemState): string {
   const action = present(item).action
-  return action ? actionName[action] : '查看'
+  return action ? actionName[action] : t('ui.quickbagView')
 }
 
 /** Return only from the nested item window; the next Back closes the bag. */
@@ -96,7 +97,7 @@ onBeforeUnmount(clearPress)
 
 <template>
   <section comp-name="QuickBagWindow" class="quickbag-panel" data-testid="quickbag-panel" :data-item-count="items.length">
-    <div ref="grid" class="quickbag-grid" role="grid" aria-label="快捷开袋" data-testid="quickbag-grid">
+    <div ref="grid" class="quickbag-grid" role="grid" :aria-label="t('ui.quickbagAria')" data-testid="quickbag-grid">
       <button
         v-for="item in items"
         :key="item.id"
@@ -108,7 +109,7 @@ onBeforeUnmount(clearPress)
         :data-item-id="item.id"
         :data-action="present(item).action ?? ''"
         :title="`${present(item).name} · ${actionLabel(item)}`"
-        :aria-label="`${present(item).name}，${actionLabel(item)}；长按查看详情`"
+        :aria-label="t('ui.quickbagItemAria',{name:present(item).name,action:actionLabel(item)})"
         :disabled="disabled"
         @click="choose(item)"
         @pointerdown="pressStart(item)"
@@ -123,7 +124,7 @@ onBeforeUnmount(clearPress)
         <span class="quickbag-artifact" v-if="artifactStatusText(item)">{{ artifactStatusText(item) }}</span>
         <span class="quickbag-equipped" v-if="item.location.kind === 'equipped'" aria-hidden="true">E</span>
       </button>
-      <p v-if="!items.length" class="quickbag-empty" data-testid="quickbag-empty">没有可快速使用的物品。</p>
+      <p v-if="!items.length" class="quickbag-empty" data-testid="quickbag-empty">{{ t('ui.quickbagEmpty') }}</p>
     </div>
     <p class="quickbag-note">{{ QUICK_BAG_NOTE }}</p>
 
@@ -132,7 +133,7 @@ onBeforeUnmount(clearPress)
         <ItemIcon :item="detail" :scale="4" />
         <div>
           <h3>{{ present(detail).name }}</h3>
-          <small>{{ present(detail).category }} · 数量 {{ detail.quantity }}<template v-if="detail.location.kind === 'equipped'"> · 已装备</template></small>
+          <small>{{ t('ui.quickbagMeta',{category:present(detail).category,quantity:detail.quantity}) }}<template v-if="detail.location.kind === 'equipped'"> · {{ t('ui.equipped') }}</template></small>
         </div>
       </div>
       <p class="quickbag-description" v-html="contentDescriptionHtml(detail.typeId, detail)"></p>
@@ -140,7 +141,7 @@ onBeforeUnmount(clearPress)
         <div v-for="line in itemStatLines(detail)" :key="line.label"><dt>{{ line.label }}</dt><dd>{{ line.value }}</dd></div>
       </dl>
       <div class="button-row quickbag-detail-actions">
-        <button ref="detailBack" type="button" data-testid="quickbag-detail-back" @click="closeDetail">返回快捷栏</button>
+        <button ref="detailBack" type="button" data-testid="quickbag-detail-back" @click="closeDetail">{{ t('ui.backToQuickbar') }}</button>
         <button type="button" class="primary" data-testid="quickbag-detail-use" :disabled="disabled" @click="useDetail">{{ actionLabel(detail) }}</button>
       </div>
     </div>

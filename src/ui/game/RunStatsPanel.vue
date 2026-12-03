@@ -17,6 +17,7 @@ import { badgeCoverage } from '../../game/badge-triggers'
 import { ITEM_DEFINITIONS_MAP } from '../../game/content'
 import { runStatisticsSummary } from '../../game/statistics'
 import type { ContentId, WorldState } from '../../game/contracts'
+import { t } from './i18n'
 
 const props = defineProps<{
   state: WorldState
@@ -43,7 +44,7 @@ function badgeStyle(image: number, scale = 2) {
 <template>
   <section comp-name="RunStatsPanel" class="run-stats" data-testid="run-stats">
     <header class="run-stats-head">
-      <h3>本局统计</h3>
+      <h3>{{ t('ui.runStatsTitle') }}</h3>
       <span data-testid="run-stats-title">{{ summary.title }}</span>
     </header>
     <p class="run-stats-outcome" data-testid="run-stats-outcome">{{ summary.outcome }}</p>
@@ -56,8 +57,8 @@ function badgeStyle(image: number, scale = 2) {
     </dl>
 
     <section class="run-stats-badges">
-      <h4>本局徽章 <small data-testid="run-stats-badge-count">{{ badges.length }}</small></h4>
-      <p v-if="!badges.length" class="run-stats-empty" data-testid="run-stats-badges-empty">本局还没有解锁徽章。</p>
+      <h4>{{ t('ui.runBadges') }} <small data-testid="run-stats-badge-count">{{ badges.length }}</small></h4>
+      <p v-if="!badges.length" class="run-stats-empty" data-testid="run-stats-badges-empty">{{ t('ui.runBadgesEmpty') }}</p>
       <ul v-else data-testid="run-stats-badges">
         <li v-for="badge in badges" :key="badge.id" :data-badge-id="badge.id" :title="badge.description ?? ''">
           <span class="run-stat-badge-sprite" :style="badgeStyle(badge.image!, 2)" aria-hidden="true"></span>
@@ -67,15 +68,15 @@ function badgeStyle(image: number, scale = 2) {
     </section>
 
     <details class="run-stats-gaps" data-testid="run-stats-gaps">
-      <summary>统计缺口（{{ summary.gaps.length }}）</summary>
+      <summary>{{ t('ui.runGaps',{count:summary.gaps.length}) }}</summary>
       <ul>
         <li v-for="gap in summary.gaps" :key="gap.code"><strong>{{ gap.label }}</strong>：{{ gap.reason }}</li>
       </ul>
     </details>
 
     <details class="run-stats-gaps" data-testid="run-stats-badge-gaps">
-      <summary>未接入徽章 {{ coverage.visibleGaps.length }} / {{ coverage.visibleTotal }}</summary>
-      <p>已接入 {{ coverage.visibleImplemented }} / {{ coverage.visibleTotal }} 个可见徽章；以下条件尚未由引擎权威记录。</p>
+      <summary>{{ t('ui.runBadgeGaps',{gaps:coverage.visibleGaps.length,total:coverage.visibleTotal}) }}</summary>
+      <p>{{ t('ui.runBadgeCoverage',{implemented:coverage.visibleImplemented,total:coverage.visibleTotal}) }}</p>
       <ul>
         <li v-for="gap in coverage.visibleGaps" :key="gap.id"><strong>{{ gap.title }}</strong>：{{ gap.reason }}</li>
       </ul>

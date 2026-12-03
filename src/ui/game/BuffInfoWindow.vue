@@ -7,14 +7,15 @@ import { computed } from 'vue'
 import WindowIcon from './WindowIcon.vue'
 import { emphasisHtml } from './hero-select-content'
 import type { BuffView } from './buff-presentation'
+import { t } from './i18n'
 
 const props = defineProps<{
   view: BuffView
   description: string | null
   remainingTurns: number | null
 }>()
-const toneName = computed(() => ({ positive: '正面效果', negative: '负面效果', neutral: '状态效果' } as const)[props.view.tone])
-const body = computed(() => props.description ?? '这个状态尚未接入固定上游说明文本。')
+const toneName = computed(() => ({ positive: t('ui.buffPositive'), negative: t('ui.buffNegative'), neutral: t('ui.buffNeutral') } as const)[props.view.tone])
+const body = computed(() => props.description ?? t('ui.buffMissing'))
 </script>
 
 <template>
@@ -23,7 +24,7 @@ const body = computed(() => props.description ?? '这个状态尚未接入固定
       <WindowIcon :icon="{ kind: 'buff', icon: view.icon, ...(view.text ? { text: view.text } : {}) }" :scale="3" />
       <div class="buff-info-heading">
         <h3 data-testid="buff-info-name">{{ view.name }}</h3>
-        <small>{{ toneName }}<template v-if="remainingTurns !== null && remainingTurns > 0"> · 剩余 {{ remainingTurns }} 回合</template></small>
+        <small>{{ toneName }}<template v-if="remainingTurns !== null && remainingTurns > 0">{{ t('ui.buffRemaining',{turns:remainingTurns}) }}</template></small>
       </div>
     </header>
     <p class="buff-info-description" data-testid="buff-info-description" v-html="emphasisHtml(body)"></p>

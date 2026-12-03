@@ -16,6 +16,7 @@ import { HERO_CLASS_NAMES } from '../../game/content'
 import type { HeroClass } from '../../game/contracts'
 import { formatPlayTime, lastPlayedText, slotChallengeCount, type GameSlotInfo, type SlotSort } from '../../adapters/game-slots'
 import { seedToCode } from '../../game/seed-code'
+import { t } from './i18n'
 
 const props = defineProps<{
   slots: readonly GameSlotInfo[]
@@ -65,7 +66,7 @@ function iconStyle(name: keyof typeof ICONS, scale = 1.5) {
   }
 }
 
-const sortLabel = computed(() => props.sort === 'level' ? '排序：按等级' : '排序：按时间')
+const sortLabel = computed(() => props.sort === 'level' ? t('start.sortLevel') : t('start.sortTime'))
 const detailMaxExp = computed(() => {
   const slot = detail.value
   if (!slot) return 0
@@ -76,7 +77,7 @@ const detailChallengeCount = computed(() => detail.value ? slotChallengeCount(de
 
 /** `WndGameInProgress` seed row: custom seed when set, dungeon seed otherwise. */
 function slotSeedText(slot: GameSlotInfo): string {
-  return slot.customSeed ? `自定义种子 ${slot.customSeed}` : `地牢种子 ${seedToCode(slot.seed) ?? slot.seed}`
+  return slot.customSeed ? t('start.customSeedValue',{seed:slot.customSeed}) : t('start.dungeonSeedValue',{seed:seedToCode(slot.seed) ?? slot.seed})
 }
 function slotSubText(slot: GameSlotInfo): string {
   const played = lastPlayedText(slot.lastPlayed)
@@ -123,13 +124,13 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
     <TitleBackdrop :motion="motion" />
     <div class="start-scene-shade" aria-hidden="true"></div>
 
-    <button type="button" class="start-scene-exit" data-testid="start-back" aria-label="返回标题" @click="emit('back')">
+    <button type="button" class="start-scene-exit" data-testid="start-back" :aria-label="t('common.backToTitle')" @click="emit('back')">
       <span class="start-scene-icon" :style="iconStyle('exit', 1.5)" aria-hidden="true"></span>
     </button>
 
     <header class="start-scene-header">
       <span class="start-scene-icon" :style="iconStyle('enter', 2)" aria-hidden="true"></span>
-      <h1 data-testid="start-title">进行中的游戏</h1>
+      <h1 data-testid="start-title">{{ t('start.inProgress') }}</h1>
     </header>
 
     <div class="start-scene-body">
@@ -141,17 +142,17 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
         class="start-slot"
         :data-testid="`start-slot-${slot.slot}`"
         :data-slot="slot.slot"
-        :aria-label="`${HERO_CLASS_NAMES[slot.heroClass]} ${slot.level} 级，第 ${slot.depth} 层，${slot.gold} 金币，游戏时长 ${formatPlayTime(slot.playTimeMs)}${slotChallengeCount(slot) > 0 ? `，挑战 ${slotChallengeCount(slot)} 项` : ''}${slot.customSeed ? `，自定义种子 ${slot.customSeed}` : ''}`"
+        :aria-label="t('start.slotAria',{name:HERO_CLASS_NAMES[slot.heroClass],level:slot.level,depth:slot.depth,gold:slot.gold,time:formatPlayTime(slot.playTimeMs),challenge:slotChallengeCount(slot) > 0 ? t('start.challengeAria',{count:slotChallengeCount(slot)}) : '',seed:slot.customSeed ? t('start.seedAria',{seed:slot.customSeed}) : ''})"
         @click="openSlot(slot)"
       >
         <HeroAvatar :hero-class="slot.heroClass" :scale="avatarScale" />
         <span class="start-slot-copy">
           <strong>{{ HERO_CLASS_NAMES[slot.heroClass] }} Lv.{{ slot.level }}</strong>
           <small class="start-slot-meta" data-testid="start-slot-meta">
-            <span>第 {{ slot.depth }} 层</span>
-            <span data-testid="start-slot-gold">{{ slot.gold }} 金币</span>
+            <span>{{ t('start.depth',{depth:slot.depth}) }}</span>
+            <span data-testid="start-slot-gold">{{ t('start.gold',{gold:slot.gold}) }}</span>
             <span data-testid="start-slot-time">{{ formatPlayTime(slot.playTimeMs) }}</span>
-            <span v-if="slotChallengeCount(slot) > 0" class="start-slot-challenge" data-testid="start-slot-challenge">挑战 {{ slotChallengeCount(slot) }}</span>
+            <span v-if="slotChallengeCount(slot) > 0" class="start-slot-challenge" data-testid="start-slot-challenge">{{ t('start.challengeCount',{count:slotChallengeCount(slot)}) }}</span>
           </small>
           <small class="start-slot-seed" :data-testid="slot.customSeed ? 'start-slot-seed' : 'start-slot-dungeon-seed'">{{ slotSubText(slot) }}</small>
         </span>
@@ -172,7 +173,7 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
         data-testid="start-new-game"
         @click="newGame"
       >
-        <span>新游戏</span>
+        <span>{{ t('start.newGame') }}</span>
       </button>
       </div>
 
@@ -185,42 +186,42 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
       <div class="start-dialog-card" role="dialog" aria-modal="true">
         <div class="start-detail-title">
           <HeroAvatar :hero-class="detail.heroClass" :scale="1.5" />
-          <h2 data-testid="start-detail-title">{{ detail.level }}级{{ HERO_CLASS_NAMES[detail.heroClass] }}</h2>
+          <h2 data-testid="start-detail-title">{{ t('start.detailTitle',{level:detail.level,name:HERO_CLASS_NAMES[detail.heroClass]}) }}</h2>
         </div>
         <div v-if="detailChallengeCount > 0" class="start-challenge-slot" data-testid="start-detail-challenges">
           <span class="start-scene-icon" :style="iconStyle('challenge', 1.2)" aria-hidden="true"></span>
-          <span>挑战</span>
-          <b>{{ detailChallengeCount }} 项</b>
+          <span>{{ t('start.challenges') }}</span>
+          <b>{{ t('start.challengeItems',{count:detailChallengeCount}) }}</b>
         </div>
         <dl class="start-stats">
-          <div><dt>力量</dt><dd>{{ detail.strength }}</dd></div>
-          <div><dt>生命</dt><dd>{{ detail.hp }}/{{ detail.ht }}</dd></div>
-          <div><dt>经验</dt><dd>{{ detail.experience }}/{{ detailMaxExp }}</dd></div>
-          <div><dt>金币</dt><dd>{{ detail.gold }}</dd></div>
-          <div><dt>当前楼层</dt><dd>{{ detail.depth }}</dd></div>
-          <div><dt>最高层数</dt><dd>{{ detail.maxDepth }}</dd></div>
-          <div><dt>游戏时长</dt><dd data-testid="start-detail-play-time">{{ formatPlayTime(detail.playTimeMs) }}</dd></div>
-          <div><dt>{{ detail.customSeed ? '自定义种子' : '地牢种子' }}</dt><dd class="start-seed" data-testid="start-detail-seed">{{ detail.customSeed ?? seedToCode(detail.seed) ?? detail.seed }}</dd></div>
+          <div><dt>{{ t('start.strength') }}</dt><dd>{{ detail.strength }}</dd></div>
+          <div><dt>{{ t('start.health') }}</dt><dd>{{ detail.hp }}/{{ detail.ht }}</dd></div>
+          <div><dt>{{ t('start.experience') }}</dt><dd>{{ detail.experience }}/{{ detailMaxExp }}</dd></div>
+          <div><dt>{{ t('start.goldLabel') }}</dt><dd>{{ detail.gold }}</dd></div>
+          <div><dt>{{ t('start.currentDepth') }}</dt><dd>{{ detail.depth }}</dd></div>
+          <div><dt>{{ t('start.maxDepth') }}</dt><dd>{{ detail.maxDepth }}</dd></div>
+          <div><dt>{{ t('start.playTime') }}</dt><dd data-testid="start-detail-play-time">{{ formatPlayTime(detail.playTimeMs) }}</dd></div>
+          <div><dt>{{ detail.customSeed ? t('start.customSeed') : t('start.dungeonSeed') }}</dt><dd class="start-seed" data-testid="start-detail-seed">{{ detail.customSeed ?? seedToCode(detail.seed) ?? detail.seed }}</dd></div>
         </dl>
-        <p v-if="detail.developer" class="start-dev-note">开发测试局</p>
+        <p v-if="detail.developer" class="start-dev-note">{{ t('start.developerRun') }}</p>
 
         <template v-if="!confirmDelete">
           <div class="start-dialog-actions">
             <button type="button" class="start-dialog-button gold" data-testid="start-continue" @click="continueGame">
               <span class="start-scene-icon" :style="iconStyle('enter', 1)" aria-hidden="true"></span>
-              继续
+              {{ t('start.continue') }}
             </button>
             <button type="button" class="start-dialog-button" data-testid="start-erase" @click="confirmDelete = true">
               <span class="start-scene-icon" :style="iconStyle('close', 1)" aria-hidden="true"></span>
-              删除
+              {{ t('start.delete') }}
             </button>
           </div>
         </template>
         <template v-else>
-          <p class="start-warning">你确定要删除这个存档吗？<br />你将失去这局游戏的所有进度。</p>
+          <p class="start-warning">{{ t('start.eraseConfirmBody') }}<br />{{ t('start.eraseConfirmSub') }}</p>
           <div class="start-dialog-actions">
-            <button type="button" class="start-dialog-button danger" data-testid="start-erase-confirm" @click="erase">是，删除这个存档</button>
-            <button type="button" class="start-dialog-button" data-testid="start-erase-cancel" @click="confirmDelete = false">不，我要接着玩</button>
+            <button type="button" class="start-dialog-button danger" data-testid="start-erase-confirm" @click="erase">{{ t('start.eraseConfirm') }}</button>
+            <button type="button" class="start-dialog-button" data-testid="start-erase-cancel" @click="confirmDelete = false">{{ t('start.eraseCancel') }}</button>
           </div>
         </template>
       </div>

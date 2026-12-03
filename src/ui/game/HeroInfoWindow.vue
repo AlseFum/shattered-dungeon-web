@@ -29,6 +29,7 @@ import {
   classParagraphs,
   heroInfoHtml,
 } from './hero-info-content'
+import { t } from './i18n'
 
 const props = withDefaults(defineProps<{
   heroClass: HeroClass
@@ -195,7 +196,7 @@ defineExpose({ back: close })
         <div class="hero-info-rows">
           <div v-for="row in subclassRows" :key="row.id" class="hero-info-row" :data-testid="`hero-info-subclass-${row.id}`">
             <p v-html="heroInfoHtml(row.short)"></p>
-            <button type="button" class="hero-info-info" :aria-label="`${row.title}详情`" :data-testid="`hero-info-subclass-info-${row.id}`" @click="openDetail({ kind: 'subclass', id: row.id })">
+            <button type="button" class="hero-info-info" :aria-label="t('ui.heroDetailAria',{title:row.title})" :data-testid="`hero-info-subclass-info-${row.id}`" @click="openDetail({ kind: 'subclass', id: row.id })">
               <WindowIcon :icon="interfaceIcon('info')" :scale="2" />
             </button>
           </div>
@@ -208,7 +209,7 @@ defineExpose({ back: close })
         <div class="hero-info-rows">
           <div v-for="row in abilityRows" :key="row.id" class="hero-info-row" :data-testid="`hero-info-ability-${row.id}`">
             <p v-html="heroInfoHtml(row.short)"></p>
-            <button type="button" class="hero-info-info" :aria-label="`${row.title}详情`" :data-testid="`hero-info-ability-info-${row.id}`" @click="openDetail({ kind: 'ability', id: row.id })">
+            <button type="button" class="hero-info-info" :aria-label="t('ui.heroDetailAria',{title:row.title})" :data-testid="`hero-info-ability-info-${row.id}`" @click="openDetail({ kind: 'ability', id: row.id })">
               <WindowIcon :icon="interfaceIcon('info')" :scale="2" />
             </button>
           </div>
@@ -222,13 +223,13 @@ defineExpose({ back: close })
       </button>
     </div>
 
-    <button v-if="!detail" type="button" class="hero-info-close" data-testid="hero-info-close" aria-label="关闭英雄信息" @click="close">×</button>
+    <button v-if="!detail" type="button" class="hero-info-close" data-testid="hero-info-close" :aria-label="t('ui.closeHeroInfo')" @click="close">×</button>
 
     <div v-if="detailContent" class="hero-info-detail" data-testid="hero-info-detail" :data-detail-kind="detailContent.kind">
       <div class="hero-info-detail-head">
         <WindowIcon :icon="detailContent.icon" :scale="2" />
         <h3 data-testid="hero-info-detail-title">{{ detailContent.title }}</h3>
-        <button type="button" class="hero-info-detail-close" data-testid="hero-info-detail-back" aria-label="返回" @click="closeDetail">×</button>
+        <button type="button" class="hero-info-detail-close" data-testid="hero-info-detail-back" :aria-label="t('common.back')" @click="closeDetail">×</button>
       </div>
       <p class="hero-info-detail-body" data-testid="hero-info-detail-body" v-html="heroInfoHtml(detailContent.body)"></p>
       <template v-if="detailContent.talents.length">

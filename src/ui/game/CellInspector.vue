@@ -4,6 +4,7 @@
  * Dragging must not reach the map input layer; all pointer events stay on the panel.
  */
 import { nextTick, onMounted, ref, watch } from 'vue'
+import { t } from './i18n'
 
 const props = defineProps<{ cell: number | null; details: string; collapsed: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
@@ -73,13 +74,13 @@ onMounted(async () => { await nextTick(); placeInitial() })
     @pointercancel.stop="endDrag"
   >
     <header class="cell-inspector-head" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag">
-      <strong>光标格子</strong>
+      <strong>{{ t('ui.cellHeader') }}</strong>
       <span v-if="!collapsed" class="cell-inspector-coords">{{ cell === null ? '—' : `#${cell}` }}</span>
-      <button type="button" class="cell-inspector-close" :aria-label="collapsed ? '展开格子信息' : '收起格子信息'" :aria-expanded="!collapsed" data-testid="cell-inspector-toggle" @pointerdown.stop @click.stop="emit('toggle')">{{ collapsed ? '▸' : '▾' }}</button>
+      <button type="button" class="cell-inspector-close" :aria-label="collapsed ? t('ui.cellExpand') : t('ui.cellCollapse')" :aria-expanded="!collapsed" data-testid="cell-inspector-toggle" @pointerdown.stop @click.stop="emit('toggle')">{{ collapsed ? '▸' : '▾' }}</button>
     </header>
     <template v-if="!collapsed">
       <pre v-if="cell !== null" class="cell-inspector-body" data-testid="cell-inspector-body">{{ details }}</pre>
-      <p v-else class="cell-inspector-empty">把鼠标移到地牢格子上查看地形、生物、物品、陷阱与环境。</p>
+      <p v-else class="cell-inspector-empty">{{ t('ui.cellEmpty') }}</p>
     </template>
   </aside>
 </template>

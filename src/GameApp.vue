@@ -64,6 +64,7 @@ import {
 import { clericBasicSpellViews, clericTier3SpellViews, clericAscendedSpellViews, holyTomeChargeView, type ClericBasicSpellId, type ClericTier3SpellId, type ClericAscendedSpellId } from './ui/game/cleric-spell-presentation'
 import { GameSession, type Intent } from './ui/game/session'
 import { actionName, confirmationLeadText, differences, itemAffixDescriptionKey, itemName, itemPresentation, logText } from './ui/game/presentation'
+import { t } from './ui/game/i18n'
 import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
 import { ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
@@ -265,8 +266,15 @@ const comboView = computed(()=> state.value ? projectComboPanel(state.value) : n
 const clericSpells = computed(()=>[...clericBasicSpellViews(), ...clericTier3SpellViews(state.value?.hero.subclass), ...(state.value ? clericAscendedSpellViews(state.value.hero, state.value.scheduler.now) : [])])
 const clericTome = computed(() => state.value ? holyTomeChargeView(state.value) : null)
 const heroClassName = computed(()=>HERO_CLASS_NAMES[state.value?.hero.heroClass ?? 'warrior'])
-const floorName = computed(()=>state.value ? ((map.value?.depth ?? 1) >= 21 ? '大厅' : (map.value?.depth ?? 1) >= 16 ? '城区' : (map.value?.depth ?? 1) >= 11 ? '洞穴' : (map.value?.depth ?? 1) >= 6 ? '监狱' : '下水道') : '下水道')
-const depthTitle = computed(()=>`${floorName.value} · 第 ${map.value?.depth ?? '？'} 层`)
+const floorName = computed(()=>{
+ const depth=map.value?.depth ?? 1
+ if(depth >= 21) return t('floor.halls')
+ if(depth >= 16) return t('floor.city')
+ if(depth >= 11) return t('floor.caves')
+ if(depth >= 6) return t('floor.prison')
+ return t('floor.sewers')
+})
+const depthTitle = computed(()=>t('floor.depth',{floor:floorName.value,depth:map.value?.depth ?? t('floor.unknownDepth')}))
 const depthIconStyle = { width:'18px', height:'21px', backgroundImage:`url(${import.meta.env.BASE_URL}assets/interfaces/icons.png)`, backgroundSize:'768px 384px', backgroundPosition:'-96px -240px', imageRendering:'pixelated' as const }
 const presentationEvents = computed(()=> state.value ? session.events.slice() : [])
 let uiObserver: ResizeObserver | undefined
@@ -295,21 +303,21 @@ const map = computed(()=>state.value?.levels.find(l=>l.id===state.value?.current
 const request = computed(()=>state.value?.phase.kind==='awaiting-selection'?state.value.phase.request:null)
 const requestTitle = computed(()=>{
  const current=request.value
- if(!current) return '选择目标'
+ if(!current) return t('request.chooseTarget')
  const artifact=artifactRequestTitle(current,state.value?.items??[])
  if(artifact) return artifact
  if(current.kind==='confirmation'){
-  if(current.messageKey === 'items.scrolls.exotic.scrollofmetamorphosis.cancel_warn') return '蜕变'
-  if(current.messageKey.startsWith('windows.wndresurrect')) return hasMessage(RESURRECT_TITLE_KEY) ? messageText(RESURRECT_TITLE_KEY) : '复活'
-  if(current.messageKey.startsWith('escape-crystal-keep-confirm')) return '逃脱棱晶'
-  if(current.messageKey.startsWith('escape-crystal')) return '离开宝库'
-  if(current.messageKey.startsWith('vault-token-door|')) return '奇怪的门'
-  if(current.messageKey.startsWith('vault-mirror|')) return '奇怪的黑镜'
-  if(current.requestId.startsWith('imp-enter|')) return '野心小鬼'
+  if(current.messageKey === 'items.scrolls.exotic.scrollofmetamorphosis.cancel_warn') return t('request.metamorphosis')
+  if(current.messageKey.startsWith('windows.wndresurrect')) return hasMessage(RESURRECT_TITLE_KEY) ? messageText(RESURRECT_TITLE_KEY) : t('request.resurrect')
+  if(current.messageKey.startsWith('escape-crystal-keep-confirm')) return t('request.escapeCrystalKeep')
+  if(current.messageKey.startsWith('escape-crystal')) return t('request.leaveVault')
+  if(current.messageKey.startsWith('vault-token-door|')) return t('request.vaultDoor')
+  if(current.messageKey.startsWith('vault-mirror|')) return t('request.vaultMirror')
+  if(current.requestId.startsWith('imp-enter|')) return t('request.imp')
  }
- if(current.kind==='item'&&current.requestId.startsWith('escape-crystal-keep|')) return '逃脱棱晶'
- if(current.kind==='talent') return current.stage==='choose' ? '蜕变：选择要替换的天赋' : '蜕变：选择新的天赋'
- return '选择目标'
+ if(current.kind==='item'&&current.requestId.startsWith('escape-crystal-keep|')) return t('request.escapeCrystalKeep')
+ if(current.kind==='talent') return current.stage==='choose' ? t('request.talentReplaceTitle') : t('request.talentChooseTitle')
+ return t('request.chooseTarget')
 })
 /** `WndMetamorphChoose` / `WndMetamorphReplace` tier groups. */
 const talentChoiceBlocks = computed(()=>{
@@ -338,23 +346,41 @@ const requestLeadText = computed(()=>{
  if(artifactPrompt) return artifactPrompt
  // Port deviation: WndResurrect's two item slots are fixed to the equipped
  // weapon+armor, so the upstream "choose two items" text would mislead.
- if (current.requestId.startsWith(RESURRECT_REQUEST_PREFIX)) return '你倒下了，但安卡把你的灵魂拉回躯体。你的武器与护甲会留在身边，其余装备会掉落在死亡处，需要返回拾取。'
+ if (current.requestId.startsWith(RESURRECT_REQUEST_PREFIX)) return t('request.resurrectLead')
  if (current.kind === 'talent') {
-  if (current.stage === 'choose') return '选择你要蜕变的天赋。下一步会列出其他职业同阶层的可选天赋。'
+  if (current.stage === 'choose') return t('request.talentChooseLead')
   const replacing = current.replacing ? TALENT_DEFINITIONS[current.replacing as keyof typeof TALENT_DEFINITIONS]?.title ?? current.replacing : ''
-  return `选择用来替代「${replacing}」的天赋。替换后原天赋会被移除，并保留已投入的天赋点。`
+  return t('request.talentReplaceLead',{name:replacing})
  }
  if (current.kind === 'confirmation') {
-  if (current.messageKey === 'items.scrolls.exotic.scrollofmetamorphosis.cancel_warn') return '取消仍会消耗你的蜕变卷轴，确定吗？'
+  if (current.messageKey === 'items.scrolls.exotic.scrollofmetamorphosis.cancel_warn') return t('request.metamorphCancelLead')
   const prompt = current.promptMessageKey ? confirmationLeadText(current.promptMessageKey) : null
   if (prompt) return prompt
   const catalogPrompt = current.messageKeys?.map(key=>confirmationLeadText(key)??key).join('\n\n') ?? confirmationLeadText(current.messageKey)
   if (catalogPrompt) return catalogPrompt
  }
- return current.kind==='item' ? (current.requestId.startsWith('escape-crystal-keep|') && hasMessage('items.quest.escapecrystal.prompt') ? messageText('items.quest.escapecrystal.prompt') : current.requestId.startsWith(ENERGIZE_REQUEST_PREFIX) && hasMessage('windows.wndenergizeitem.prompt') ? messageText('windows.wndenergizeitem.prompt') : '请选择一件物品。不可选的物品不会消耗操作。') : current.kind==='subclass' ? '天狗的面具正在等待你的选择：请选择一条专精道路。' : current.kind==='crown' ? '鼠王想用一项护甲能力交换你的皇冠。' : current.kind==='armor-ability' ? '选择你的护甲能力。' : current.kind==='warp-beacon' ? '信标已放置：传送、清除或取消。' : current.kind==='talent-tier' ? '选择要获得两点额外天赋点的阶层。每个阶层只能使用一次神启药剂。' : current.kind==='trinity-form' ? '选择要存储为 Trinity 形态的物品。' : current.kind==='confirmation' && (current.messageKey === 'scenes.amuletscene.text' || current.messageKey === 'items.amulet.ac_end') ? '你握住了 Yendor 护符：结束游戏，还是继续探索？' : current.kind === 'confirmation' && current.messageKey === 'windows.wndsadghost.select_reward' ? '从幽灵的遗物中选择一件。' : current.kind === 'confirmation' && current.messageKey === 'windows.wndwandmaker.select_reward' ? '选择一把法杖作为报酬。' : '请确认你的选择。'
+ switch (current.kind) {
+  case 'item': {
+   if (current.requestId.startsWith('escape-crystal-keep|') && hasMessage('items.quest.escapecrystal.prompt')) return messageText('items.quest.escapecrystal.prompt')
+   if (current.requestId.startsWith(ENERGIZE_REQUEST_PREFIX) && hasMessage('windows.wndenergizeitem.prompt')) return messageText('windows.wndenergizeitem.prompt')
+   return t('request.chooseItemLead')
+  }
+  case 'subclass': return t('request.subclassLead')
+  case 'crown': return t('request.crownLead')
+  case 'armor-ability': return t('request.armorAbilityLead')
+  case 'warp-beacon': return t('request.warpBeaconLead')
+  case 'talent-tier': return t('request.talentTierLead')
+  case 'trinity-form': return t('request.trinityLead')
+  case 'confirmation':
+   if (current.messageKey === 'scenes.amuletscene.text' || current.messageKey === 'items.amulet.ac_end') return t('request.amuletLead')
+   if (current.messageKey === 'windows.wndsadghost.select_reward') return t('request.sadGhostLead')
+   if (current.messageKey === 'windows.wndwandmaker.select_reward') return t('request.wandmakerLead')
+   return t('request.confirmLead')
+  default: return t('request.confirmLead')
+ }
 })
 const comboMoveTarget = computed(()=>comboMoveFromTargetingKind(targetingKind.value))
-const targetingPromptText = computed(()=>comboMoveTarget.value?'选择目标 · 点击视野内的敌人施放连击战技':targetingKind.value==='drink'?'选择吐息目标 · 点击视野内格子':targetingKind.value==='sandals-root'?'选择目标 · 点击 3 格视野内的格子扎根':'选择目标 · 点击视野内格子施放')
+const targetingPromptText = computed(()=>comboMoveTarget.value?t('target.combo'):targetingKind.value==='drink'?t('target.breath'):targetingKind.value==='sandals-root'?t('target.root'):t('target.default'))
 const ended = computed(()=>state.value?.phase.kind==='ended'?state.value.phase.reason:null)
 const outcomeReady = ref(true)
 let outcomeTimer: ReturnType<typeof setTimeout> | undefined
@@ -526,40 +552,31 @@ const selectedArtifactActions = computed(()=>selectedItem.value?artifactActionVi
 function wandMax(item: ItemState){const definition=CONTENT_DEFINITIONS.get(item.typeId) as {wand?:{initialCharges:number}}|undefined;return definition?.wand?Math.min(definition.wand.initialCharges+Math.max(0,item.level),10):null}
 function artifactStats(item: ItemState){return (CONTENT_DEFINITIONS.get(item.typeId) as {artifact?:{chargeCap:number}}|undefined)?.artifact??null}
 function artifactCharge(item: ItemState){const part=item.components.find(c=>c.typeId==='content:artifact');return part?Number(part.data.charge)||0:0}
-const SUBCLASS_NAMES: Record<string,string> = { berserker:'狂战士', gladiator:'角斗士', battlemage:'战斗法师', warlock:'术士', assassin:'刺客', freerunner:'疾行者', sniper:'狙击手', warden:'守望者', champion:'勇士', monk:'武僧', priest:'祭司', paladin:'圣骑士' }
+const SUBCLASS_NAMES: Record<string,string> = {
+ berserker:t('subclass.berserker'), gladiator:t('subclass.gladiator'), battlemage:t('subclass.battlemage'),
+ warlock:t('subclass.warlock'), assassin:t('subclass.assassin'), freerunner:t('subclass.freerunner'),
+ sniper:t('subclass.sniper'), warden:t('subclass.warden'), champion:t('subclass.champion'),
+ monk:t('subclass.monk'), priest:t('subclass.priest'), paladin:t('subclass.paladin'),
+}
+const ARMOR_ABILITY_NAMES: Record<string,string> = {
+ 'heroic-leap':t('abilityName.heroicLeap'), shockwave:t('abilityName.shockwave'), 'wild-magic':t('abilityName.wildMagic'), 'shadow-clone':t('abilityName.shadowClone'), 'natures-power':t('abilityName.naturesPower'), 'elemental-strike':t('abilityName.elementalStrike'), trinity:t('abilityName.trinity'), endure:t('abilityName.endure'), 'elemental-blast':t('abilityName.elementalBlast'), 'warp-beacon':t('abilityName.warpBeacon'), 'smoke-bomb':t('abilityName.smokeBomb'), 'death-mark':t('abilityName.deathMark'), 'spectral-blades':t('abilityName.spectralBlades'), 'spirit-hawk':t('abilityName.spiritHawk'), feint:t('abilityName.feint'), challenge:t('abilityName.challenge'), 'power-of-many':t('abilityName.powerOfMany'), 'ascended-form':t('abilityName.ascendedForm'), ratmogrify:t('abilityName.ratmogrify'),
+}
 const ARMOR_ABILITY_SUMMARIES: Record<string,string> = {
-  'heroic-leap': '沿弹道跃向目标，落地后消耗充能。',
-  endure: '12 回合内受到的伤害减半。',
-  'elemental-blast': '以自身为中心造成 360° 元素爆发并附加随机负面效果。',
-  shockwave: '向目标方向释放 60° 震波，造成伤害并残废/击晕。',
-  'wild-magic': '依次发射所有已充能法杖，最多 4 + 法力倾泻 次。',
-  'shadow-clone': '召唤可指挥的暗影映像；再次使用可指挥移动。',
-  'natures-power': '8 回合内提升灵能弓射速与移动速度。',
-  'elemental-strike': '向目标方向释放元素锥形打击，效果取决于武器附魔。',
-  trinity: '使用身体/心灵/精神形态；取决于当前武器附魔、法杖或神器。',
-  'warp-beacon': '放置信标，再次使用返回；同层有效。',
-  'smoke-bomb': '传送到 6 格内并致盲离开位置的敌人；暗影步可不致盲。',
-  'death-mark': '标记敌人 5 回合，施加易伤与虚弱。',
-  'spectral-blades': '沿射线攻击第一个可见敌人；飞刃可扇形扩散。',
-  'spirit-hawk': '召唤可指挥的友方鹰；再次使用可指挥移动。',
-  feint: '侧移到相邻空格并留下可吸引攻击的残影。',
-  challenge: '发起 5 回合决斗，冻结其他敌人并拉近目标。',
-  'power-of-many': '召唤一个带护盾的友方镜像；再次使用可指挥移动。',
-  'ascended-form': '获得 30 护盾的 10 回合晋升形态。',
+ 'heroic-leap':t('ability.heroicLeap'), endure:t('ability.endure'), 'elemental-blast':t('ability.elementalBlast'),
+ shockwave:t('ability.shockwave'), 'wild-magic':t('ability.wildMagic'), 'shadow-clone':t('ability.shadowClone'),
+ 'natures-power':t('ability.naturesPower'), 'elemental-strike':t('ability.elementalStrike'),
+ trinity:t('ability.trinity'), 'warp-beacon':t('ability.warpBeacon'), 'smoke-bomb':t('ability.smokeBomb'),
+ 'death-mark':t('ability.deathMark'), 'spectral-blades':t('ability.spectralBlades'),
+ 'spirit-hawk':t('ability.spiritHawk'), feint:t('ability.feint'), challenge:t('ability.challenge'),
+ 'power-of-many':t('ability.powerOfMany'), 'ascended-form':t('ability.ascendedForm'),
 }
 const SUBCLASS_SUMMARIES: Record<string,string> = {
-  berserker: '受伤积累怒气，低生命时获得护盾与爆发伤害。',
-  gladiator: '连续命中积累连击，消耗连击使用战技。',
-  battlemage: '法杖近战附带法术效果并回复充能。',
-  warlock: '法杖命中概率标记灵魂，攻击标记目标回血。',
-  assassin: '隐身时准备致命一击。',
-  freerunner: '移动积累动量，开启逸动获得速度与闪避。',
-  sniper: '远程攻击穿透护甲，投掷后可追击。',
-  warden: '草地与露珠强化防御与远程投掷。',
-  champion: '双持武器与武技连携。',
-  monk: '内力驱动武技与空手战斗。',
-  priest: '圣典法术治疗、致盲与神圣领域。',
-  paladin: '圣典法术护盾、减伤与神圣屏障。',
+ berserker:t('subclass.berserker.summary'), gladiator:t('subclass.gladiator.summary'),
+ battlemage:t('subclass.battlemage.summary'), warlock:t('subclass.warlock.summary'),
+ assassin:t('subclass.assassin.summary'), freerunner:t('subclass.freerunner.summary'),
+ sniper:t('subclass.sniper.summary'), warden:t('subclass.warden.summary'),
+ champion:t('subclass.champion.summary'), monk:t('subclass.monk.summary'),
+ priest:t('subclass.priest.summary'), paladin:t('subclass.paladin.summary'),
 }
 const pickup = computed(()=>map.value?.heaps.find(h=>h.cell===state.value?.hero.pos)?.itemIds[0])
 const upStairs = computed(()=>map.value?.transitions.find(t=>(t.kind==='entrance'||(t.type==='branch-entrance'&&map.value?.typeId==='level:mining'))&&t.cells.includes(state.value?.hero.pos??-1)))
@@ -575,7 +592,7 @@ function confirmationOptionLabel(request:{readonly messageKeys?:readonly string[
   return messageText(key,[arg])
  }
  if(key){const text=confirmationLeadText(key); if(text) return text}
- const labels:Record<string,string>={yes:'是',no:'否',confirm:'确认',cancel:'取消',consume:'确认消耗',continue:'继续选择',end:'结束游戏',stay:'再等等',prick:'血祭',weapon:'武器',armor:'护甲',seal:'纹章',wand1:'第一把法杖',wand2:'第二把法杖',energize:'转化','energize-one':'转化一个','energize-all':'转化全部'}
+ const labels:Record<string,string>={yes:t('common.yes'),no:t('common.no'),confirm:t('common.confirm'),cancel:t('common.cancel'),consume:t('common.consume'),continue:t('common.continue'),end:t('common.end'),stay:t('common.stay'),prick:t('common.prick'),weapon:t('common.weapon'),armor:t('common.armor'),seal:t('common.seal'),wand1:t('common.wand1'),wand2:t('common.wand2'),energize:t('common.energize'),'energize-one':t('common.energizeOne'),'energize-all':t('common.energizeAll')}
  return labels[option] ?? confirmationLeadText(option) ?? option
 }
 const talkText = computed(()=>{
@@ -598,7 +615,7 @@ const talkText = computed(()=>{
 })
 const shopkeeperAdjacent = computed(()=>{const hero=state.value?.hero.pos;const keeper=shopkeeper.value;if(hero===undefined||!keeper||!map.value)return false;return Math.max(Math.abs(hero%map.value.width-keeper.pos%map.value.width),Math.abs(Math.floor(hero/map.value.width)-Math.floor(keeper.pos/map.value.width)))<=1})
 const TALKABLE_NPC_TYPES = ['mob:shopkeeper','mob:rat-king','mob:sheep','mob:sad-ghost','mob:wandmaker','mob:blacksmith','mob:imp','mob:vault-token-door','mob:vault-mirror']
-const TALKABLE_NPC_NAMES: Record<string,string> = { 'mob:shopkeeper':'店主', 'mob:rat-king':'鼠王', 'mob:sheep':'绵羊', 'mob:sad-ghost':'悲伤幽灵', 'mob:wandmaker':'老杖匠', 'mob:blacksmith':'巨魔铁匠', 'mob:imp':'野心小鬼', 'mob:vault-token-door':'奇怪的门', 'mob:vault-mirror':'奇怪的黑镜' }
+const TALKABLE_NPC_NAMES: Record<string,string> = { 'mob:shopkeeper':t('npc.shopkeeper'), 'mob:rat-king':t('npc.ratKing'), 'mob:sheep':t('npc.sheep'), 'mob:sad-ghost':t('npc.sadGhost'), 'mob:wandmaker':t('npc.wandmaker'), 'mob:blacksmith':t('npc.blacksmith'), 'mob:imp':t('npc.imp'), 'mob:vault-token-door':t('npc.vaultDoor'), 'mob:vault-mirror':t('npc.vaultMirror') }
 const adjacentNpc = computed(()=>{
  const s=state.value, level=map.value, hero=s?.hero.pos
  if(!s||!level||hero===undefined) return null
@@ -606,7 +623,7 @@ const adjacentNpc = computed(()=>{
   &&Math.max(Math.abs(hero%level.width-m.pos%level.width),Math.abs(Math.floor(hero/level.width)-Math.floor(m.pos/level.width)))<=1)??null
 })
 const talkNpcAdjacent = computed(()=>adjacentNpc.value!==null)
-const talkNpcTitle = computed(()=>adjacentNpc.value?TALKABLE_NPC_NAMES[adjacentNpc.value.typeId]??'NPC':'店主')
+const talkNpcTitle = computed(()=>adjacentNpc.value?TALKABLE_NPC_NAMES[adjacentNpc.value.typeId]??t('common.npc'):t('npc.shopkeeper'))
 const talkNpcIcon = computed<WindowIconSpec|null>(()=>adjacentNpc.value?{kind:'npc',typeId:adjacentNpc.value.typeId}:null)
 const shopBuy = computed(()=>{
  const s=state.value,level=map.value
@@ -698,8 +715,8 @@ const buffViews = computed(()=>{
   const s=state.value
   if(!s) return []
   const views = [...projectBuffViews(s)]
-  if ((s.hero.bodyFormUntil ?? 0) > s.scheduler.now) views.push({ id:'trinity-body', typeId:'buff:trinity-form', name:'身体形态', icon:82, tone:'positive', text:String((s.hero.bodyFormUntil ?? 0) - s.scheduler.now) })
-  if ((s.hero.spiritFormUntil ?? 0) > s.scheduler.now) views.push({ id:'trinity-spirit', typeId:'buff:trinity-form', name:'精神形态', icon:82, tone:'positive', text:String((s.hero.spiritFormUntil ?? 0) - s.scheduler.now) })
+  if ((s.hero.bodyFormUntil ?? 0) > s.scheduler.now) views.push({ id:'trinity-body', typeId:'buff:trinity-form', name:t('form.body'), icon:82, tone:'positive', text:String((s.hero.bodyFormUntil ?? 0) - s.scheduler.now) })
+  if ((s.hero.spiritFormUntil ?? 0) > s.scheduler.now) views.push({ id:'trinity-spirit', typeId:'buff:trinity-form', name:t('form.spirit'), icon:82, tone:'positive', text:String((s.hero.spiritFormUntil ?? 0) - s.scheduler.now) })
   return views
 })
 const buffInfo = ref<string|null>(null)
@@ -774,16 +791,16 @@ const visibleLog = computed(()=>{
 })
 const equippedItems = computed(()=>inventory.value.filter(i=>i.location.kind==='equipped'))
 const equipmentSlots: { slot: EquipmentSlot; label: string }[] = [
- { slot: 'weapon', label: '武器' },
- { slot: 'armor', label: '护甲' },
- { slot: 'artifact', label: '神器' },
- { slot: 'ring', label: '戒指' },
- { slot: 'misc', label: '杂项' },
+ { slot: 'weapon', label: t('slot.weapon') },
+ { slot: 'armor', label: t('slot.armor') },
+ { slot: 'artifact', label: t('slot.artifact') },
+ { slot: 'ring', label: t('slot.ring') },
+ { slot: 'misc', label: t('slot.misc') },
 ]
 const equipmentViews = computed(()=>equipmentSlots.map(entry=>({...entry,item:equippedItems.value.find(item=>item.location.kind==='equipped'&&item.location.slot===entry.slot)})))
 const heroMaxExperience = computed(()=>state.value?experienceForLevel(state.value.hero.level):0)
 const deepestDepth = computed(()=>state.value?Math.max(...state.value.levels.map(level=>level.depth)):0)
-const BOSS_NAMES: Record<string,string> = { 'mob:goo':'粘咕', 'mob:tengu':'天狗', 'mob:dm300':'DM-300', 'mob:dwarf-king':'矮人国王', 'mob:yog':'Yog-Dzewa', 'mob:vault-boss-elemental':'巨型元素' }
+const BOSS_NAMES: Record<string,string> = { 'mob:goo':t('boss.goo'), 'mob:tengu':t('boss.tengu'), 'mob:dm300':t('boss.dm300'), 'mob:dwarf-king':t('boss.dwarfKing'), 'mob:yog':t('boss.yog'), 'mob:vault-boss-elemental':t('boss.vaultElemental') }
 const bossView = computed(()=>{
   const s=state.value
   if(!s) return null
@@ -800,11 +817,11 @@ const bossView = computed(()=>{
   if(healthRatio+shieldRatio>1){const excess=healthRatio+shieldRatio;healthRatio/=excess;shieldRatio/=excess}
   const base={ id:mob.id, cell:mob.pos, name:BOSS_NAMES[mob.typeId]!, hp:mob.hp, ht:mob.ht, shielding, healthRatio, shieldRatio, buffs:projectActorBuffViews(s,mob).slice(0,12) }
   if(mob.typeId==='mob:vault-boss-elemental'){
-    const formLabel = mob.vaultBossForm==='frost' ? '冰霜形态' : mob.vaultBossForm==='shock' ? '电光形态' : '火焰形态'
+    const formLabel = mob.vaultBossForm==='frost' ? t('boss.form.frost') : mob.vaultBossForm==='shock' ? t('boss.form.shock') : t('boss.form.fire')
     return { ...base, phase:0, phaseLabel:formLabel }
   }
   const phase = mob.typeId === 'mob:tengu' ? mob.tenguPhase : mob.typeId === 'mob:dm300' ? mob.dm300Phase : mob.typeId === 'mob:dwarf-king' ? mob.dwarfPhase : mob.typeId === 'mob:yog' ? mob.yogPhase : 0
-  const phaseLabel = '阶段 ' + (mob.typeId === 'mob:dwarf-king' ? Math.min(3, (phase ?? 0) + 1) : (phase ?? 0) + 1)
+  const phaseLabel = t('boss.phase',{phase:mob.typeId === 'mob:dwarf-king' ? Math.min(3, (phase ?? 0) + 1) : (phase ?? 0) + 1})
   return { ...base, phase:phase ?? 0, phaseLabel }
 })
 const xpProgress = computed(()=>{const h=state.value?.hero;return h?Math.max(0,Math.min(1,h.experience/experienceForLevel(h.level))):0})
@@ -828,7 +845,7 @@ const containerItems = computed(()=>{
  const items = carriedItems.value.filter(item => item.location.kind === 'inventory' && item.location.containerId === selectedBag.value && !(selectedBag.value === null && bagDefinition(item)))
  return selectedBag.value === null && secondWeapon.value ? [secondWeapon.value, ...items] : items
 })
-const selectedBagName = computed(()=>bagTabs.value.find(tab => tab.id === selectedBag.value)?.label ?? '背包')
+const selectedBagName = computed(()=>bagTabs.value.find(tab => tab.id === selectedBag.value)?.label ?? t('bag.backpack'))
 /** `WndBag` is also the item-selection window upstream (`WndBag.getBag(selector)`). */
 const bagWindowOpen = computed(()=>request.value?.kind === 'item' || request.value?.kind === 'trinity-form')
 /** Selection grid: equipped items take the backpack tab's first slots (WndBag.placeItems). */
@@ -860,10 +877,10 @@ const quickslotPlaceholders = computed<readonly (ContentId|null)[]>(()=>{
 /** Toolbar label/hover text; a placeholder has no live item to present. */
 function quickslotLabel(slot:number):string{
  const item=quickslotItems.value[slot]
- if(item) return item.typeId ? displayItem(item).name : '未鉴定物品'
+ if(item) return item.typeId ? displayItem(item).name : t('common.unidentified')
  const placeholder=quickslotPlaceholders.value[slot]
- if(placeholder) return `${itemName(placeholder,true)}（已用尽）`
- return '空快捷栏'
+ if(placeholder) return t('bag.usedUp',{name:itemName(placeholder,true)})
+ return t('bag.emptySlot')
 }
 /** `QuickSlotButton.set(item)`: first free slot, else slot 0 when full. */
 function nextQuickslotFor(itemId:string):number{
@@ -906,7 +923,8 @@ function spawnKeydown(event: KeyboardEvent){
  else if(event.key==='Enter'){ event.preventDefault(); const option=spawnFiltered.value[spawnActive.value]; if(spawnOpen.value && option) selectSpawn(option) }
  else if(event.key==='Escape'){ spawnOpen.value=false }
 }
-const categoryName = (category: string) => ({ weapon: '武器', armor: '护甲', food: '食物', potion: '药水', scroll: '卷轴', bag: '容器', quest: '任务', key: '钥匙', wand: '法杖', ring: '戒指', artifact: '神器', bomb: '炸弹', runestone: '符文石' } as Record<string, string>)[category] ?? category
+const CATEGORY_NAMES: Record<string,string> = { weapon:t('category.weapon'), armor:t('category.armor'), food:t('category.food'), potion:t('category.potion'), scroll:t('category.scroll'), bag:t('category.bag'), quest:t('category.quest'), key:t('category.key'), wand:t('category.wand'), ring:t('category.ring'), artifact:t('category.artifact'), bomb:t('category.bomb'), runestone:t('category.runestone') }
+const categoryName = (category: string) => CATEGORY_NAMES[category] ?? category
 const itemDefinitions = computed(()=> [...CONTENT_DEFINITIONS.values()].filter((entry): entry is ItemDefinition => entry.kind === 'item'))
 const itemCategories = computed(()=> [...new Set(itemDefinitions.value.map(entry=>entry.category))])
 const itemCatalog = computed(()=>{
@@ -919,7 +937,7 @@ function giveDebugItem(entry: ItemDefinition) {
  if (entry.status === 'unimplemented') return
  const charges = entry.wand || entry.artifact ? Math.max(0, Math.min(999, debugCharges.value || 0)) : undefined
  dispatch({ type: 'dev:give-item', typeId: entry.id, level: debugLevel.value, quantity: entry.stackable ? Math.max(1, debugQuantity.value) : 1, ...(charges === undefined ? {} : { charges }) })
- notice.value = `已获得 ${entry.displayName}`
+ notice.value = t('notice.itemGained',{name:entry.displayName})
 }
 const inspectorCell = ref<number | null>(null)
 const inspectorCollapsed = ref(false)
@@ -935,37 +953,42 @@ function trapInfoFor(c: number | null) {
 }
 function cellDetailsFor(c: number | null) {
  const s=state.value
- if(!s||c===null)return '尚未选择格子。'
+ if(!s||c===null)return t('inspect.noCell')
  const level=s.levels.find(entry=>entry.id===s.currentLevelId)
- if(!level)return '尚未选择格子。'
- const coords=`坐标 ${c%level.width}, ${Math.floor(c/level.width)} · 格子 ${c}`
+ if(!level)return t('inspect.noCell')
+ const coords=t('inspect.coords',{x:c%level.width,y:Math.floor(c/level.width),cell:c})
  const tile=scene.value?.tiles[c]
  const terrainId = tile?.terrain ?? level.terrain[c] ?? -1
  const terrain = (terrainNames as Record<number, string>)[terrainId] ?? String(terrainId)
- const lines=[coords, `地形：${terrain} · ${level.passable[c]?'可通行':'不可通行'}${level.visited[c]?' · 已探索':''}${level.heroFov[c]?' · 视野内':''}`]
+ const lines=[coords, t('inspect.terrain',{
+  terrain,
+  passable:level.passable[c]?t('inspect.passable'):t('inspect.blocked'),
+  visited:level.visited[c]?t('inspect.visited'):'',
+  fov:level.heroFov[c]?t('inspect.inFov'):'',
+ })]
  const mobs=s.mobs.filter(mob=>mob.active&&mob.levelId===level.id&&mob.pos===c)
- if(mobs.length) lines.push(`生物：${mobs.map(mob=>`${(CONTENT_DEFINITIONS.get(mob.typeId) as {displayName?:string}|undefined)?.displayName??mob.typeId} #${mob.id} HP ${mob.hp}/${mob.ht}`).join('；')}`)
- if(s.hero.pos===c) lines.push(`英雄：${HERO_CLASS_NAMES[s.hero.heroClass]} · HP ${s.hero.hp}/${s.hero.ht}${s.hero.shielding ? ` · 护盾 ${s.hero.shielding}` : ''}`)
+ if(mobs.length) lines.push(t('inspect.mobs',{mobs:mobs.map(mob=>t('inspect.mob',{name:(CONTENT_DEFINITIONS.get(mob.typeId) as {displayName?:string}|undefined)?.displayName??mob.typeId,id:mob.id,hp:mob.hp,ht:mob.ht})).join(t('common.listSeparator'))}))
+ if(s.hero.pos===c) lines.push(t('inspect.hero',{name:HERO_CLASS_NAMES[s.hero.heroClass],hp:s.hero.hp,ht:s.hero.ht,shield:s.hero.shielding?t('inspect.heroShield',{value:s.hero.shielding}):''}))
  const heapItems=level.heaps.filter(heap=>heap.cell===c).flatMap(heap=>heap.itemIds.map(id=>s.items.find(item=>item.id===id)).filter((item): item is ItemState => !!item))
- if(heapItems.length) lines.push(`物品：${heapItems.map(item=>`${displayItem(item).name} ×${item.quantity}`).join('；')}`)
+ if(heapItems.length) lines.push(t('inspect.items',{items:heapItems.map(item=>`${displayItem(item).name} ×${item.quantity}`).join(t('common.listSeparator'))}))
  const trap=trapInfoFor(c)
- if(trap) lines.push(`陷阱：${trap.name} — ${trap.description}`)
+ if(trap) lines.push(t('inspect.trap',{name:trap.name,description:trap.description}))
  const hazards=level.hazards?.filter(hazard=>hazard.cells.includes(c)).map(hazard=>hazard.kind)??[]
- if(hazards.length) lines.push(`环境：${hazards.join('、')}`)
+ if(hazards.length) lines.push(t('inspect.hazards',{hazards:hazards.join(t('common.enumSeparator'))}))
  const transition=level.transitions.find(entry=>entry.cells.includes(c))
- if(transition) lines.push(`楼梯：${transition.kind}`)
+ if(transition) lines.push(t('inspect.stairs',{kind:transition.kind}))
  return lines.join('\n')
 }
 const inspectorDetails = computed(()=>cellDetailsFor(inspectorCell.value))
 const title = computed(()=>{
- const panelTitles: Record<string,string> = {inventory:'背包',settings:'设置',pause:'冒险菜单',challenges:hasMessage('windows.wndchallenges.title') ? messageText('windows.wndchallenges.title') : '挑战',log:'冒险日志',developer:'开发工具',items:'物品调试',alchemy:'炼金',talk:talkNpcTitle.value,hero:'英雄',journal:'日志',combo:COMBO_WINDOW_TITLE,'title-notice':titleNotice.value?.title ?? '提示',quickbag:'快捷开袋',buff:activeBuff.value?.name ?? '状态说明',subclass:selectedSubclass.value?.title ?? '专精详情',monk:hasMessage('windows.wndmonkabilities.title') ? messageText('windows.wndmonkabilities.title') : '选择一门武功',victory:'获胜！',
- 'hero-info':'英雄信息'}
- if (restartConfirm.value) return '重新开始冒险'
+ const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),alchemy:t('panel.alchemy'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,'title-notice':titleNotice.value?.title ?? t('panel.notice'),quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
+ 'hero-info':t('panel.heroInfo')}
+ if (restartConfirm.value) return t('panel.restartConfirm')
  if (request.value) return requestTitle.value
- if (trade.value) return trade.value.kind==='buy'?'购买物品':'出售物品'
+ if (trade.value) return trade.value.kind==='buy'?t('panel.buy'):t('panel.sell')
  if (panel.value === 'talk') return talkNpcTitle.value
- if (panel.value) return panelTitles[panel.value] ?? '窗口'
- return ended.value==='hero-dead'?'你倒下了':ended.value==='victory'?'远征胜利':'试玩切片已完成'
+ if (panel.value) return panelTitles[panel.value] ?? t('common.window')
+ return ended.value==='hero-dead'?t('panel.dead'):ended.value==='victory'?t('panel.victoryRun'):t('panel.sliceComplete')
 })
 function openTitleNotice(notice: TitleNotice){ titleNotice.value=notice; panel.value='title-notice' }
 const dialogIcon = computed<WindowIconSpec|null>(()=>{
@@ -1198,18 +1221,18 @@ function startScenario(id: TestScenarioId){
  const scenario=TEST_SCENARIOS.find(entry=>entry.id===id)
  if(!scenario) return
  const result=createTestScenario(id,{runId:`web-scenario-${id}-${crypto.randomUUID()}`,heroClass:scenario.heroClass,developer:true})
- if(!result.ok){ error.value=`无法载入测试场景：${result.error.message}`; scenarioOpen.value=false; return }
+ if(!result.ok){ error.value=t('notice.scenarioLoadError',{error:result.error.message}); scenarioOpen.value=false; return }
  stopWalk(); clearTimeout(autosaveTimer); audio.reset(); void audio.unlock()
  currentSlot.value=null; currentCustomSeed.value=null; currentDaily.value=false; currentDailyReplay.value=false; currentDailyDate.value=null; customSeedSet.value=false; challengesMask.value=0
  seed.value=scenario.seed; developer.value=true; heroClass.value=scenario.heroClass; selectedClass.value=scenario.heroClass
  attachEngine(result.engine); resetPlayClock(); presentationEpoch.value++; panel.value=null; restartConfirm.value=false; outcomeDismissed.value=false
  selected.value=null; itemId.value=null; targetingItemId.value=null; targetingKind.value=null; actionMenu.value=false
- scenarioOpen.value=false; screen.value='title'; notice.value=`测试场景 ${id} 已载入（不写入存档槽）`
+ scenarioOpen.value=false; screen.value='title'; notice.value=t('notice.scenarioLoaded',{id})
  nextTick(()=>root.value?.focus())
 }
 function startFromHeroSelect(payload: { heroClass: HeroClass; seed: string; developer: boolean; customSeed: boolean; challengesMask: number; randomizedClass: boolean; daily: boolean; dailyReplay: boolean; dailyDate: number | null }){
  const slot = pendingSlot.value ?? firstEmptyGameSlot()
- if(slot < 1){ error.value='没有空闲的存档槽'; return }
+ if(slot < 1){ error.value=t('error.noSlot'); return }
  currentSlot.value=slot; pendingSlot.value=null
  randomizedStart.value=payload.randomizedClass
  currentDaily.value=payload.daily
@@ -1223,7 +1246,7 @@ function startFromHeroSelect(payload: { heroClass: HeroClass; seed: string; deve
 function start(){
  stopWalk();audio.reset();void audio.unlock()
  error.value=''
- try {const result=(props.engineModule??{createGame,restoreGame}).createGame({seed:seed.value.trim() || randomDungeonSeed(),runId:`web-${crypto.randomUUID()}`,heroClass:heroClass.value,developer:developer.value,challengesMask:challengesMask.value,randomizedClass:randomizedStart.value,customSeedText:currentDaily.value&&currentDailyDate.value!==null?dailyDateText(currentDailyDate.value):(seed.value.trim() || undefined),daily:currentDaily.value||undefined,dailyReplay:currentDailyReplay.value||undefined,bones:loadBones(browserBonesStorage()) ?? undefined,journalPages:[...journalProfile.value.pages]});if(!result.ok){error.value=`此版本尚未开放此开局：${result.error.message}`;return}presentationEpoch.value++;attachEngine(result.engine);resetPlayClock();panel.value=null;restartConfirm.value=false;persistCurrentSlot();refreshSlots();selected.value=null;itemId.value=null;outcomeDismissed.value=false;targetingItemId.value=null;targetingKind.value=null;nextTick(()=>root.value?.focus())}catch(e){error.value=`无法开始冒险：${String(e)}`}
+ try {const result=(props.engineModule??{createGame,restoreGame}).createGame({seed:seed.value.trim() || randomDungeonSeed(),runId:`web-${crypto.randomUUID()}`,heroClass:heroClass.value,developer:developer.value,challengesMask:challengesMask.value,randomizedClass:randomizedStart.value,customSeedText:currentDaily.value&&currentDailyDate.value!==null?dailyDateText(currentDailyDate.value):(seed.value.trim() || undefined),daily:currentDaily.value||undefined,dailyReplay:currentDailyReplay.value||undefined,bones:loadBones(browserBonesStorage()) ?? undefined,journalPages:[...journalProfile.value.pages]});if(!result.ok){error.value=t('error.startUnavailable',{error:result.error.message});return}presentationEpoch.value++;attachEngine(result.engine);resetPlayClock();panel.value=null;restartConfirm.value=false;persistCurrentSlot();refreshSlots();selected.value=null;itemId.value=null;outcomeDismissed.value=false;targetingItemId.value=null;targetingKind.value=null;nextTick(()=>root.value?.focus())}catch(e){error.value=t('error.startGame',{error:String(e)})}
 }
 function restart(){restartConfirm.value=true}
 function stopWalk(){ if(walkTimer!==undefined){clearTimeout(walkTimer);walkTimer=undefined} walkTarget.value=null }
@@ -1261,7 +1284,7 @@ function activate(cell:number){
     if (kind === 'teleport') {
       stopWalk()
       dispatch({ type: 'dev:teleport', depth: (map.value?.depth ?? 1) as Depth, cell })
-      notice.value = `已传送到格子 ${cell}`
+      notice.value = t('notice.teleported',{cell})
       return
     }
     settingsTab.value = 'developer'
@@ -1489,7 +1512,7 @@ function chooseComboMove(move:ComboMoveId){
  if(kind===null){targetingKind.value=null;stopWalk();dispatch(comboMoveIntent(move),false,true);return}
  targetingKind.value=kind;stopWalk()
 }
-function weaponAbilityName(){ const id=state.value?.hero.equipment.weapon; const type=id?state.value?.items.find(item=>item.id===id)?.typeId:undefined; return ({'item:dagger':'突刺','item:shortsword':'顺劈','item:worn-shortsword':'顺劈','item:sword':'顺劈','item:mace':'重击','item:battle-axe':'重击','item:rapier':'突刺','item:round-shield':'格挡','item:spear':'刺击','item:gloves':'连击','item:sai':'连击','item:longsword':'顺劈','item:greatsword':'顺劈','item:quarterstaff':'防御姿态','item:scimitar':'剑舞','item:whip':'横扫','item:flail':'旋转','item:sickle':'收割','item:greataxe':'处决'} as Record<string,string>)[type??'']??'武器技能' }
+function weaponAbilityName(){ const id=state.value?.hero.equipment.weapon; const type=id?state.value?.items.find(item=>item.id===id)?.typeId:undefined; return ({'item:dagger':t('weapon.dagger'),'item:shortsword':t('weapon.shortsword'),'item:worn-shortsword':t('weapon.shortsword'),'item:sword':t('weapon.sword'),'item:mace':t('weapon.mace'),'item:battle-axe':t('weapon.battleAxe'),'item:rapier':t('weapon.rapier'),'item:round-shield':t('weapon.roundShield'),'item:spear':t('weapon.spear'),'item:gloves':t('weapon.gloves'),'item:sai':t('weapon.sai'),'item:longsword':t('weapon.longsword'),'item:greatsword':t('weapon.greatsword'),'item:quarterstaff':t('weapon.quarterstaff'),'item:scimitar':t('weapon.scimitar'),'item:whip':t('weapon.whip'),'item:flail':t('weapon.flail'),'item:sickle':t('weapon.sickle'),'item:greataxe':t('weapon.greataxe')} as Record<string,string>)[type??'']??t('weapon.default') }
 function weaponAbilityNeedsTarget(){ const id=state.value?.hero.equipment.weapon; if(!id)return true; const type=state.value?.items.find(item=>item.id===id)?.typeId; return !['item:quarterstaff','item:round-shield','item:flail','item:scimitar'].includes(type??'') }
 function beginWeaponAbility(){if(!canAct.value)return;if(!weaponAbilityNeedsTarget()){dispatch({type:'weapon-ability',cell:state.value?.hero.pos??0});panel.value=null;return}targetingKind.value='weapon-ability';targetingItemId.value=null;panel.value=null;itemId.value=null}
 function beginAuraOfProtection(){if(!canAct.value)return;dispatch({type:'aura-of-protection'});panel.value=null}
@@ -1542,7 +1565,7 @@ function clickQuickslot(slot:number){
  if(quickslotPlaceholders.value[slot]){
   // `QuickSlotButton.enableSlot` disables a quantity-0 placeholder; the engine
   // rejects `use-quickslot` with invalid-target, so the toolbar only hints why.
-  notice.value='快捷栏物品已用尽，该槽位只是占位'
+  notice.value=t('notice.quickEmpty')
   return
  }
  if(!quickslotItems.value[slot])return
@@ -1567,7 +1590,7 @@ function executeQuickslotTarget(slot:number,action:string,cell:number){
  if(!id)return
  if(action==='cast'||action==='insert'){dispatch({type:'use',itemId:id,action,cell},false,true);return}
  if(action==='zap'||action==='scry'||action==='throw'||action==='shoot'||action==='drink'){dispatch({type:action as Exclude<typeof action,'cast'|'insert'>,itemId:id,cell});return}
- notice.value='该物品需要目标，但 Web 端尚未接入这种目标类型'
+ notice.value=t('notice.targetUnsupported')
 }
 /** Engine said the item needs a cell: reuse the existing target overlay. */
 function armQuickslotTargeting(slot:number,action:string){
@@ -1578,7 +1601,7 @@ function armQuickslotTargeting(slot:number,action:string){
  }else if(action==='zap'||action==='scry'||action==='throw'||action==='shoot'||action==='drink'){
   targetingKind.value=action
  }else{
-  notice.value='该物品需要目标，但 Web 端尚未接入这种目标类型'
+  notice.value=t('notice.targetUnsupported')
   return
  }
  targetingItemId.value=id
@@ -1622,9 +1645,9 @@ function saveLocal(){
   if(!currentSlot.value) currentSlot.value=firstEmptyGameSlot()
   const r=session.save(); if(!r.ok) throw new Error(r.error.message)
   const written=writeGameSlot(currentSlot.value,r.save,{customSeed:currentCustomSeed.value,playTimeMs:playElapsedMs()})
-  if(!written) throw new Error('写入存档槽失败（浏览器存储可能已满）')
-  notice.value='存档已保存'; refreshSlots()
- } catch(e){ storageError.value=`保存失败：${String(e)}` }
+  if(!written) throw new Error(t('error.writeSlot'))
+  notice.value=t('notice.saved'); refreshSlots()
+ } catch(e){ storageError.value=t('error.save',{error:String(e)}) }
 }
 function restore(value:unknown, slot: number | null = null, playTimeMs = 0){
  stopWalk(); audio.reset()
@@ -1638,19 +1661,19 @@ function restore(value:unknown, slot: number | null = null, playTimeMs = 0){
  if(currentDaily.value && currentDailyDate.value !== null && currentDailyDate.value > lastDaily.value) lastDaily.value=currentDailyDate.value
  if(slot !== null) currentSlot.value=slot
  else if(!currentSlot.value) currentSlot.value=firstEmptyGameSlot()
- panel.value=null; outcomeDismissed.value=false; selected.value=null; itemId.value=null; targetingItemId.value=null; targetingKind.value=null; notice.value='存档已载入'
+ panel.value=null; outcomeDismissed.value=false; selected.value=null; itemId.value=null; targetingItemId.value=null; targetingKind.value=null; notice.value=t('notice.loaded')
  persistCurrentSlot(); refreshSlots()
 }
 function continueSlot(slot: number){
  storageError.value=''
  const record=readGameSlot(slot)
- if(!record){ error.value='该存档已不存在'; refreshSlots(); return }
+ if(!record){ error.value=t('error.missingSave'); refreshSlots(); return }
  currentSlot.value=slot; currentCustomSeed.value=record.customSeed
- try { restore(record.envelope, slot, record.playTimeMs) } catch(e){ error.value=`载入失败：${String(e)}` }
+ try { restore(record.envelope, slot, record.playTimeMs) } catch(e){ error.value=t('error.load',{error:String(e)}) }
 }
 function newGameInSlot(slot: number){ pendingSlot.value=slot; selectedClass.value=null; screen.value='hero' }
 function removeSlot(slot: number){ deleteGameSlot(slot); if(currentSlot.value===slot) currentSlot.value=null; refreshSlots() }
-function clearRankings(){ rankingRows.value=[]; rankingDaily.value=loadDailyHistory(); if(!clearStoredRankings()) storageError.value='清除排行榜失败（浏览器存储不可用）'; else rankingDaily.value=loadDailyHistory() }
+function clearRankings(){ rankingRows.value=[]; rankingDaily.value=loadDailyHistory(); if(!clearStoredRankings()) storageError.value=t('error.clearRankings'); else rankingDaily.value=loadDailyHistory() }
 function openRankings(){ rankingRows.value = [...loadRankings()]; rankingDaily.value=loadDailyHistory(); screen.value = 'rankings' }
 /** `WndGame` Start/Rankings only exist without a living hero. */
 function openRankingsFromRun(){ returnToMenu(); openRankings() }
@@ -1675,7 +1698,7 @@ function recordFinishedRun(){
  const outcome = recordRunRanking(s, { customSeedText, gameVersion: APP_VERSION, daily: currentDaily.value, dailyReplay: currentDailyReplay.value })
  rankingDaily.value=loadDailyHistory()
  rankingRows.value = [...outcome.rows]
- if(!outcome.saved && !outcome.duplicate) storageError.value='排行榜保存失败（浏览器存储不可用）'
+ if(!outcome.saved && !outcome.duplicate) storageError.value=t('error.saveRankings')
  if(outcome.duplicate || !outcome.record) return
  let profile=badgeProfile.value
  const newly: string[]=[]
@@ -1706,44 +1729,48 @@ function recordFinishedRun(){
 function openJournal(){ journalTab.value = journalTab.value ?? 'badges'; screen.value = 'journal' }
 function openPlay(){ refreshSlots(); if(playSlots.value.length>0){ screen.value='start' } else { pendingSlot.value=firstEmptyGameSlot(); screen.value='hero' } }
 function toggleSlotSort(){ slotSort.value = slotSort.value==='level' ? 'recent' : 'level'; saveSlotSort(slotSort.value); refreshSlots() }
-async function importFile(e:Event){storageError.value='';const input=e.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;importName.value=file.name;try{if(file.size>20_000_000)throw new Error('存档文件超过 20 MB');restore(JSON.parse(await file.text()))}catch(err){storageError.value=`导入失败：${String(err)}`}finally{input.value=''}}
+async function importFile(e:Event){storageError.value='';const input=e.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;importName.value=file.name;try{if(file.size>20_000_000)throw new Error(t('error.importTooLarge'));restore(JSON.parse(await file.text()))}catch(err){storageError.value=t('error.import',{error:String(err)})}finally{input.value=''}}
 function download(value:unknown,name:string){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportSave(){try{const r=session.save();if(!r.ok)throw new Error(r.error.message);download(r.save,`dungeon-${r.save.runId}.json`)}catch(e){storageError.value=`导出失败：${String(e)}`}}
+function exportSave(){try{const r=session.save();if(!r.ok)throw new Error(r.error.message);download(r.save,`dungeon-${r.save.runId}.json`)}catch(e){storageError.value=t('error.export',{error:String(e)})}}
 function downloadText(text:string,name:string){const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function report(){
  const s=state.value, map=s?.levels.find(l=>l.id===s.currentLevelId)
  const now=new Date(), stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`
  const lines:string[]=[
-  'Shattered Dungeon Web · 问题报告',
-  `生成时间：${now.toISOString()}`,
-  `页面：${location.href}`,
-  `语言/视口/DPR：${navigator.language} · ${innerWidth}×${innerHeight} · ${devicePixelRatio}`,
-  `UA：${navigator.userAgent}`,
+  t('report.title'),
+  t('report.generated',{time:now.toISOString()}),
+  t('report.page',{url:location.href}),
+  t('report.environment',{language:navigator.language,width:innerWidth,height:innerHeight,dpr:devicePixelRatio}),
+  t('report.ua',{ua:navigator.userAgent}),
   '',
-  `种子：${s?.seed ?? '未开始'}`,
-  `局 ID：${s?.runId ?? '无'}`,
-  `版本/修订：schema ${s?.schemaVersion ?? '?'} · revision ${s?.revision ?? '?'}`,
-  `当前层：第 ${map?.depth ?? '?'} 层 · ${map?.typeId ?? '无'}`,
-  `英雄：Lv.${s?.hero.level ?? '?'} · HP ${s?.hero.hp ?? '?'}/${s?.hero.ht ?? '?'} · 力量 ${s?.hero.strength ?? '?'} · 位置 ${s?.hero.pos ?? '?'}`,
-  `阶段：${s?.phase.kind ?? '无'} · 是否可行动：${canAct.value ? '是' : '否'}`,
-  `开发局：${s?.developer.enabled ? (s.developer.tainted ? '启用（已产生调试改动）' : '启用') : '关闭'} · 全视野 ${s?.developer.fullVision ? '开' : '关'} · 无敌 ${s?.developer.invulnerable ? '开' : '关'}`,
-  `动画/面板：${motionMode.value === 'off' ? '静态' : '动画'} · ${panel.value ?? '无'} · 提示：${notice.value || '无'}`,
-  `当前错误：${error.value || '无'}`,
-  `存储错误：${storageError.value || '无'}`,
+  t('report.seed',{seed:s?.seed ?? t('report.notStarted')}),
+  t('report.runId',{id:s?.runId ?? t('common.none')}),
+  t('report.version',{schema:s?.schemaVersion ?? '?',revision:s?.revision ?? '?'}),
+  t('report.floor',{depth:map?.depth ?? '?',type:map?.typeId ?? t('common.none')}),
+  t('report.hero',{level:s?.hero.level ?? '?',hp:s?.hero.hp ?? '?',ht:s?.hero.ht ?? '?',strength:s?.hero.strength ?? '?',pos:s?.hero.pos ?? '?'}),
+  `${t('report.phase',{phase:s?.phase.kind ?? t('common.none'),canAct:t('report.canAct',{value:canAct.value ? t('common.yes') : t('common.no')})})}`,
+  t('report.developer',{
+   enabled:s?.developer.enabled ? (s.developer.tainted ? t('report.developerTainted') : t('report.developerEnabled')) : t('report.developerOff'),
+   vision:s?.developer.fullVision ? t('common.on') : t('common.off'),
+   invulnerable:s?.developer.invulnerable ? t('common.on') : t('common.off'),
+  }),
+  t('report.animation',{mode:motionMode.value === 'off' ? t('report.animationOff') : t('report.animationOn'),panel:panel.value ?? t('common.none'),notice:notice.value || t('common.none')}),
+  t('report.error',{error:error.value || t('common.none')}),
+  t('report.storageError',{error:storageError.value || t('common.none')}),
   '',
-  '已知差异：',
+  t('report.knownDifferences'),
   ...differences.map(item=>`- ${item}`),
   '',
-  '最近日志：',
-  ...(s?.log.filter(entry=>entry.level!=='debug' && entry.messageKey!=='engine.move').slice(-40).map(entry=>`- ${logText(entry)}`) ?? ['- 无']),
+  t('report.recentLog'),
+  ...(s?.log.filter(entry=>entry.level!=='debug' && entry.messageKey!=='engine.move').slice(-40).map(entry=>`- ${logText(entry)}`) ?? [t('report.noEntries')]),
   '',
-  '最近命令：',
-  ...(session.history.slice(-40).map(entry=>{const input=entry.input as {type?:string}|null;return `- ${input?.type ?? '?'} · ${entry.ok ? 'ok' : 'rejected'} · rev ${entry.revision}`})),
+  t('report.recentCommands'),
+  ...(session.history.slice(-40).map(entry=>{const input=entry.input as {type?:string}|null;return t('report.commandLine',{type:input?.type ?? '?',result:entry.ok ? 'ok' : 'rejected',revision:entry.revision})})),
   '',
-  '最近事件：',
-  ...(session.events.slice(-30).map(event=>`- ${event.type} · actor ${event.actorId ?? '-'} → target ${event.targetId ?? '-'} · cell ${event.from ?? '-'}→${event.to ?? '-'}`)),
+  t('report.recentEvents'),
+  ...(session.events.slice(-30).map(event=>t('report.eventLine',{type:event.type,actor:event.actorId ?? '-',target:event.targetId ?? '-',from:event.from ?? '-',to:event.to ?? '-'}))),
   '',
-  '说明：这是紧凑诊断摘要，不包含完整世界状态；需要复现请另存存档。',
+  t('report.note'),
  ]
  downloadText(lines.join('\n'),`shattered-dungeon-report-${(s?.seed ?? 'title').replace(/[^0-9A-Za-z_-]/g,'_')}-${stamp}.txt`)
 }
@@ -1830,7 +1857,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     <div class="game-viewport">
       <DungeonStage ref="stageRef" :key="presentationEpoch" class="world-stage" :scene="scene" :events="presentationEvents" :inset-top="insetTop" :inset-bottom="insetBottom" :motion="motionMode !== 'off'" :selected="selected" :grid="grid" @cell="activate" @inspect="openInspect" @hover="inspectorCell = $event" @error="error = $event" />
 
-      <button v-if="bossView" type="button" class="boss-health" data-testid="boss-health-bar" :data-boss-id="bossView.id" :aria-label="`${bossView.name} ${bossView.hp}/${bossView.ht}${bossView.shielding ? ` 护盾 ${bossView.shielding}` : ''}${bossView.phaseLabel ? `，${bossView.phaseLabel}` : ''}，查看信息`" :title="`${bossView.name}${bossView.phaseLabel ? ` · ${bossView.phaseLabel}` : ''}`" @click="openInspect(bossView.cell)">
+      <button v-if="bossView" type="button" class="boss-health" data-testid="boss-health-bar" :data-boss-id="bossView.id" :aria-label="t('hud.bossAria',{name:bossView.name,hp:bossView.hp,ht:bossView.ht,shield:bossView.shielding?t('hud.bossShield',{value:bossView.shielding}):'',phase:bossView.phaseLabel?t('hud.bossPhaseSuffix',{phase:bossView.phaseLabel}):''})" :title="t('hud.bossTitle',{name:bossView.name,phase:bossView.phaseLabel?` · ${bossView.phaseLabel}`:''})" @click="openInspect(bossView.cell)">
         <span class="boss-health-art" aria-hidden="true">
           <span class="boss-health-hp" :style="{ width: `${bossView.healthRatio * 100}%` }" />
           <span class="boss-health-shield" :style="{ width: `${(bossView.healthRatio + bossView.shieldRatio) * 100}%`, clipPath: `inset(0 0 0 ${bossView.healthRatio * 100}%)` }" />
@@ -1845,35 +1872,35 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       <div v-if="targetingItemId || targetingKind" class="cell-caption targeting-prompt" data-testid="targeting-prompt">
         <GameIcon name="inspect" />
         <span>{{ targetingPromptText }}</span>
-        <button @click="cancelTargeting">取消</button>
+        <button @click="cancelTargeting">{{ t('hud.targetingCancel') }}</button>
       </div>
 
       <aside v-if="panel !== 'log'" class="log-peek">
         <ol ref="logEl" data-testid="game-log" role="log" aria-live="polite">
           <li v-for="entry in visibleLog.slice(-4)" :key="entry.sequence" data-testid="log-entry" :data-sequence="entry.sequence" :class="entry.level">{{ logText(entry) }}</li>
-          <li v-if="!visibleLog.length" class="log-empty">地牢静静等待着你的第一步。用方向键或点击格子开始探索。</li>
+          <li v-if="!visibleLog.length" class="log-empty">{{ t('hud.logEmpty') }}</li>
         </ol>
       </aside>
 
-      <div class="xp-edge" role="progressbar" aria-label="经验" :aria-valuenow="Math.round(xpProgress * 100)" aria-valuemin="0" aria-valuemax="100" data-testid="xp-edge"><i :style="{ width: `${xpProgress * 100}%` }" /></div>
+      <div class="xp-edge" role="progressbar" :aria-label="t('hud.xp')" :aria-valuenow="Math.round(xpProgress * 100)" aria-valuemin="0" aria-valuemax="100" data-testid="xp-edge"><i :style="{ width: `${xpProgress * 100}%` }" /></div>
       <div class="menu-pane" data-testid="menu-pane">
         <span class="menu-version">v{{ APP_VERSION }}</span>
         <button type="button" class="depth-corner" data-testid="depth-label" :aria-label="depthTitle" :title="depthTitle" @click="panel = 'log'">
           <span class="depth-sprite" :style="depthIconStyle" aria-hidden="true"></span>
           <span class="depth-number" aria-hidden="true">{{ map?.depth ?? '？' }}</span>
-          <span class="visually-hidden">第 {{ map?.depth ?? '？' }} 层</span>
+          <span class="visually-hidden">{{ t('hud.depthHidden',{depth:map?.depth ?? '?'}) }}</span>
         </button>
-        <button type="button" class="journal-corner" :class="{ flash: journalFlash }" data-testid="journal-toggle" aria-label="日志" title="日志" @click="openJournalPanel">
+        <button type="button" class="journal-corner" :class="{ flash: journalFlash }" data-testid="journal-toggle" :aria-label="t('hud.journal')" :title="t('hud.journal')" @click="openJournalPanel">
           <span class="journal-icon" aria-hidden="true"></span>
         </button>
-        <button class="settings-corner" data-testid="settings-toggle" aria-label="冒险菜单" title="冒险菜单" @click="panel = 'pause'; actionMenu = false"></button>
+        <button class="settings-corner" data-testid="settings-toggle" :aria-label="t('hud.adventureMenu')" :title="t('hud.adventureMenu')" @click="panel = 'pause'; actionMenu = false"></button>
       </div>
 
       <header ref="statusPane" class="hud status-pane">
-        <div class="hero-row" data-testid="hero-summary" role="button" tabindex="0" aria-label="查看英雄详情" @click="panel = 'hero'" @keydown.enter.prevent="panel = 'hero'" @keydown.space.prevent="panel = 'hero'">
+        <div class="hero-row" data-testid="hero-summary" role="button" tabindex="0" :aria-label="t('hud.viewHero')" @click="panel = 'hero'" @keydown.enter.prevent="panel = 'hero'" @keydown.space.prevent="panel = 'hero'">
           <span class="hero-emblem" aria-hidden="true"><HeroAvatar :hero-class="state.hero.heroClass" :scale="2" /></span>
           <div class="hero-bars">
-            <div class="hp-track" role="progressbar" aria-label="生命" :aria-valuenow="state.hero.hp" :aria-valuemin="0" :aria-valuemax="state.hero.ht" :class="{ 'low-health': state.hero.hp / state.hero.ht <= .25 }">
+            <div class="hp-track" role="progressbar" :aria-label="t('hud.health')" :aria-valuenow="state.hero.hp" :aria-valuemin="0" :aria-valuemax="state.hero.ht" :class="{ 'low-health': state.hero.hp / state.hero.ht <= .25 }">
               <i :style="{ width: `${Math.max(0, Math.min(100, state.hero.hp / state.hero.ht * 100))}%` }" />
               <span class="hp-digits" data-testid="hero-hp">{{ state.hero.hp }}<span>/{{ state.hero.ht }}</span></span>
             </div>
@@ -1883,16 +1910,16 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           </div>
         </div>
         <div v-if="buffViews.length" class="status-chips">
-          <div class="buff-bar" role="group" aria-label="状态效果" data-testid="hero-buffs">
-            <button v-for="buff in buffViews" :key="buff.id" class="buff-slot" :class="buff.tone" :title="`${buff.name}（查看说明）`" :aria-label="`${buff.name}，查看状态说明`" :aria-expanded="panel === 'buff' && buffInfo === buff.id" @click="openBuff(buff.id)">
+          <div class="buff-bar" role="group" :aria-label="t('hud.buffs')" data-testid="hero-buffs">
+            <button v-for="buff in buffViews" :key="buff.id" class="buff-slot" :class="buff.tone" :title="t('hud.buffTitle',{name:buff.name})" :aria-label="t('hud.buffAria',{name:buff.name})" :aria-expanded="panel === 'buff' && buffInfo === buff.id" @click="openBuff(buff.id)">
               <BuffIcon :icon="buff.icon" :label="buff.text" :scale="1" />
             </button>
           </div>
         </div>
       </header>
 
-      <nav ref="toolbar" class="action-bar toolbar" aria-label="冒险操作">
-        <div class="quickbar" data-testid="quickbar" aria-label="快捷栏">
+      <nav ref="toolbar" class="action-bar toolbar" :aria-label="t('hud.actions')">
+        <div class="quickbar" data-testid="quickbar" :aria-label="t('hud.quickbar')">
           <button v-for="slot in QUICKSLOT_SIZE" :key="slot" class="quick-slot" data-ui-click="none" :class="{ targeting: targetingItemId === (quickslotItems[slot - 1]?.id ?? ''), placeholder: !!quickslotPlaceholders[slot - 1] }" data-testid="quick-slot" :data-slot="slot - 1" :data-placeholder="quickslotPlaceholders[slot - 1] ?? undefined" :aria-label="quickslotLabel(slot - 1)" :title="quickslotLabel(slot - 1)" :disabled="(!quickslotItems[slot - 1] && !quickslotPlaceholders[slot - 1]) || !canAct" @click="clickQuickslot(slot - 1)">
             <template v-if="quickslotItems[slot - 1]">
               <ItemIcon :item="quickslotItems[slot - 1]!" :scale="2" />
@@ -1906,30 +1933,30 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
             <span v-else class="quick-empty" aria-hidden="true">+</span>
           </button>
         </div>
-        <div class="toolbar-actions" data-testid="toolbar-actions" role="group" aria-label="游戏操作">
-          <button class="toolbar-tool" data-testid="action-inventory" aria-label="背包（长按快捷开袋）" title="背包（长按快捷开袋）" @pointerdown="inventoryPressStart" @pointerup="inventoryPressEnd" @pointerleave="inventoryPressEnd" @pointercancel="inventoryPressEnd" @contextmenu.prevent="openQuickBag()" @click="openInventoryPanel"><span class="pixel-ui-icon pixel-toolbar pixel-inventory" aria-hidden="true"></span></button>
-          <button class="toolbar-tool" data-testid="action-wait-toolbar" aria-label="等待（长按休息）" title="等待（长按休息）" :disabled="!canAct" @pointerdown="waitPressStart" @pointerup="waitPressEnd" @pointerleave="waitPressEnd" @pointercancel="waitPressEnd" @contextmenu.prevent="dispatch({ type: 'rest' })" @click="waitToolbarClick"><span class="pixel-ui-icon pixel-toolbar pixel-wait" aria-hidden="true"></span></button>
-          <button class="toolbar-tool" data-testid="action-search-toolbar" aria-label="搜索" title="搜索" :disabled="!canAct" @click="dispatch({ type: 'search' })"><span class="pixel-ui-icon pixel-toolbar pixel-search" aria-hidden="true"></span></button>
-          <button class="toolbar-tool" data-testid="action-menu" aria-label="更多操作" title="更多操作" :aria-expanded="actionMenu" @click="actionMenu = !actionMenu"><span class="pixel-ui-icon pixel-toolbar pixel-more" aria-hidden="true"></span></button>
+        <div class="toolbar-actions" data-testid="toolbar-actions" role="group" :aria-label="t('hud.toolbar')">
+          <button class="toolbar-tool" data-testid="action-inventory" :aria-label="t('hud.inventoryPress')" :title="t('hud.inventoryPress')" @pointerdown="inventoryPressStart" @pointerup="inventoryPressEnd" @pointerleave="inventoryPressEnd" @pointercancel="inventoryPressEnd" @contextmenu.prevent="openQuickBag()" @click="openInventoryPanel"><span class="pixel-ui-icon pixel-toolbar pixel-inventory" aria-hidden="true"></span></button>
+          <button class="toolbar-tool" data-testid="action-wait-toolbar" :aria-label="t('hud.waitPress')" :title="t('hud.waitPress')" :disabled="!canAct" @pointerdown="waitPressStart" @pointerup="waitPressEnd" @pointerleave="waitPressEnd" @pointercancel="waitPressEnd" @contextmenu.prevent="dispatch({ type: 'rest' })" @click="waitToolbarClick"><span class="pixel-ui-icon pixel-toolbar pixel-wait" aria-hidden="true"></span></button>
+          <button class="toolbar-tool" data-testid="action-search-toolbar" :aria-label="t('hud.search')" :title="t('hud.search')" :disabled="!canAct" @click="dispatch({ type: 'search' })"><span class="pixel-ui-icon pixel-toolbar pixel-search" aria-hidden="true"></span></button>
+          <button class="toolbar-tool" data-testid="action-menu" :aria-label="t('hud.more')" :title="t('hud.more')" :aria-expanded="actionMenu" @click="actionMenu = !actionMenu"><span class="pixel-ui-icon pixel-toolbar pixel-more" aria-hidden="true"></span></button>
         </div>
       </nav>
 
       <div v-if="actionMenu" class="action-menu" data-testid="action-menu-panel" role="menu">
-        <div class="action-menu-title" aria-hidden="true"><span class="pixel-ranking"></span><span>操作</span></div>
-        <button data-testid="action-wait" :disabled="!canAct" @click="dispatch({ type: 'wait' })"><span>等待</span><kbd>空格</kbd></button>
-        <button data-testid="action-rest" :disabled="!canAct" @click="dispatch({ type: 'rest' })"><span>休息</span><kbd>Z</kbd></button>
-        <button data-testid="action-search" :disabled="!canAct" @click="dispatch({ type: 'search' })"><span>搜索</span></button>
-        <button data-testid="action-inspect" @click="inspectHoveredCell"><span>查看</span><kbd>E</kbd></button>
-        <button v-if="comboView && comboView.highestMove" data-testid="action-combo" :disabled="!canAct" @click="openCombo"><span>连击战技</span><kbd>{{ comboView.count }}</kbd></button>
-        <button data-testid="action-pickup" :disabled="!canAct || !pickup" @click="pickup && dispatch({ type: 'pickup', itemId: pickup })"><span>拾取</span></button>
-        <button v-if="adjacentChest !== null" data-testid="action-open" :disabled="!canAct" @click="adjacentChest !== null && dispatch({ type: 'open', cell: adjacentChest })"><span>打开箱子</span></button>
-        <button v-if="shopBuy" data-testid="action-shop-buy" :disabled="!canAct" @click="openBuy"><span>购买 {{ shopBuy.price }}</span></button>
-        <button v-if="shopkeeperAdjacent" data-testid="action-shop-sell" :disabled="!canAct" @click="openSell"><span>出售物品</span></button>
-        <button v-if="alchemyPot !== null" data-testid="action-alchemy" :disabled="!canAct" @click="panel = 'alchemy'"><span>炼金</span></button>
-        <button v-if="talkNpcAdjacent" data-testid="action-talk" :disabled="!canAct" @click="dispatch({ type: 'talk' }); panel = 'talk'"><span>交谈</span></button>
-        <button data-testid="action-quickbag" :disabled="!state" @click="openQuickBag()"><span>快捷开袋</span><kbd>Shift+B</kbd></button>
-        <button data-testid="action-descend" :disabled="!canAct || !stairs || map?.locked" @click="stairs && dispatch({ type: 'descend', transitionId: stairs.id })"><span>下楼</span></button>
-        <button data-testid="action-ascend" :disabled="!canAct || !upStairs || map?.locked || map?.depth === 1" @click="upStairs && dispatch({ type: 'ascend', transitionId: upStairs.id })"><span>上楼</span></button>
+        <div class="action-menu-title" aria-hidden="true"><span class="pixel-ranking"></span><span>{{ t('hud.actionMenu') }}</span></div>
+        <button data-testid="action-wait" :disabled="!canAct" @click="dispatch({ type: 'wait' })"><span>{{ t('hud.wait') }}</span><kbd>{{ t('settings.space') }}</kbd></button>
+        <button data-testid="action-rest" :disabled="!canAct" @click="dispatch({ type: 'rest' })"><span>{{ t('hud.rest') }}</span><kbd>Z</kbd></button>
+        <button data-testid="action-search" :disabled="!canAct" @click="dispatch({ type: 'search' })"><span>{{ t('hud.search') }}</span></button>
+        <button data-testid="action-inspect" @click="inspectHoveredCell"><span>{{ t('hud.inspect') }}</span><kbd>E</kbd></button>
+        <button v-if="comboView && comboView.highestMove" data-testid="action-combo" :disabled="!canAct" @click="openCombo"><span>{{ t('hud.combo') }}</span><kbd>{{ comboView.count }}</kbd></button>
+        <button data-testid="action-pickup" :disabled="!canAct || !pickup" @click="pickup && dispatch({ type: 'pickup', itemId: pickup })"><span>{{ t('hud.pickup') }}</span></button>
+        <button v-if="adjacentChest !== null" data-testid="action-open" :disabled="!canAct" @click="adjacentChest !== null && dispatch({ type: 'open', cell: adjacentChest })"><span>{{ t('hud.openChest') }}</span></button>
+        <button v-if="shopBuy" data-testid="action-shop-buy" :disabled="!canAct" @click="openBuy"><span>{{ t('hud.buyPrice',{price:shopBuy.price}) }}</span></button>
+        <button v-if="shopkeeperAdjacent" data-testid="action-shop-sell" :disabled="!canAct" @click="openSell"><span>{{ t('hud.sellItem') }}</span></button>
+        <button v-if="alchemyPot !== null" data-testid="action-alchemy" :disabled="!canAct" @click="panel = 'alchemy'"><span>{{ t('hud.alchemy') }}</span></button>
+        <button v-if="talkNpcAdjacent" data-testid="action-talk" :disabled="!canAct" @click="dispatch({ type: 'talk' }); panel = 'talk'"><span>{{ t('hud.talk') }}</span></button>
+        <button data-testid="action-quickbag" :disabled="!state" @click="openQuickBag()"><span>{{ t('hud.quickbag') }}</span><kbd>Shift+B</kbd></button>
+        <button data-testid="action-descend" :disabled="!canAct || !stairs || map?.locked" @click="stairs && dispatch({ type: 'descend', transitionId: stairs.id })"><span>{{ t('hud.descend') }}</span></button>
+        <button data-testid="action-ascend" :disabled="!canAct || !upStairs || map?.locked || map?.depth === 1" @click="upStairs && dispatch({ type: 'ascend', transitionId: upStairs.id })"><span>{{ t('hud.ascend') }}</span></button>
       </div>
     </div>
   </template>
@@ -1937,7 +1964,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   <div v-if="error" class="session-error" data-testid="session-error" role="alert">
     <span class="toast-mark" aria-hidden="true">!</span>
     <span class="toast-text">{{ error }}</span>
-    <button aria-label="关闭错误提示" @click="error = ''">×</button>
+    <button :aria-label="t('hud.closeError')" @click="error = ''">×</button>
   </div>
   <div v-if="notice" class="notice" role="status" @click="notice = ''">{{ notice }}</div>
 
@@ -1947,17 +1974,17 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <WindowIcon v-if="dialogIcon" class="dialog-header-icon" :icon="dialogIcon" :scale="2" />
         <h2 id="dialog-title">{{ title }}</h2>
       </div>
-      <span v-if="panel === 'inventory'" class="inventory-gold" data-testid="inventory-gold" title="金币"><ItemIcon type-id="item:gold" :scale="1" />{{ gold }}</span>
-      <button v-if="request?.cancel !== 'forbidden' && panel !== 'victory'" aria-label="关闭" data-testid="inventory-close" @click="close"><span class="pixel-ui-icon pixel-close" aria-hidden="true"></span></button>
+      <span v-if="panel === 'inventory'" class="inventory-gold" data-testid="inventory-gold" :title="t('hud.gold')"><ItemIcon type-id="item:gold" :scale="1" />{{ gold }}</span>
+      <button v-if="request?.cancel !== 'forbidden' && panel !== 'victory'" :aria-label="t('common.close')" data-testid="inventory-close" @click="close"><span class="pixel-ui-icon pixel-close" aria-hidden="true"></span></button>
     </header>
     <div class="dialog-body">
       <section v-if="restartConfirm" class="confirm-panel">
-        <p>开始新冒险将替换当前局。请先在设置中保存需要保留的进度。</p>
-        <label class="field">世界种子<input v-model="seed" data-testid="restart-seed" /></label>
-        <label class="check"><input v-model="developer" type="checkbox" /> 开发测试局</label>
+        <p>{{ t('hud.restartBody') }}</p>
+        <label class="field">{{ t('hud.worldSeed') }}<input v-model="seed" data-testid="restart-seed" /></label>
+        <label class="check"><input v-model="developer" type="checkbox" /> {{ t('hud.developerRun') }}</label>
         <div class="button-row">
-          <button class="primary" data-testid="restart-confirm" @click="start">确认重新开始</button>
-          <button @click="restartConfirm = false">返回</button>
+          <button class="primary" data-testid="restart-confirm" @click="start">{{ t('hud.confirmRestart') }}</button>
+          <button @click="restartConfirm = false">{{ t('common.back') }}</button>
         </div>
       </section>
 
@@ -1967,32 +1994,32 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           <button v-for="item in selectionItems" :key="item.id" data-ui-click="slot" data-testid="inventory-slot" :data-item-id="item.id" :disabled="!request.candidates.includes(item.id)" @click="selectItem(item)">
             <ItemIcon :item="item" :scale="2" />
             <span>{{ displayItem(item).name }}</span>
-            <small v-if="artifactStats(item) !== null">充能 {{ artifactCharge(item) }}/{{ artifactStats(item)!.chargeCap }}</small>
-                <small v-else-if="wandMax(item) !== null">充能 {{ item.charges ?? 0 }}/{{ wandMax(item) }}</small>
+            <small v-if="artifactStats(item) !== null">{{ t('hud.chargeValue',{current:artifactCharge(item),max:artifactStats(item)!.chargeCap}) }}</small>
+                <small v-else-if="wandMax(item) !== null">{{ t('hud.chargeValue',{current:item.charges ?? 0,max:wandMax(item) ?? 0}) }}</small>
                 <small v-else>×{{ item.quantity }}</small>
           </button>
         </div>
         <div v-else-if="request.kind === 'crown'" class="button-row">
-          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ option === 'exchange' ? '交换（获得 Ratmogrify）' : '取消' }}</button>
+          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ option === 'exchange' ? t('common.exchangeRatmogrify') : t('common.cancel') }}</button>
         </div>
-        <div v-else-if="request.kind === 'armor-ability'" class="button-row"><button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })"><span>{{ ({ 'heroic-leap': 'Heroic Leap', shockwave: 'Shockwave', 'wild-magic': 'Wild Magic', 'shadow-clone': 'Shadow Clone', 'natures-power': "Nature's Power", 'elemental-strike': 'Elemental Strike', trinity: 'Trinity', endure: 'Endure', 'elemental-blast': 'Elemental Blast', 'warp-beacon': 'Warp Beacon', 'smoke-bomb': 'Smoke Bomb', 'death-mark': 'Death Mark', 'spectral-blades': 'Spectral Blades', 'spirit-hawk': 'Spirit Hawk', feint: 'Feint', challenge: 'Challenge', 'power-of-many': 'Power of Many', 'ascended-form': 'Ascended Form' } as Record<string,string>)[option] ?? option }}</span><small>{{ ARMOR_ABILITY_SUMMARIES[option] }}</small></button><button type="button" data-testid="selection-random" @click="confirmRandom(request)">随机</button></div>
+        <div v-else-if="request.kind === 'armor-ability'" class="button-row"><button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })"><span>{{ ARMOR_ABILITY_NAMES[option] ?? option }}</span><small>{{ ARMOR_ABILITY_SUMMARIES[option] }}</small></button><button type="button" data-testid="selection-random" @click="confirmRandom(request)">{{ t('common.random') }}</button></div>
         <div v-else-if="request.kind === 'warp-beacon'" class="button-row">
-          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ ({ teleport: '传送', clear: '清除信标', cancel: '取消' } as Record<string,string>)[option] ?? option }}</button>
+          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ ({ teleport: t('common.teleport'), clear: t('common.clearBeacon'), cancel: t('common.cancel') } as Record<string,string>)[option] ?? option }}</button>
         </div>
         <div v-else-if="request.kind === 'subclass'" class="button-row">
-          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })"><span>{{ SUBCLASS_NAMES[option] ?? option }}</span><small>{{ SUBCLASS_SUMMARIES[option] }}</small></button><button type="button" data-testid="selection-random" @click="confirmRandom(request)">随机</button>
+          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })"><span>{{ SUBCLASS_NAMES[option] ?? option }}</span><small>{{ SUBCLASS_SUMMARIES[option] }}</small></button><button type="button" data-testid="selection-random" @click="confirmRandom(request)">{{ t('common.random') }}</button>
         </div>
         <div v-else-if="request.kind === 'talent-tier'" class="button-row">
-          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option: String(option) })">天赋阶层 {{ option }}（+2 点）</button>
+          <button v-for="option in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option: String(option) })">{{ t('common.talentTier',{tier:option}) }}</button>
         </div>
         <div v-else-if="request.kind === 'talent'" class="talent-choice">
           <div v-for="block in talentChoiceBlocks" :key="block.tier" class="talent-choice-tier">
-            <h4>第 {{ block.tier }} 阶层</h4>
+            <h4>{{ t('common.tierHeading',{tier:block.tier}) }}</h4>
             <div class="button-row">
               <button v-for="entry in block.entries" :key="entry.id" data-testid="selection-option" :data-option="entry.id" @click="selectTalent(entry.id)">
                 <TalentIcon :icon="entry.icon" :scale="1" />
                 <span>{{ entry.title }}</span>
-                <small v-if="entry.points > 0">已投入 {{ entry.points }} 点</small>
+                <small v-if="entry.points > 0">{{ t('common.pointsInvested',{points:entry.points}) }}</small>
               </button>
             </div>
           </div>
@@ -2000,8 +2027,8 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <div v-else-if="request.kind === 'confirmation'" class="button-row">
           <button v-for="(option, index) in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ confirmationOptionLabel(request, option, index) }}</button>
         </div>
-        <p v-if="cancelConfirm" class="warning callout">取消可能仍消耗卷轴或行动。</p>
-        <button v-if="request.cancel !== 'forbidden'" :data-testid="cancelConfirm ? 'cancel-consumption-confirm' : 'selection-cancel'" @click="cancelSelection">{{ cancelConfirm ? '确认取消并接受消耗' : '取消选择' }}</button>
+        <p v-if="cancelConfirm" class="warning callout">{{ t('common.cancelWarning') }}</p>
+        <button v-if="request.cancel !== 'forbidden'" :data-testid="cancelConfirm ? 'cancel-consumption-confirm' : 'selection-cancel'" @click="cancelSelection">{{ cancelConfirm ? t('common.confirmCancelCost') : t('common.cancelSelection') }}</button>
       </section>
 
       <ShopTradeWindow v-else-if="trade" :mode="trade.kind" :gold="gold" :can-act="canAct" :buy="shopBuy" :steal="shopSteal" :sell="shopSell" :buyback="shopBuyback" @buy="buyNow" @steal="stealNow" @sell="sellNow" @buyback="buybackNow" />
@@ -2023,34 +2050,34 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           <a v-for="link in titleNotice.links" :key="link.href" :href="link.href" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
         </div>
         <p v-if="titleNotice.note" class="muted">{{ titleNotice.note }}</p>
-        <button data-testid="title-notice-close" @click="panel = null">关闭</button>
+        <button data-testid="title-notice-close" @click="panel = null">{{ t('common.close') }}</button>
       </section>
 
       <section v-else-if="panel === 'alchemy'" data-testid="alchemy-panel" class="alchemy-panel">
         <div class="panel-summary">
-          <span><GameIcon name="coin" /> 炼金能量 {{ alchemyEnergy }}</span>
-          <button class="alchemy-energize" data-testid="alchemy-energize-open" :disabled="!canAct || alchemyPot === null" :title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : '提炼物品'" @click="dispatch({ type: 'energize' })">+</button>
-          <span class="muted">神秘肉 {{ mysteryMeatCount }}</span>
+          <span><GameIcon name="coin" /> {{ t('alchemy.energy',{value:alchemyEnergy}) }}</span>
+          <button class="alchemy-energize" data-testid="alchemy-energize-open" :disabled="!canAct || alchemyPot === null" :title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')" @click="dispatch({ type: 'energize' })">+</button>
+          <span class="muted">{{ t('alchemy.mysteryMeat',{value:mysteryMeatCount}) }}</span>
         </div>
         <div class="inv-section">
-          <div class="section-head"><h3>可酿造</h3><span class="muted">Laboratory 炼金锅</span></div>
+          <div class="section-head"><h3>{{ t('alchemy.brewable') }}</h3><span class="muted">{{ t('alchemy.laboratory') }}</span></div>
           <button v-if="trinketUpgrade" class="item-action" data-testid="alchemy-trinket-upgrade" :disabled="!canAct || alchemyPot === null || alchemyEnergy < trinketUpgrade.cost" @click="brewRecipe('trinket-upgrade')">
-            升级 {{ trinketUpgrade.name }} 到 +{{ trinketUpgrade.nextLevel }} · {{ trinketUpgrade.cost }} 能量
+            {{ t('alchemy.upgradeTrinket',{name:trinketUpgrade.name,level:trinketUpgrade.nextLevel,cost:trinketUpgrade.cost}) }}
           </button>
           <button v-for="view in alchemyRecipeViews" :key="view.recipe.id" class="item-action" :data-testid="`alchemy-recipe-${view.recipe.id}`" :disabled="!view.available" @click="brewRecipe(view.recipe.id)">
-            {{ view.outputName }} ×{{ view.recipe.output.quantity }} · {{ view.inputNames }} + {{ view.recipe.energyCost }} 能量
-            <small v-if="view.missingInputs.length" class="muted">缺少 {{ view.missingInputs.join('、') }}</small>
+            {{ t('alchemy.recipeLine',{name:view.outputName,quantity:view.recipe.output.quantity,inputs:view.inputNames,cost:view.recipe.energyCost}) }}
+            <small v-if="view.missingInputs.length" class="muted">{{ t('alchemy.missing',{inputs:view.missingInputs.join(t('common.enumSeparator'))}) }}</small>
           </button>
-          <p v-if="alchemyEnergy < 1" class="muted">需要能量晶体；拾取能量晶体可补充炼金能量。</p>
-          <p v-else-if="mysteryMeatCount < 1" class="muted">需要神秘肉。</p>
+          <p v-if="alchemyEnergy < 1" class="muted">{{ t('alchemy.needEnergy') }}</p>
+          <p v-else-if="mysteryMeatCount < 1" class="muted">{{ t('alchemy.needMeat') }}</p>
         </div>
-        <p class="muted">配方来自上游 StewedMeat / MeatPie / Bomb 系列；指南页与完整配方书尚未移植。</p>
+        <p class="muted">{{ t('alchemy.note') }}</p>
       </section>
 
       <section v-else-if="panel === 'log'" data-testid="log-panel" class="log-panel">
         <ol class="full-log" role="log" aria-live="polite">
           <li v-for="entry in visibleLog" :key="entry.sequence" :class="entry.level">{{ logText(entry) }}</li>
-          <li v-if="!visibleLog.length" class="log-empty">地牢静静等待着你的第一步。</li>
+          <li v-if="!visibleLog.length" class="log-empty">{{ t('hud.logEmptyShort') }}</li>
         </ol>
       </section>
 
@@ -2060,38 +2087,38 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           <HeroAvatar :hero-class="state.hero.heroClass" :scale="4" />
           <div class="hero-detail-title">
             <h3>{{ heroClassName }} Lv.{{ state.hero.level }}</h3>
-            <small>生命 {{ state.hero.hp }}<span v-if="state.hero.shielding > 0"> +{{ state.hero.shielding }}</span> / {{ state.hero.ht }}</small>
-            <button type="button" class="hero-info-link" data-testid="hero-info-open" @click="panel = 'hero-info'">英雄信息</button>
+            <small>{{ t('hud.health') }} {{ state.hero.hp }}<span v-if="state.hero.shielding > 0"> +{{ state.hero.shielding }}</span> / {{ state.hero.ht }}</small>
+            <button type="button" class="hero-info-link" data-testid="hero-info-open" @click="panel = 'hero-info'">{{ t('hero.title') }}</button>
           </div>
         </div>
         <dl class="hero-stat-grid">
-          <div><dt>力量</dt><dd data-testid="hero-stat-strength">{{ state.hero.strength }}</dd></div>
-          <div><dt>经验</dt><dd data-testid="hero-stat-xp">{{ state.hero.experience }} / {{ heroMaxExperience }}</dd></div>
-          <div><dt>金币</dt><dd data-testid="hero-stat-gold">{{ state.gold }}</dd></div>
-          <div><dt>最深楼层</dt><dd data-testid="hero-stat-depth">第 {{ deepestDepth }} 层</dd></div>
-          <div><dt>种子</dt><dd data-testid="hero-stat-seed">{{ state.seed }}</dd></div>
-          <div v-if="state.hero.subclass"><dt>专精</dt><dd><button type="button" class="hero-subclass-link" data-testid="hero-subclass" @click="openSubclass">{{ SUBCLASS_NAMES[state.hero.subclass] ?? state.hero.subclass }} · 详情</button></dd></div>
-          <div v-if="state.hero.heroClass === 'duelist'"><dt>武器充能</dt><dd data-testid="hero-weapon-charges">{{ state.hero.weaponCharges ?? 0 }}</dd></div>
-          <div v-if="state.hero.subclass === 'monk'"><dt>内力</dt><dd data-testid="hero-inner-energy">{{ Math.floor(state.hero.innerEnergy ?? 0) }} / {{ monkEnergyCapOf(state.hero.level) }}</dd><button type="button" class="hero-subclass-link" data-testid="hero-monk-abilities" @click="panel = 'monk'">武功</button></div>
-          <div v-if="(state.hero.bodyFormUntil ?? 0) > state.scheduler.now"><dt>身体形态</dt><dd data-testid="hero-body-form">{{ state.hero.bodyFormEnchant ?? state.hero.bodyFormGlyph ?? '' }} · {{ (state.hero.bodyFormUntil ?? 0) - state.scheduler.now }} 回合</dd></div>
-          <div v-if="(state.hero.spiritFormUntil ?? 0) > state.scheduler.now"><dt>精神形态</dt><dd data-testid="hero-spirit-form">{{ (state.hero.spiritFormUntil ?? 0) - state.scheduler.now }} 回合</dd></div>
-          <div v-if="state.hero.trinityBody"><dt>身体形态存储</dt><dd data-testid="hero-trinity-body">{{ state.hero.trinityBody }}</dd></div>
-          <div v-if="state.hero.trinityMind"><dt>心灵形态存储</dt><dd data-testid="hero-trinity-mind">已存储法杖</dd></div>
-          <div v-if="state.hero.trinitySpirit"><dt>精神形态存储</dt><dd data-testid="hero-trinity-spirit">已存储戒指/神器</dd></div>
-          <div v-if="state.hero.subclass === 'assassin'"><dt>准备</dt><dd data-testid="hero-preparation">{{ state.hero.preparation ?? 0 }} / 9</dd></div>
-          <div v-if="state.hero.subclass === 'freerunner'"><dt>动量</dt><dd data-testid="hero-momentum">{{ momentum.stacks }} / 10<span v-if="momentum.freerunTurns > 0"> · 逸动 {{ momentum.freerunTurns }} 回合</span><span v-else-if="momentum.freerunCooldown > 0"> · 恢复 {{ momentum.freerunCooldown }}</span></dd></div>
-          <div v-if="state.hero.subclass === 'berserker' && state.hero.rage !== undefined"><dt>怒气</dt><dd data-testid="hero-rage">{{ Math.floor(state.hero.rage) }} / {{ berserkerRageMax(state.hero.talents?.['endless-rage'] ?? 0) }}<span v-if="(state.hero.berserkUntil ?? 0) > state.scheduler.now"> · 狂暴</span><span v-else-if="(state.hero.berserkRecoveringUntil ?? 0) > state.scheduler.now"> · 恢复</span></dd></div>
-          <div v-if="state.hero.armorAbility"><dt>护甲能力</dt><dd data-testid="hero-armor-ability">{{ state.hero.armorAbility === 'ratmogrify' ? 'Ratmogrify' : state.hero.armorAbility === 'heroic-leap' ? 'Heroic Leap' : state.hero.armorAbility === 'shockwave' ? 'Shockwave' : state.hero.armorAbility === 'wild-magic' ? 'Wild Magic' : state.hero.armorAbility === 'shadow-clone' ? 'Shadow Clone' : state.hero.armorAbility === 'natures-power' ? "Nature's Power" : state.hero.armorAbility === 'elemental-strike' ? 'Elemental Strike' : state.hero.armorAbility === 'trinity' ? 'Trinity' : state.hero.armorAbility === 'elemental-blast' ? 'Elemental Blast' : state.hero.armorAbility === 'smoke-bomb' ? 'Smoke Bomb' : state.hero.armorAbility === 'spectral-blades' ? 'Spectral Blades' : state.hero.armorAbility === 'feint' ? 'Feint' : state.hero.armorAbility === 'power-of-many' ? 'Power of Many' : state.hero.armorAbility === 'warp-beacon' ? 'Warp Beacon' : state.hero.armorAbility === 'death-mark' ? 'Death Mark' : state.hero.armorAbility === 'spirit-hawk' ? 'Spirit Hawk' : state.hero.armorAbility === 'challenge' ? 'Challenge' : state.hero.armorAbility === 'ascended-form' ? 'Ascended Form' : state.hero.armorAbility === 'endure' ? 'Endure' : state.hero.armorAbility }} · 充能 {{ Math.floor(state.hero.armorAbilityCharge ?? 0) }}/{{ ARMOR_CHARGE_MAX }} · 消耗 {{ armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0) }}%</dd><button v-if="state.hero.armorAbility === 'ratmogrify'" data-testid="armor-ability-ratmogrify" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginRatmogrify">施放 Ratmogrify</button><button v-if="state.hero.armorAbility === 'heroic-leap'" data-testid="armor-ability-heroic-leap" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginHeroicLeap">施放 Heroic Leap</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['body-form']" data-testid="body-form" :disabled="!canAct" @click="dispatch({type:'body-form'})">铭刻身体形态</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['mind-form']" data-testid="mind-form" :disabled="!canAct" @click="dispatch({type:'mind-form'})">铭刻心灵形态</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['spirit-form']" data-testid="spirit-form" :disabled="!canAct" @click="dispatch({type:'spirit-form'})">铭刻精神形态</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinityBody" data-testid="armor-ability-trinity" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginTrinity('body')">Trinity·身体</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinityMind" data-testid="trinity-mind" :disabled="!canAct" @click="beginTrinity('mind')">Trinity·心灵</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinitySpirit" data-testid="trinity-spirit" :disabled="!canAct" @click="beginTrinity('spirit')">Trinity·精神</button><button v-if="state.hero.armorAbility === 'elemental-strike'" data-testid="armor-ability-elemental-strike" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginElementalStrike">施放 Elemental Strike</button><button v-if="state.hero.armorAbility === 'natures-power'" data-testid="armor-ability-natures-power" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginNaturesPower">施放 Nature's Power</button><button v-if="state.hero.armorAbility === 'shadow-clone'" data-testid="armor-ability-shadow-clone" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginShadowClone">施放 Shadow Clone</button><button v-if="state.hero.armorAbility === 'wild-magic'" data-testid="armor-ability-wild-magic" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginWildMagic">施放 Wild Magic</button><button v-if="state.hero.armorAbility === 'shockwave'" data-testid="armor-ability-shockwave" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginShockwave">施放 Shockwave</button><button v-if="state.hero.armorAbility === 'elemental-blast'" data-testid="armor-ability-elemental-blast" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginElementalBlast">施放 Elemental Blast</button><button v-if="state.hero.armorAbility === 'smoke-bomb'" data-testid="armor-ability-smoke-bomb" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSmokeBomb">施放 Smoke Bomb</button><button v-if="state.hero.armorAbility === 'spectral-blades'" data-testid="armor-ability-spectral-blades" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSpectralBlades">施放 Spectral Blades</button><button v-if="state.hero.armorAbility === 'feint'" data-testid="armor-ability-feint" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginFeint">施放 Feint</button><button v-if="state.hero.armorAbility === 'power-of-many'" data-testid="armor-ability-power-of-many" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginPowerOfMany">施放 Power of Many</button><button v-if="state.hero.armorAbility === 'warp-beacon'" data-testid="armor-ability-warp-beacon" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginWarpBeacon">施放 Warp Beacon</button><button v-if="state.hero.armorAbility === 'warp-beacon' && state.hero.warpBeacon" data-testid="warp-beacon-clear" :disabled="!canAct" @click="clearWarpBeacon">清除信标</button><button v-if="state.hero.armorAbility === 'death-mark'" data-testid="armor-ability-death-mark" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginDeathMark">施放 Death Mark</button><button v-if="state.hero.armorAbility === 'spirit-hawk'" data-testid="armor-ability-spirit-hawk" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSpiritHawk">施放 Spirit Hawk</button><button v-if="state.hero.armorAbility === 'challenge'" data-testid="armor-ability-challenge" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginChallenge">施放 Challenge</button><button v-if="state.hero.armorAbility === 'ascended-form'" data-testid="armor-ability-ascended-form" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginAscendedForm">施放 Ascended Form</button><button v-if="state.hero.talents?.['shield-of-light']" data-testid="shield-of-light" :disabled="!canAct" @click="beginShieldOfLight">施放 Shield of Light</button><button v-if="state.hero.talents?.['sunray']" data-testid="sunray" :disabled="!canAct" @click="beginSunray">施放 Sunray</button><button v-if="state.hero.talents?.['cleanse']" data-testid="cleanse" :disabled="!canAct" @click="beginCleanse">施放 Cleanse</button><button v-if="state.hero.talents?.['holy-intuition']" data-testid="holy-intuition" :disabled="!canAct" @click="beginHolyIntuition">施放 Holy Intuition</button><button v-if="state.hero.talents?.['lay-on-hands']" data-testid="lay-on-hands" :disabled="!canAct" @click="beginLayOnHands">施放 Lay on Hands</button><button v-if="state.hero.talents?.['aura-of-protection']" data-testid="aura-of-protection" :disabled="!canAct" @click="beginAuraOfProtection">施放 Aura of Protection</button><button v-if="state.hero.talents?.['holy-lance']" data-testid="holy-lance" :disabled="!canAct" @click="beginHolyLance">施放 Holy Lance</button><button v-if="state.hero.talents?.['mnemonic-prayer']" data-testid="mnemonic-prayer" :disabled="!canAct" @click="beginMnemonicPrayer">施放 Mnemonic Prayer</button><button v-if="state.hero.talents?.['bless']" data-testid="bless" :disabled="!canAct" @click="beginBless">施放 Bless</button><button v-if="state.hero.talents?.['hallowed-ground']" data-testid="hallowed-ground" :disabled="!canAct" @click="beginHallowedGround">施放 Hallowed Ground</button><button v-if="state.hero.talents?.['wall-of-light']" data-testid="wall-of-light" :disabled="!canAct" @click="beginWallOfLight">施放 Wall of Light</button><button v-if="state.hero.talents?.['ally-warp']" data-testid="ally-warp" :disabled="!canAct" @click="beginAllyWarp">施放 Ally Warp</button><button v-if="state.hero.talents?.['light-cloak'] || state.hero.equipment.artifact === 'item:cloak-of-shadows'" data-testid="cloak-stealth" :disabled="!canAct" @click="beginCloakStealth">潜行</button><button v-if="state.hero.subclass === 'berserker' && (state.hero.rage ?? 0) >= 100" data-testid="berserk" :disabled="!canAct || (state.hero.berserkUntil ?? 0) > state.scheduler.now || (state.hero.berserkRecoveringUntil ?? 0) > state.scheduler.now" @click="beginBerserk">狂暴</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 1" data-testid="monk-flurry" :disabled="!canAct" @click="beginMonkAbility('flurry')">连击</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 2" data-testid="monk-focus" :disabled="!canAct" @click="beginMonkAbility('focus')">专注</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 3" data-testid="monk-dash" :disabled="!canAct" @click="beginMonkAbility('dash')">疾冲</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 4" data-testid="monk-dragon-kick" :disabled="!canAct" @click="beginMonkAbility('dragon-kick')">龙踢</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 5" data-testid="monk-meditate" :disabled="!canAct" @click="beginMonkAbility('meditate')">冥想</button><button v-if="state.hero.subclass === 'freerunner' && momentum.stacks > 0" data-testid="freerun" :disabled="!canAct" @click="beginFreerun">逸动</button><button v-if="state.hero.heroClass === 'duelist' && ((state.hero.weaponCharges ?? 0) >= 1 || (state.hero.cleaveFreeUntil ?? 0) > state.scheduler.now)" data-testid="weapon-ability" :disabled="!canAct" @click="beginWeaponAbility">{{ weaponAbilityName() }}</button><button v-if="state.hero.armorAbility === 'endure'" data-testid="armor-ability-endure" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginEndure">施放 Endure</button></div>
+          <div><dt>{{ t('hero.strength') }}</dt><dd data-testid="hero-stat-strength">{{ state.hero.strength }}</dd></div>
+          <div><dt>{{ t('hero.experience') }}</dt><dd data-testid="hero-stat-xp">{{ state.hero.experience }} / {{ heroMaxExperience }}</dd></div>
+          <div><dt>{{ t('hero.gold') }}</dt><dd data-testid="hero-stat-gold">{{ state.gold }}</dd></div>
+          <div><dt>{{ t('hero.deepest') }}</dt><dd data-testid="hero-stat-depth">{{ t('hero.depthValue',{depth:deepestDepth}) }}</dd></div>
+          <div><dt>{{ t('hero.seed') }}</dt><dd data-testid="hero-stat-seed">{{ state.seed }}</dd></div>
+          <div v-if="state.hero.subclass"><dt>{{ t('hero.subclass') }}</dt><dd><button type="button" class="hero-subclass-link" data-testid="hero-subclass" @click="openSubclass">{{ t('hero.detail',{name:SUBCLASS_NAMES[state.hero.subclass] ?? state.hero.subclass}) }}</button></dd></div>
+          <div v-if="state.hero.heroClass === 'duelist'"><dt>{{ t('hero.weaponCharges') }}</dt><dd data-testid="hero-weapon-charges">{{ state.hero.weaponCharges ?? 0 }}</dd></div>
+          <div v-if="state.hero.subclass === 'monk'"><dt>{{ t('hero.innerEnergy') }}</dt><dd data-testid="hero-inner-energy">{{ Math.floor(state.hero.innerEnergy ?? 0) }} / {{ monkEnergyCapOf(state.hero.level) }}</dd><button type="button" class="hero-subclass-link" data-testid="hero-monk-abilities" @click="panel = 'monk'">{{ t('hero.monkAbilities') }}</button></div>
+          <div v-if="(state.hero.bodyFormUntil ?? 0) > state.scheduler.now"><dt>{{ t('hero.bodyForm') }}</dt><dd data-testid="hero-body-form">{{ state.hero.bodyFormEnchant ?? state.hero.bodyFormGlyph ?? '' }} · {{ t('hero.turns',{turns:(state.hero.bodyFormUntil ?? 0) - state.scheduler.now}) }}</dd></div>
+          <div v-if="(state.hero.spiritFormUntil ?? 0) > state.scheduler.now"><dt>{{ t('hero.spiritForm') }}</dt><dd data-testid="hero-spirit-form">{{ t('hero.turns',{turns:(state.hero.spiritFormUntil ?? 0) - state.scheduler.now}) }}</dd></div>
+          <div v-if="state.hero.trinityBody"><dt>{{ t('hero.bodyFormStored') }}</dt><dd data-testid="hero-trinity-body">{{ state.hero.trinityBody }}</dd></div>
+          <div v-if="state.hero.trinityMind"><dt>{{ t('hero.mindFormStored') }}</dt><dd data-testid="hero-trinity-mind">{{ t('hero.storedWand') }}</dd></div>
+          <div v-if="state.hero.trinitySpirit"><dt>{{ t('hero.spiritFormStored') }}</dt><dd data-testid="hero-trinity-spirit">{{ t('hero.storedRingArtifact') }}</dd></div>
+          <div v-if="state.hero.subclass === 'assassin'"><dt>{{ t('hero.preparation') }}</dt><dd data-testid="hero-preparation">{{ state.hero.preparation ?? 0 }} / 9</dd></div>
+          <div v-if="state.hero.subclass === 'freerunner'"><dt>{{ t('hero.momentum') }}</dt><dd data-testid="hero-momentum">{{ momentum.stacks }} / 10<span v-if="momentum.freerunTurns > 0"> · {{ t('hero.freerun',{turns:momentum.freerunTurns}) }}</span><span v-else-if="momentum.freerunCooldown > 0"> · {{ t('hero.recover',{value:momentum.freerunCooldown}) }}</span></dd></div>
+          <div v-if="state.hero.subclass === 'berserker' && state.hero.rage !== undefined"><dt>{{ t('hero.rage') }}</dt><dd data-testid="hero-rage">{{ Math.floor(state.hero.rage) }} / {{ berserkerRageMax(state.hero.talents?.['endless-rage'] ?? 0) }}<span v-if="(state.hero.berserkUntil ?? 0) > state.scheduler.now"> · {{ t('hero.berserk') }}</span><span v-else-if="(state.hero.berserkRecoveringUntil ?? 0) > state.scheduler.now"> · {{ t('hero.recovering') }}</span></dd></div>
+          <div v-if="state.hero.armorAbility"><dt>{{ t('hero.armorAbility') }}</dt><dd data-testid="hero-armor-ability">{{ ARMOR_ABILITY_NAMES[state.hero.armorAbility] ?? state.hero.armorAbility }} · {{ t('hud.chargeValue',{current:Math.floor(state.hero.armorAbilityCharge ?? 0),max:ARMOR_CHARGE_MAX}) }} · {{ t('hero.armorCost',{cost:armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)}) }}</dd><button v-if="state.hero.armorAbility === 'ratmogrify'" data-testid="armor-ability-ratmogrify" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginRatmogrify">{{ t('hud.armorCast',{ability:t('abilityName.ratmogrify')}) }}</button><button v-if="state.hero.armorAbility === 'heroic-leap'" data-testid="armor-ability-heroic-leap" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginHeroicLeap">{{ t('hud.armorCast',{ability:t('abilityName.heroicLeap')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['body-form']" data-testid="body-form" :disabled="!canAct" @click="dispatch({type:'body-form'})">{{ t('hud.inscribeForm',{form:t('form.body')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['mind-form']" data-testid="mind-form" :disabled="!canAct" @click="dispatch({type:'mind-form'})">{{ t('hud.inscribeForm',{form:t('hero.mindForm')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.talents?.['spirit-form']" data-testid="spirit-form" :disabled="!canAct" @click="dispatch({type:'spirit-form'})">{{ t('hud.inscribeForm',{form:t('form.spirit')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinityBody" data-testid="armor-ability-trinity" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginTrinity('body')">{{ t('hud.trinityForm',{form:t('form.body')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinityMind" data-testid="trinity-mind" :disabled="!canAct" @click="beginTrinity('mind')">{{ t('hud.trinityForm',{form:t('hero.mindForm')}) }}</button><button v-if="state.hero.armorAbility === 'trinity' && state.hero.trinitySpirit" data-testid="trinity-spirit" :disabled="!canAct" @click="beginTrinity('spirit')">{{ t('hud.trinityForm',{form:t('form.spirit')}) }}</button><button v-if="state.hero.armorAbility === 'elemental-strike'" data-testid="armor-ability-elemental-strike" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginElementalStrike">{{ t('hud.armorCast',{ability:t('abilityName.elementalStrike')}) }}</button><button v-if="state.hero.armorAbility === 'natures-power'" data-testid="armor-ability-natures-power" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginNaturesPower">{{ t('hud.armorCast',{ability:t('abilityName.naturesPower')}) }}</button><button v-if="state.hero.armorAbility === 'shadow-clone'" data-testid="armor-ability-shadow-clone" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginShadowClone">{{ t('hud.armorCast',{ability:t('abilityName.shadowClone')}) }}</button><button v-if="state.hero.armorAbility === 'wild-magic'" data-testid="armor-ability-wild-magic" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginWildMagic">{{ t('hud.armorCast',{ability:t('abilityName.wildMagic')}) }}</button><button v-if="state.hero.armorAbility === 'shockwave'" data-testid="armor-ability-shockwave" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginShockwave">{{ t('hud.armorCast',{ability:t('abilityName.shockwave')}) }}</button><button v-if="state.hero.armorAbility === 'elemental-blast'" data-testid="armor-ability-elemental-blast" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginElementalBlast">{{ t('hud.armorCast',{ability:t('abilityName.elementalBlast')}) }}</button><button v-if="state.hero.armorAbility === 'smoke-bomb'" data-testid="armor-ability-smoke-bomb" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSmokeBomb">{{ t('hud.armorCast',{ability:t('abilityName.smokeBomb')}) }}</button><button v-if="state.hero.armorAbility === 'spectral-blades'" data-testid="armor-ability-spectral-blades" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSpectralBlades">{{ t('hud.armorCast',{ability:t('abilityName.spectralBlades')}) }}</button><button v-if="state.hero.armorAbility === 'feint'" data-testid="armor-ability-feint" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginFeint">{{ t('hud.armorCast',{ability:t('abilityName.feint')}) }}</button><button v-if="state.hero.armorAbility === 'power-of-many'" data-testid="armor-ability-power-of-many" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginPowerOfMany">{{ t('hud.armorCast',{ability:t('abilityName.powerOfMany')}) }}</button><button v-if="state.hero.armorAbility === 'warp-beacon'" data-testid="armor-ability-warp-beacon" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginWarpBeacon">{{ t('hud.armorCast',{ability:t('abilityName.warpBeacon')}) }}</button><button v-if="state.hero.armorAbility === 'warp-beacon' && state.hero.warpBeacon" data-testid="warp-beacon-clear" :disabled="!canAct" @click="clearWarpBeacon">{{ t('common.clearBeacon') }}</button><button v-if="state.hero.armorAbility === 'death-mark'" data-testid="armor-ability-death-mark" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginDeathMark">{{ t('hud.armorCast',{ability:t('abilityName.deathMark')}) }}</button><button v-if="state.hero.armorAbility === 'spirit-hawk'" data-testid="armor-ability-spirit-hawk" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginSpiritHawk">{{ t('hud.armorCast',{ability:t('abilityName.spiritHawk')}) }}</button><button v-if="state.hero.armorAbility === 'challenge'" data-testid="armor-ability-challenge" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginChallenge">{{ t('hud.armorCast',{ability:t('abilityName.challenge')}) }}</button><button v-if="state.hero.armorAbility === 'ascended-form'" data-testid="armor-ability-ascended-form" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginAscendedForm">{{ t('hud.armorCast',{ability:t('abilityName.ascendedForm')}) }}</button><button v-if="state.hero.talents?.['shield-of-light']" data-testid="shield-of-light" :disabled="!canAct" @click="beginShieldOfLight">{{ t('hud.armorCast',{ability:t('abilityName.shieldOfLight')}) }}</button><button v-if="state.hero.talents?.['sunray']" data-testid="sunray" :disabled="!canAct" @click="beginSunray">{{ t('hud.armorCast',{ability:t('abilityName.sunray')}) }}</button><button v-if="state.hero.talents?.['cleanse']" data-testid="cleanse" :disabled="!canAct" @click="beginCleanse">{{ t('hud.armorCast',{ability:t('abilityName.cleanse')}) }}</button><button v-if="state.hero.talents?.['holy-intuition']" data-testid="holy-intuition" :disabled="!canAct" @click="beginHolyIntuition">{{ t('hud.armorCast',{ability:t('abilityName.holyIntuition')}) }}</button><button v-if="state.hero.talents?.['lay-on-hands']" data-testid="lay-on-hands" :disabled="!canAct" @click="beginLayOnHands">{{ t('hud.armorCast',{ability:t('abilityName.layOnHands')}) }}</button><button v-if="state.hero.talents?.['aura-of-protection']" data-testid="aura-of-protection" :disabled="!canAct" @click="beginAuraOfProtection">{{ t('hud.armorCast',{ability:t('abilityName.auraOfProtection')}) }}</button><button v-if="state.hero.talents?.['holy-lance']" data-testid="holy-lance" :disabled="!canAct" @click="beginHolyLance">{{ t('hud.armorCast',{ability:t('abilityName.holyLance')}) }}</button><button v-if="state.hero.talents?.['mnemonic-prayer']" data-testid="mnemonic-prayer" :disabled="!canAct" @click="beginMnemonicPrayer">{{ t('hud.armorCast',{ability:t('abilityName.mnemonicPrayer')}) }}</button><button v-if="state.hero.talents?.['bless']" data-testid="bless" :disabled="!canAct" @click="beginBless">{{ t('hud.armorCast',{ability:t('abilityName.bless')}) }}</button><button v-if="state.hero.talents?.['hallowed-ground']" data-testid="hallowed-ground" :disabled="!canAct" @click="beginHallowedGround">{{ t('hud.armorCast',{ability:t('abilityName.hallowedGround')}) }}</button><button v-if="state.hero.talents?.['wall-of-light']" data-testid="wall-of-light" :disabled="!canAct" @click="beginWallOfLight">{{ t('hud.armorCast',{ability:t('abilityName.wallOfLight')}) }}</button><button v-if="state.hero.talents?.['ally-warp']" data-testid="ally-warp" :disabled="!canAct" @click="beginAllyWarp">{{ t('hud.armorCast',{ability:t('abilityName.allyWarp')}) }}</button><button v-if="state.hero.talents?.['light-cloak'] || state.hero.equipment.artifact === 'item:cloak-of-shadows'" data-testid="cloak-stealth" :disabled="!canAct" @click="beginCloakStealth">{{ t('abilityName.cloakStealth') }}</button><button v-if="state.hero.subclass === 'berserker' && (state.hero.rage ?? 0) >= 100" data-testid="berserk" :disabled="!canAct || (state.hero.berserkUntil ?? 0) > state.scheduler.now || (state.hero.berserkRecoveringUntil ?? 0) > state.scheduler.now" @click="beginBerserk">{{ t('abilityName.berserk') }}</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 1" data-testid="monk-flurry" :disabled="!canAct" @click="beginMonkAbility('flurry')">{{ t('abilityName.flurry') }}</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 2" data-testid="monk-focus" :disabled="!canAct" @click="beginMonkAbility('focus')">{{ t('abilityName.focus') }}</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 3" data-testid="monk-dash" :disabled="!canAct" @click="beginMonkAbility('dash')">{{ t('abilityName.dash') }}</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 4" data-testid="monk-dragon-kick" :disabled="!canAct" @click="beginMonkAbility('dragon-kick')">{{ t('abilityName.dragonKick') }}</button><button v-if="state.hero.subclass === 'monk' && (state.hero.innerEnergy ?? 0) >= 5" data-testid="monk-meditate" :disabled="!canAct" @click="beginMonkAbility('meditate')">{{ t('abilityName.meditate') }}</button><button v-if="state.hero.subclass === 'freerunner' && momentum.stacks > 0" data-testid="freerun" :disabled="!canAct" @click="beginFreerun">{{ t('abilityName.freerun') }}</button><button v-if="state.hero.heroClass === 'duelist' && ((state.hero.weaponCharges ?? 0) >= 1 || (state.hero.cleaveFreeUntil ?? 0) > state.scheduler.now)" data-testid="weapon-ability" :disabled="!canAct" @click="beginWeaponAbility">{{ weaponAbilityName() }}</button><button v-if="state.hero.armorAbility === 'endure'" data-testid="armor-ability-endure" :disabled="!canAct || (state.hero.armorAbilityCharge ?? 0) < armorAbilityCost(state.hero.armorAbility, state.hero.talents?.['heroic-energy'] ?? 0)" @click="beginEndure">{{ t('hud.armorCast',{ability:t('abilityName.endure')}) }}</button></div>
         </dl>
         <template v-if="state.hero.heroClass === 'cleric'">
-          <div class="section-head"><h3>牧师法术</h3><span class="muted" data-testid="cleric-tome-charge">{{ clericTome?.available ? `圣典充能 ${clericTome.charge}/${clericTome.chargeCap}` : '圣典未装备' }}</span></div>
+          <div class="section-head"><h3>{{ t('hero.clericSpells') }}</h3><span class="muted" data-testid="cleric-tome-charge">{{ clericTome?.available ? t('hero.tomeCharge',{charge:clericTome.charge,cap:clericTome.chargeCap}) : t('hero.tomeMissing') }}</span></div>
           <div class="button-row" data-testid="cleric-spells">
-            <button v-for="spell in clericSpells" :key="spell.id" :data-testid="`cleric-spell-${spell.id}`" :disabled="!canAct" @click="beginClericSpell(spell.id)">{{ spell.name }}<template v-if="spell.needsTarget">（选择目标）</template></button>
+            <button v-for="spell in clericSpells" :key="spell.id" :data-testid="`cleric-spell-${spell.id}`" :disabled="!canAct" @click="beginClericSpell(spell.id)">{{ spell.name }}<template v-if="spell.needsTarget">{{ t('item.needsTarget') }}</template></button>
           </div>
         </template>
         <TalentsPane :hero-class="state.hero.heroClass" :subclass="state.hero.subclass" :level="state.hero.level" :armor-ability="state.hero.armorAbility" :talents="state.hero.talents" :boosted-tiers="divineTiers" :disabled="!canAct" @upgrade="dispatch({ type: 'talent', talentId: $event })" />
         <template v-if="buffViews.length">
-          <div class="section-head"><h3>状态</h3></div>
+          <div class="section-head"><h3>{{ t('hero.status') }}</h3></div>
           <div class="hero-buffs" data-testid="hero-detail-buffs">
             <span v-for="buff in buffViews" :key="buff.id" class="chip" :class="buff.tone">{{ buff.name }}</span>
           </div>
@@ -2124,8 +2151,8 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       <section v-else-if="panel === 'inventory'" data-testid="inventory-panel" class="inventory-panel">
         <div class="inventory-layout" :class="{ 'has-detail': !!selectedItem }">
           <div class="inventory-main">
-            <div class="equipment-strip" data-testid="equipment-slots" aria-label="装备栏">
-              <button v-for="slot in equipmentViews" :key="slot.slot" class="equipment-slot" data-ui-click="slot" :class="{ empty: !slot.item }" :data-slot="slot.slot" data-testid="equipment-slot" :disabled="!slot.item" :title="slot.item ? `${slot.label}：${itemPresentation(slot.item).name}` : `${slot.label}：未装备`" :aria-label="slot.item ? `${slot.label}：${itemPresentation(slot.item).name}` : `${slot.label}：未装备`" @click="slot.item && selectItem(slot.item)">
+            <div class="equipment-strip" data-testid="equipment-slots" :aria-label="t('hud.equipmentSlots')">
+              <button v-for="slot in equipmentViews" :key="slot.slot" class="equipment-slot" data-ui-click="slot" :class="{ empty: !slot.item }" :data-slot="slot.slot" data-testid="equipment-slot" :disabled="!slot.item" :title="slot.item ? t('hud.equipSlot',{slot:slot.label,item:itemPresentation(slot.item).name}) : t('hud.slotEmpty',{slot:slot.label})" :aria-label="slot.item ? t('hud.equipSlot',{slot:slot.label,item:itemPresentation(slot.item).name}) : t('hud.slotEmpty',{slot:slot.label})" @click="slot.item && selectItem(slot.item)">
                 <ItemIcon v-if="slot.item" :item="slot.item" :scale="2" />
               </button>
             </div>
@@ -2136,9 +2163,9 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
                   <div class="item-icon-wrap">
                     <ItemIcon :item="item" :scale="2" />
                     <span v-if="item.quantity > 1" class="item-count">{{ item.quantity }}</span>
-                    <span v-if="item.location.kind === 'equipped' && item.location.slot === 'second-weapon'" class="item-secondary-mark">副手</span>
-                    <span v-if="artifactStats(item) !== null" class="item-charge"><span class="visually-hidden">充能 </span>{{ artifactCharge(item) }}/{{ artifactStats(item)!.chargeCap }}</span>
-                    <span v-else-if="wandMax(item) !== null" class="item-charge"><span class="visually-hidden">充能 </span>{{ item.charges ?? 0 }}/{{ wandMax(item) }}</span>
+                    <span v-if="item.location.kind === 'equipped' && item.location.slot === 'second-weapon'" class="item-secondary-mark">{{ t('item.offhand') }}</span>
+                    <span v-if="artifactStats(item) !== null" class="item-charge"><span class="visually-hidden">{{ t('settings.charge') }} </span>{{ t('hud.chargeValue',{current:artifactCharge(item),max:artifactStats(item)!.chargeCap}) }}</span>
+                    <span v-else-if="wandMax(item) !== null" class="item-charge"><span class="visually-hidden">{{ t('settings.charge') }} </span>{{ t('hud.chargeValue',{current:item.charges ?? 0,max:wandMax(item) ?? 0}) }}</span>
                   </div>
                 </button>
                 <div v-for="slot in emptyBagSlots" :key="`empty-${slot}`" class="inventory-empty-slot" data-testid="inventory-empty-slot" aria-hidden="true"></div>
@@ -2146,84 +2173,84 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
             </div>
           </div>
           <aside v-if="selectedItem" data-testid="item-detail" class="inventory-detail-pane">
-            <button class="text-back" @click="itemId = null">← 返回背包</button>
+            <button class="text-back" @click="itemId = null">{{ t('item.backToBag') }}</button>
             <div class="item-hero">
               <ItemIcon :item="selectedItem" :scale="5" />
               <div class="item-heading">
                 <h3>{{ displayItem(selectedItem).name }}</h3>
                 <div class="item-meta">
                   <span class="chip">{{ itemPresentation(selectedItem).category }}</span>
-                  <span class="chip">数量 {{ selectedItem.quantity }}</span>
+                  <span class="chip">{{ t('item.quantityValue',{value:selectedItem.quantity}) }}</span>
                   <span v-if="selectedItem.levelKnown && selectedItem.level > 0" class="chip gold-chip">+{{ selectedItem.level }}</span>
-                  <span v-if="selectedItem.location.kind === 'equipped'" class="chip gold-chip">已装备</span>
-                  <span v-if="wandMax(selectedItem) !== null" class="chip">充能 {{ selectedItem.charges ?? 0 }} / {{ wandMax(selectedItem) }}</span>
-                  <span v-if="artifactStats(selectedItem)" class="chip">充能 {{ artifactCharge(selectedItem) }} / {{ artifactStats(selectedItem)!.chargeCap }}</span>
+                  <span v-if="selectedItem.location.kind === 'equipped'" class="chip gold-chip">{{ t('item.equipped') }}</span>
+                  <span v-if="wandMax(selectedItem) !== null" class="chip">{{ t('item.chargeRatio',{current:selectedItem.charges ?? 0,max:wandMax(selectedItem) ?? 0}) }}</span>
+                  <span v-if="artifactStats(selectedItem)" class="chip">{{ t('item.chargeRatio',{current:artifactCharge(selectedItem),max:artifactStats(selectedItem)!.chargeCap}) }}</span>
                 </div>
               </div>
             </div>
-            <p v-if="selectedItem.cursedKnown" :class="selectedItem.cursed ? 'warning' : 'muted'">{{ selectedItem.cursed ? '这件物品带有诅咒。' : '没有发现诅咒。' }}</p>
+            <p v-if="selectedItem.cursedKnown" :class="selectedItem.cursed ? 'warning' : 'muted'">{{ selectedItem.cursed ? t('item.cursed') : t('item.noCurse') }}</p>
             <p class="item-description" data-testid="item-description" v-html="contentDescriptionHtml(selectedItem.typeId, selectedItem)"></p>
             <p v-if="selectedAffixDescription" class="item-description" data-testid="item-affix-description" v-html="selectedAffixDescription"></p>
             <dl v-if="itemStatLines(selectedItem).length" class="item-stats" data-testid="item-stats">
               <div v-for="line in itemStatLines(selectedItem)" :key="line.label"><dt>{{ line.label }}</dt><dd>{{ line.value }}</dd></div>
             </dl>
-            <button v-if="bagDefinition(selectedItem)" data-testid="item-open-container" :disabled="!canAct || bagContentsCount(selectedItem.id) === 0" class="primary item-action" @click="openBagWindow(selectedItem)">打开容器（{{ bagContentsCount(selectedItem.id) }}）</button>
+            <button v-if="bagDefinition(selectedItem)" data-testid="item-open-container" :disabled="!canAct || bagContentsCount(selectedItem.id) === 0" class="primary item-action" @click="openBagWindow(selectedItem)">{{ t('item.openContainer',{count:bagContentsCount(selectedItem.id)}) }}</button>
             <template v-if="selectedArtifactActions.length">
-              <button v-for="view in selectedArtifactActions" :key="view.id" data-testid="artifact-action" :data-action="view.id" :disabled="!canAct" class="item-action" :class="{ primary: view.primary }" @click="runArtifactAction(view)">{{ view.label }}<template v-if="view.needsTarget">（选择目标）</template></button>
+              <button v-for="view in selectedArtifactActions" :key="view.id" data-testid="artifact-action" :data-action="view.id" :disabled="!canAct" class="item-action" :class="{ primary: view.primary }" @click="runArtifactAction(view)">{{ view.label }}<template v-if="view.needsTarget">{{ t('item.needsTarget') }}</template></button>
             </template>
             <button v-else-if="itemPresentation(selectedItem).action" data-testid="item-action" :data-action="itemPresentation(selectedItem).action" :disabled="!canAct" class="primary item-action" @click="useItem">{{ actionName[itemPresentation(selectedItem).action!] }}</button>
-            <button v-if="canSealTransfer(selectedItem)" data-testid="seal-transfer" :disabled="!canAct" class="item-action" @click="sealTransferSelected">转移刻印</button>
-            <button v-if="canImbue(selectedItem)" data-testid="imbue-wand" :disabled="!canAct" class="item-action" @click="imbueSelected">注入法杖</button>
-            <button v-if="canEquipSecondary(selectedItem)" data-testid="item-equip-secondary" :disabled="!canAct" class="item-action" @click="equipSecondarySelected">装备副手</button>
+            <button v-if="canSealTransfer(selectedItem)" data-testid="seal-transfer" :disabled="!canAct" class="item-action" @click="sealTransferSelected">{{ t('item.transferSeal') }}</button>
+            <button v-if="canImbue(selectedItem)" data-testid="imbue-wand" :disabled="!canAct" class="item-action" @click="imbueSelected">{{ t('item.imbueWand') }}</button>
+            <button v-if="canEquipSecondary(selectedItem)" data-testid="item-equip-secondary" :disabled="!canAct" class="item-action" @click="equipSecondarySelected">{{ t('item.equipSecondary') }}</button>
             <button v-if="secondaryItemAction(selectedItem)" data-testid="item-secondary-action" :data-action="secondaryItemAction(selectedItem)!" :disabled="!canAct" class="item-action" @click="useSecondaryItemAction">{{ actionName[secondaryItemAction(selectedItem)!] }}</button>
-            <p v-else-if="bagDefinition(selectedItem)" class="muted">容器是空的。</p>
-            <p v-else class="muted">此物品操作尚未接入。</p>
+            <p v-else-if="bagDefinition(selectedItem)" class="muted">{{ t('item.containerEmpty') }}</p>
+            <p v-else class="muted">{{ t('item.unsupported') }}</p>
             <div v-if="canAssignQuickslot(selectedItem)" class="quickslot-assign" data-testid="quickslot-assign">
-              <span class="quickslot-assign-label">放入快捷栏</span>
-              <button v-for="slot in QUICKSLOT_SIZE" :key="slot" type="button" class="quickslot-assign-slot" :class="{ assigned: quickslotItems[slot - 1]?.id === selectedItem.id }" :data-slot="slot - 1" data-testid="quickslot-assign-slot" :title="quickslotItems[slot - 1] ? `快捷栏 ${slot}：${itemPresentation(quickslotItems[slot - 1]!).name}` : `快捷栏 ${slot}：空`" @click="assignQuickslotTo(selectedItem, slot - 1)">{{ slot }}</button>
-              <button type="button" class="quickslot-assign-next" data-testid="quickslot-assign-next" @click="assignQuickslotNext(selectedItem)">下一个空槽</button>
-              <button v-if="selectedQuickslot >= 0" type="button" class="quickslot-assign-clear" data-testid="quickslot-clear" @click="clearSelectedQuickslot">清空槽 {{ selectedQuickslot + 1 }}</button>
+              <span class="quickslot-assign-label">{{ t('item.quickslotLabel') }}</span>
+              <button v-for="slot in QUICKSLOT_SIZE" :key="slot" type="button" class="quickslot-assign-slot" :class="{ assigned: quickslotItems[slot - 1]?.id === selectedItem.id }" :data-slot="slot - 1" data-testid="quickslot-assign-slot" :title="quickslotItems[slot - 1] ? t('item.quickslotTitle',{slot,item:itemPresentation(quickslotItems[slot - 1]!).name}) : t('item.quickslotEmpty',{slot})" @click="assignQuickslotTo(selectedItem, slot - 1)">{{ slot }}</button>
+              <button type="button" class="quickslot-assign-next" data-testid="quickslot-assign-next" @click="assignQuickslotNext(selectedItem)">{{ t('item.nextEmptySlot') }}</button>
+              <button v-if="selectedQuickslot >= 0" type="button" class="quickslot-assign-clear" data-testid="quickslot-clear" @click="clearSelectedQuickslot">{{ t('item.clearSlot',{slot:selectedQuickslot + 1}) }}</button>
             </div>
-            <button v-if="selectedItem.components.some(component => component.typeId === 'content:seal-attachment')" data-testid="item-seal-detach" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-detach' })">取下纹章</button>
-            <button v-if="selectedItem.location.kind === 'equipped' && selectedItem.location.slot === 'armor' && state?.hero.armorAbility" data-testid="item-class-armor-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'class-armor-transfer' })">转移升级</button>
-            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-affix" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-affix' })">固定到护甲</button>
-            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-transfer' })">转移 glyph</button>
-            <button v-if="selectedItem.location.kind === 'inventory'" data-testid="item-journal-note" :disabled="!canAct" class="item-action" @click="addItemJournalNote(selectedItem)">添加物品笔记</button>
-            <button v-if="selectedItem.location.kind === 'inventory' && itemAllowsBaseActions(ITEM_DEFINITIONS_BY_ID.get(selectedItem.typeId))" data-testid="item-drop" :disabled="!canAct" class="item-action" @click="dropSelected">丢弃</button>
+            <button v-if="selectedItem.components.some(component => component.typeId === 'content:seal-attachment')" data-testid="item-seal-detach" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-detach' })">{{ t('item.detachSeal') }}</button>
+            <button v-if="selectedItem.location.kind === 'equipped' && selectedItem.location.slot === 'armor' && state?.hero.armorAbility" data-testid="item-class-armor-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'class-armor-transfer' })">{{ t('item.transferUpgrade') }}</button>
+            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-affix" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-affix' })">{{ t('item.fixToArmor') }}</button>
+            <button v-if="selectedItem.typeId === 'item:broken-seal'" data-testid="item-seal-transfer" :disabled="!canAct" class="item-action" @click="dispatch({ type: 'seal-transfer' })">{{ t('item.transferGlyph') }}</button>
+            <button v-if="selectedItem.location.kind === 'inventory'" data-testid="item-journal-note" :disabled="!canAct" class="item-action" @click="addItemJournalNote(selectedItem)">{{ t('item.addNote') }}</button>
+            <button v-if="selectedItem.location.kind === 'inventory' && itemAllowsBaseActions(ITEM_DEFINITIONS_BY_ID.get(selectedItem.typeId))" data-testid="item-drop" :disabled="!canAct" class="item-action" @click="dropSelected">{{ t('item.drop') }}</button>
           </aside>
         </div>
       </section>
 
       <section v-else-if="panel === 'settings'" data-testid="settings-dialog" class="settings-panel">
-        <nav class="settings-tabs" role="tablist" aria-label="设置分类">
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='prefs' }" data-testid="settings-tab-prefs" role="tab" :aria-selected="settingsTab==='prefs'" @click="settingsTab='prefs'">显示</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='audio' }" data-testid="settings-tab-audio" role="tab" :aria-selected="settingsTab==='audio'" @click="settingsTab='audio'">音频</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='data' }" data-testid="settings-tab-data" role="tab" :aria-selected="settingsTab==='data'" @click="settingsTab='data'">存档</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='camera' }" data-testid="settings-tab-camera" role="tab" :aria-selected="settingsTab==='camera'" @click="settingsTab='camera'">相机</button>
-          <button type="button" class="settings-tab" :class="{ active: settingsTab==='controls' }" data-testid="settings-tab-controls" role="tab" :aria-selected="settingsTab==='controls'" @click="settingsTab='controls'">操作</button>
-          <button v-if="state?.developer.enabled" type="button" class="settings-tab" :class="{ active: settingsTab==='developer' }" data-testid="dev-toggle" role="tab" :aria-selected="settingsTab==='developer'" @click="devTab='overview'; settingsTab='developer'">开发</button>
+        <nav class="settings-tabs" role="tablist" :aria-label="t('settings.tabsAria')">
+          <button type="button" class="settings-tab" :class="{ active: settingsTab==='prefs' }" data-testid="settings-tab-prefs" role="tab" :aria-selected="settingsTab==='prefs'" @click="settingsTab='prefs'">{{ t('settings.display') }}</button>
+          <button type="button" class="settings-tab" :class="{ active: settingsTab==='audio' }" data-testid="settings-tab-audio" role="tab" :aria-selected="settingsTab==='audio'" @click="settingsTab='audio'">{{ t('settings.audio') }}</button>
+          <button type="button" class="settings-tab" :class="{ active: settingsTab==='data' }" data-testid="settings-tab-data" role="tab" :aria-selected="settingsTab==='data'" @click="settingsTab='data'">{{ t('settings.data') }}</button>
+          <button type="button" class="settings-tab" :class="{ active: settingsTab==='camera' }" data-testid="settings-tab-camera" role="tab" :aria-selected="settingsTab==='camera'" @click="settingsTab='camera'">{{ t('settings.camera') }}</button>
+          <button type="button" class="settings-tab" :class="{ active: settingsTab==='controls' }" data-testid="settings-tab-controls" role="tab" :aria-selected="settingsTab==='controls'" @click="settingsTab='controls'">{{ t('settings.controls') }}</button>
+          <button v-if="state?.developer.enabled" type="button" class="settings-tab" :class="{ active: settingsTab==='developer' }" data-testid="dev-toggle" role="tab" :aria-selected="settingsTab==='developer'" @click="devTab='overview'; settingsTab='developer'">{{ t('settings.developer') }}</button>
         </nav>
 
         <div class="settings-body">
           <template v-if="settingsTab==='prefs'">
-            <p v-if="!state" class="muted" data-testid="title-settings-note">这里复用 Web 已有的呈现设置。</p>
+            <p v-if="!state" class="muted" data-testid="title-settings-note">{{ t('settings.titleNote') }}</p>
             <div class="settings-section">
-              <h3>显示</h3>
-              <label class="check"><input v-model="grid" type="checkbox" data-testid="setting-grid" /> 显示地图网格</label>
-              <label>呈现方式<select v-model="motionMode" data-testid="setting-motion"><option value="auto">动画呈现（跟随系统减少动态效果设置）</option><option value="off">静态快速呈现</option></select></label>
+              <h3>{{ t('settings.display') }}</h3>
+              <label class="check"><input v-model="grid" type="checkbox" data-testid="setting-grid" /> {{ t('settings.showGrid') }}</label>
+              <label>{{ t('settings.motion') }}<select v-model="motionMode" data-testid="setting-motion"><option value="auto">{{ t('settings.motionAuto') }}</option><option value="off">{{ t('settings.motionOff') }}</option></select></label>
             </div>
           </template>
 
           <template v-else-if="settingsTab==='audio'">
             <div class="settings-section">
-              <h3>音乐</h3>
-              <label class="check"><input v-model="musicEnabled" type="checkbox" data-testid="setting-music" /> 播放音乐（区域、Boss 与结局）</label>
-              <label class="settings-slider">音乐音量<output>{{ musicVolume }}</output><input v-model.number="musicVolume" type="range" min="0" max="10" step="1" data-testid="setting-music-volume" :disabled="!musicEnabled" /></label>
-              <h3>音效</h3>
-              <label class="check"><input v-model="soundEnabled" type="checkbox" data-testid="setting-sound" /> 播放音效（升级、读卷、Goo 蓄力）</label>
-              <label class="settings-slider">音效音量<output>{{ soundVolume }}</output><input v-model.number="soundVolume" type="range" min="0" max="10" step="1" data-testid="setting-sfx-volume" :disabled="!soundEnabled" /></label>
-              <p class="muted">音量采用上游 SPDSettings 的平方曲线：0–10 档映射到 0–100%。</p>
-              <p class="muted">音乐、音效与显示设置保存在本机浏览器，重新打开页面后自动恢复。</p>
+              <h3>{{ t('settings.music') }}</h3>
+              <label class="check"><input v-model="musicEnabled" type="checkbox" data-testid="setting-music" /> {{ t('settings.musicEnabled') }}</label>
+              <label class="settings-slider">{{ t('settings.musicVolume') }}<output>{{ musicVolume }}</output><input v-model.number="musicVolume" type="range" min="0" max="10" step="1" data-testid="setting-music-volume" :disabled="!musicEnabled" /></label>
+              <h3>{{ t('settings.sound') }}</h3>
+              <label class="check"><input v-model="soundEnabled" type="checkbox" data-testid="setting-sound" /> {{ t('settings.soundEnabled') }}</label>
+              <label class="settings-slider">{{ t('settings.soundVolume') }}<output>{{ soundVolume }}</output><input v-model.number="soundVolume" type="range" min="0" max="10" step="1" data-testid="setting-sfx-volume" :disabled="!soundEnabled" /></label>
+              <p class="muted">{{ t('settings.volumeNote') }}</p>
+              <p class="muted">{{ t('settings.persistNote') }}</p>
               <p v-if="settingsError" class="warning callout" data-testid="settings-error" role="alert">{{ settingsError }}</p>
               <p v-else-if="settingsNotice" class="inline-notice" data-testid="settings-notice" role="status">{{ settingsNotice }}</p>
             </div>
@@ -2231,17 +2258,17 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
           <template v-else-if="settingsTab==='data'">
             <div class="settings-section">
-              <h3>存档</h3>
-              <p v-if="state" class="muted">当前存档槽 {{ currentSlot ?? '—' }}；游戏会在行动后自动保存。</p>
-              <p v-else class="muted">继续或删除进行中的游戏请回到开始界面。</p>
+              <h3>{{ t('settings.slots') }}</h3>
+              <p v-if="state" class="muted">{{ t('settings.currentSlot',{slot:currentSlot ?? '—'}) }}</p>
+              <p v-else class="muted">{{ t('settings.noGame') }}</p>
               <div class="button-row">
-                <button v-if="state" data-testid="save-button" :disabled="!stable" @click="saveLocal">保存当前局</button>
-                <button v-if="state" data-testid="export-save" :disabled="!stable" @click="exportSave">导出存档</button>
+                <button v-if="state" data-testid="save-button" :disabled="!stable" @click="saveLocal">{{ t('settings.save') }}</button>
+                <button v-if="state" data-testid="export-save" :disabled="!stable" @click="exportSave">{{ t('settings.export') }}</button>
               </div>
               <label class="file-picker">
                 <input class="visually-hidden" type="file" accept="application/json,.json" data-testid="import-save" @change="importFile" />
-                <span class="file-button">选择文件</span>
-                <span class="file-name" :class="{ muted: !importName }">{{ importName || '未选择任何文件' }}</span>
+                <span class="file-button">{{ t('settings.chooseFile') }}</span>
+                <span class="file-name" :class="{ muted: !importName }">{{ importName || t('settings.noFile') }}</span>
               </label>
               <p v-if="notice" class="inline-notice" role="status">{{ notice }}</p>
             </div>
@@ -2249,84 +2276,84 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
           <template v-else-if="settingsTab==='camera'">
             <div v-if="state" class="settings-section">
-              <h3>地图相机</h3>
-              <p class="muted">手机可用双指缩放/拖动；桌面可用滚轮缩放。</p>
+              <h3>{{ t('settings.cameraTitle') }}</h3>
+              <p class="muted">{{ t('settings.cameraHelp') }}</p>
               <div class="button-row">
-                <button data-testid="setting-camera-fit" @click="stageRef?.fitToContent(); panel = null">适应地图</button>
-                <button data-testid="setting-camera-recenter" @click="stageRef?.recenter(); panel = null">回到英雄</button>
+                <button data-testid="setting-camera-fit" @click="stageRef?.fitToContent(); panel = null">{{ t('settings.fit') }}</button>
+                <button data-testid="setting-camera-recenter" @click="stageRef?.recenter(); panel = null">{{ t('settings.recenter') }}</button>
               </div>
             </div>
-            <p v-else class="muted">开始冒险后可调整地图相机。</p>
+            <p v-else class="muted">{{ t('settings.cameraUnavailable') }}</p>
           </template>
 
           <template v-else-if="settingsTab==='controls'">
             <div class="settings-section">
-              <h3>操作</h3>
+              <h3>{{ t('settings.controlsTitle') }}</h3>
               <dl class="shortcuts">
-                <div><dt>移动</dt><dd><kbd>WASD</kbd> / <kbd>方向键</kbd></dd></div>
-                <div><dt>攻击</dt><dd>点击敌人</dd></div>
-                <div><dt>等待</dt><dd><kbd>空格</kbd></dd></div>
-                <div><dt>背包</dt><dd><kbd>B</kbd></dd></div>
-                <div><dt>快捷开袋</dt><dd><kbd>Shift</kbd>+<kbd>B</kbd> / 长按背包</dd></div>
-                <div><dt>日志</dt><dd><kbd>J</kbd></dd></div>
-                <div><dt>地图</dt><dd>拖动平移 · <kbd>±</kbd> 缩放</dd></div>
+                <div><dt>{{ t('settings.move') }}</dt><dd><kbd>WASD</kbd> / <kbd>{{ t('settings.arrowKeys') }}</kbd></dd></div>
+                <div><dt>{{ t('settings.attack') }}</dt><dd>{{ t('settings.attackValue') }}</dd></div>
+                <div><dt>{{ t('settings.wait') }}</dt><dd><kbd>{{ t('settings.space') }}</kbd></dd></div>
+                <div><dt>{{ t('settings.bag') }}</dt><dd><kbd>B</kbd></dd></div>
+                <div><dt>{{ t('settings.quickbag') }}</dt><dd>{{ t('settings.quickbagValue',{shift:'Shift',b:'B'}) }}</dd></div>
+                <div><dt>{{ t('settings.log') }}</dt><dd><kbd>J</kbd></dd></div>
+                <div><dt>{{ t('settings.map') }}</dt><dd>{{ t('settings.mapValue',{zoom:'±'}) }}</dd></div>
               </dl>
             </div>
           </template>
 
           <template v-else-if="settingsTab==='developer'">
-            <p v-if="!state?.developer.enabled" class="warning">当前局未启用开发权限。请新建开发测试局。</p>
+            <p v-if="!state?.developer.enabled" class="warning">{{ t('settings.noDeveloper') }}</p>
             <template v-else>
-              <nav class="dev-tabs" role="tablist" aria-label="开发工具分类">
-                <button type="button" class="dev-tab" :class="{ active: devTab==='overview' }" data-testid="dev-tab-overview" role="tab" :aria-selected="devTab==='overview'" @click="devTab='overview'">概览</button>
-                <button type="button" class="dev-tab" :class="{ active: devTab==='location' }" data-testid="dev-tab-location" role="tab" :aria-selected="devTab==='location'" @click="devTab='location'">位置</button>
-                <button type="button" class="dev-tab" :class="{ active: devTab==='items' }" data-testid="dev-tab-items" role="tab" :aria-selected="devTab==='items'" @click="devTab='items'">物品</button>
+              <nav class="dev-tabs" role="tablist" :aria-label="t('settings.devTabAria')">
+                <button type="button" class="dev-tab" :class="{ active: devTab==='overview' }" data-testid="dev-tab-overview" role="tab" :aria-selected="devTab==='overview'" @click="devTab='overview'">{{ t('settings.overview') }}</button>
+                <button type="button" class="dev-tab" :class="{ active: devTab==='location' }" data-testid="dev-tab-location" role="tab" :aria-selected="devTab==='location'" @click="devTab='location'">{{ t('settings.location') }}</button>
+                <button type="button" class="dev-tab" :class="{ active: devTab==='items' }" data-testid="dev-tab-items" role="tab" :aria-selected="devTab==='items'" @click="devTab='items'">{{ t('settings.items') }}</button>
               </nav>
 
               <div v-if="devTab==='overview'" class="dev-body" data-testid="dev-pane-overview">
-                <dl class="debug-facts"><dt>种子</dt><dd>{{state.seed}}</dd><dt>局 ID</dt><dd>{{state.runId}}</dd><dt>位置</dt><dd>第 {{map?.depth}} 层 / 格 {{state.hero.pos}}</dd><dt>逻辑时间</dt><dd>{{state.scheduler.now}}</dd><dt>契约版本</dt><dd>{{state.schemaVersion}}</dd><dt>RNG</dt><dd>{{state.random.algorithm}} · {{state.random.stack.map(s=>s.draws).join('/')}} 次</dd></dl>
-                <fieldset :disabled="!state.developer.enabled||!canAct"><legend>测试控制</legend><div class="button-row"><button data-testid="dev-full-vision" :aria-pressed="state.developer.fullVision" @click="dispatch({type:'dev:full-vision',enabled:!state.developer.fullVision})">全视野 {{state.developer.fullVision?'开':'关'}}</button><button data-testid="dev-invulnerable" :aria-pressed="state.developer.invulnerable" @click="dispatch({type:'dev:invulnerable',enabled:!state.developer.invulnerable})">无敌 {{state.developer.invulnerable?'开':'关'}}</button><button data-testid="dev-heal" @click="dispatch({type:'dev:heal'})">恢复生命</button></div></fieldset>
-                <div class="button-row"><button data-testid="dev-export-report" @click="report">导出报告</button></div>
-                <p class="muted">把光标移到地图格子上，使用可拖动的格子信息浮窗查看地形、物品、生物、陷阱和环境效果。</p>
+                <dl class="debug-facts"><dt>{{ t('settings.seed') }}</dt><dd>{{state.seed}}</dd><dt>{{ t('settings.runId') }}</dt><dd>{{state.runId}}</dd><dt>{{ t('settings.position') }}</dt><dd>{{ t('settings.positionValue',{depth:map?.depth ?? '?',pos:state.hero.pos}) }}</dd><dt>{{ t('settings.logicalTime') }}</dt><dd>{{state.scheduler.now}}</dd><dt>{{ t('settings.schema') }}</dt><dd>{{state.schemaVersion}}</dd><dt>RNG</dt><dd>{{state.random.algorithm}} · {{state.random.stack.map(s=>s.draws).join('/')}}{{ t('settings.rngDraws',{count:''}) }}</dd></dl>
+                <fieldset :disabled="!state.developer.enabled||!canAct"><legend>{{ t('settings.testControls') }}</legend><div class="button-row"><button data-testid="dev-full-vision" :aria-pressed="state.developer.fullVision" @click="dispatch({type:'dev:full-vision',enabled:!state.developer.fullVision})">{{ t('settings.fullVision',{state:state.developer.fullVision?t('common.on'):t('common.off')}) }}</button><button data-testid="dev-invulnerable" :aria-pressed="state.developer.invulnerable" @click="dispatch({type:'dev:invulnerable',enabled:!state.developer.invulnerable})">{{ t('settings.invulnerable',{state:state.developer.invulnerable?t('common.on'):t('common.off')}) }}</button><button data-testid="dev-heal" @click="dispatch({type:'dev:heal'})">{{ t('settings.heal') }}</button></div></fieldset>
+                <div class="button-row"><button data-testid="dev-export-report" @click="report">{{ t('settings.exportReport') }}</button></div>
+                <p class="muted">{{ t('settings.inspectorHelp') }}</p>
               </div>
 
               <div v-else-if="devTab==='location'" class="dev-body" data-testid="dev-pane-location">
-                <dl class="debug-facts"><dt>当前位置</dt><dd>第 {{map?.depth}} 层 / 格 {{state.hero.pos}}</dd><dt>已选目标</dt><dd data-testid="dev-selected-cell">{{selected ?? '—'}}</dd></dl>
-                <div class="button-row"><button data-testid="dev-pick-cell" @click="beginDevPick('teleport')">在地图上点击传送格</button></div>
-                <div class="form-row"><label>目标层<input v-model.number="devDepth" type="number" min="1" max="24"/></label><button data-testid="dev-goto-depth" @click="dispatch({type:'dev:goto-depth',depth:devDepth as Depth})">跳到该层入口</button></div>
-                <div class="button-row"><button data-testid="dev-goo-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:5})">第 5 层 · Goo</button><button data-testid="dev-prison-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:6})">第 6 层 · Prison</button></div>
+                <dl class="debug-facts"><dt>{{ t('settings.currentPosition') }}</dt><dd>{{ t('settings.positionValue',{depth:map?.depth ?? '?',pos:state.hero.pos}) }}</dd><dt>{{ t('settings.selectedCell') }}</dt><dd data-testid="dev-selected-cell">{{selected ?? '—'}}</dd></dl>
+                <div class="button-row"><button data-testid="dev-pick-cell" @click="beginDevPick('teleport')">{{ t('settings.pickTeleport') }}</button></div>
+                <div class="form-row"><label>{{ t('settings.targetDepth') }}<input v-model.number="devDepth" type="number" min="1" max="24"/></label><button data-testid="dev-goto-depth" @click="dispatch({type:'dev:goto-depth',depth:devDepth as Depth})">{{ t('settings.gotoDepth') }}</button></div>
+                <div class="button-row"><button data-testid="dev-goo-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:5})">{{ t('settings.gooScenario') }}</button><button data-testid="dev-prison-scenario" :disabled="!state.developer.enabled||!canAct" @click="dispatch({type:'dev:goto-depth',depth:6})">{{ t('settings.prisonScenario') }}</button></div>
               </div>
 
               <div v-else class="dev-body" data-testid="dev-pane-items">
                 <div class="debug-item-filters">
-                  <label class="field">搜索<input v-model="itemQuery" data-testid="item-debug-search" placeholder="名称或 typeId" /></label>
-                  <label class="field">类别<select v-model="itemCategory" data-testid="item-debug-category"><option value="">全部</option><option v-for="category in itemCategories" :key="category" :value="category">{{ categoryName(category) }}</option></select></label>
-                  <label class="field">等级<input v-model.number="debugLevel" data-testid="item-debug-level" type="number" min="-3" max="24" /></label>
-                  <label class="field">数量<input v-model.number="debugQuantity" data-testid="item-debug-quantity" type="number" min="1" max="999" /></label>
-                  <label class="field">充能<input v-model.number="debugCharges" data-testid="item-debug-charges" type="number" min="0" max="999" /></label>
+                  <label class="field">{{ t('settings.search') }}<input v-model="itemQuery" data-testid="item-debug-search" :placeholder="t('settings.searchPlaceholder')" /></label>
+                  <label class="field">{{ t('settings.category') }}<select v-model="itemCategory" data-testid="item-debug-category"><option value="">{{ t('settings.all') }}</option><option v-for="category in itemCategories" :key="category" :value="category">{{ categoryName(category) }}</option></select></label>
+                  <label class="field">{{ t('settings.level') }}<input v-model.number="debugLevel" data-testid="item-debug-level" type="number" min="-3" max="24" /></label>
+                  <label class="field">{{ t('settings.quantity') }}<input v-model.number="debugQuantity" data-testid="item-debug-quantity" type="number" min="1" max="999" /></label>
+                  <label class="field">{{ t('settings.charge') }}<input v-model.number="debugCharges" data-testid="item-debug-charges" type="number" min="0" max="999" /></label>
                 </div>
-                <div class="debug-item-summary"><span>{{ itemCatalog.length }} / {{ itemDefinitions.length }} 项</span><span class="muted">直接放进行囊，不消耗回合</span></div>
+                <div class="debug-item-summary"><span>{{ t('settings.itemCount',{shown:itemCatalog.length,total:itemDefinitions.length}) }}</span><span class="muted">{{ t('settings.itemSource') }}</span></div>
                 <ul class="debug-item-list">
                   <li v-for="entry in itemCatalog" :key="entry.id" class="debug-item" :data-item-id="entry.id">
                     <ItemIcon :type-id="entry.id" :identified="true" :scale="2" />
-                    <div class="debug-item-main"><strong>{{ entry.displayName }}</strong><code>{{ entry.id }}</code><span>{{ categoryName(entry.category) }} · {{ entry.status }}<template v-if="entry.wand"> · 最大 {{ Math.min(entry.wand.initialCharges + Math.max(0, debugLevel), 10) }} 充能</template><template v-if="entry.artifact"> · 上限 {{ entry.artifact.chargeCap }} 充能</template></span></div>
-                    <button data-testid="debug-give-item" :data-item="entry.id" :disabled="entry.status === 'unimplemented' || !state.developer.enabled" @click="giveDebugItem(entry)">{{ entry.status === 'unimplemented' ? '未实现' : '获得' }}</button>
+                    <div class="debug-item-main"><strong>{{ entry.displayName }}</strong><code>{{ entry.id }}</code><span>{{ categoryName(entry.category) }} · {{ entry.status }}<template v-if="entry.wand">{{ t('settings.maxCharge',{value:Math.min(entry.wand.initialCharges + Math.max(0, debugLevel), 10)}) }}</template><template v-if="entry.artifact">{{ t('settings.chargeCap',{value:entry.artifact.chargeCap}) }}</template></span></div>
+                    <button data-testid="debug-give-item" :data-item="entry.id" :disabled="entry.status === 'unimplemented' || !state.developer.enabled" @click="giveDebugItem(entry)">{{ entry.status === 'unimplemented' ? t('settings.unimplemented') : t('settings.giveItem') }}</button>
                   </li>
                 </ul>
-                <p v-if="!itemCatalog.length" class="muted">没有匹配物品。</p>
+                <p v-if="!itemCatalog.length" class="muted">{{ t('settings.noItems') }}</p>
                 <details>
-                  <summary>生成生物 / 其他内容</summary>
+                  <summary>{{ t('settings.spawnSection') }}</summary>
                   <div class="dev-combobox" data-testid="dev-spawn-combobox" :data-selected="spawnId">
-                    <label class="field">搜索内容<input v-model="spawnQuery" type="search" data-testid="dev-spawn-search" placeholder="名称或 ID" autocomplete="off" role="combobox" aria-controls="dev-spawn-list" :aria-expanded="spawnOpen" @focus="openSpawn" @blur="spawnOpen = false" @input="onSpawnInput" @keydown="spawnKeydown" /></label>
+                    <label class="field">{{ t('settings.spawnSection') }}<input v-model="spawnQuery" type="search" data-testid="dev-spawn-search" :placeholder="t('settings.spawnSearchPlaceholder')" autocomplete="off" role="combobox" aria-controls="dev-spawn-list" :aria-expanded="spawnOpen" @focus="openSpawn" @blur="spawnOpen = false" @input="onSpawnInput" @keydown="spawnKeydown" /></label>
                     <div v-if="spawnOpen" id="dev-spawn-list" class="dev-spawn-list" role="listbox" data-testid="dev-spawn-list">
                       <button v-for="(entry, index) in spawnFiltered" :key="entry.id" type="button" class="dev-spawn-option" :class="{ active: index === spawnActive }" role="option" :aria-selected="spawnId === entry.id" data-testid="dev-spawn-option" :data-spawn-id="entry.id" @mouseenter="spawnActive = index" @mousedown.prevent="selectSpawn(entry)"><ItemIcon v-if="entry.kind === 'item'" :type-id="entry.id" :identified="true" :scale="1" /><span class="dev-spawn-option-name">{{ entry.name }}</span><small>{{ entry.id }} · {{ entry.status }}</small></button>
-                      <p v-if="!spawnFiltered.length" class="dev-spawn-empty">没有匹配的内容。</p>
+                      <p v-if="!spawnFiltered.length" class="dev-spawn-empty">{{ t('settings.noSpawn') }}</p>
                     </div>
-                    <div v-if="spawnSelected" class="dev-spawn-selected" data-testid="dev-spawn-selected"><span>已选：{{ spawnSelected.name }}</span><small>{{ spawnSelected.id }}</small><button type="button" data-testid="dev-spawn-clear" @click="clearSpawn">清除</button></div>
+                    <div v-if="spawnSelected" class="dev-spawn-selected" data-testid="dev-spawn-selected"><span>{{ t('settings.selected',{name:spawnSelected.name}) }}</span><small>{{ spawnSelected.id }}</small><button type="button" data-testid="dev-spawn-clear" @click="clearSpawn">{{ t('common.clear') }}</button></div>
                   </div>
-                  <label>数量<input v-model.number="spawnQuantity" type="number" min="1"/></label>
-                  <p class="muted">生成格：{{devCell}} <button data-testid="dev-pick-spawn-cell" @click="beginDevPick('spawn')">在地图上选择</button></p>
-                  <button data-testid="dev-spawn" :disabled="!spawnId" @click="spawn">生成</button>
+                  <label>{{ t('settings.quantity') }}<input v-model.number="spawnQuantity" type="number" min="1"/></label>
+                  <p class="muted">{{ t('settings.spawnCell',{cell:devCell}) }} <button data-testid="dev-pick-spawn-cell" @click="beginDevPick('spawn')">{{ t('settings.pickOnMap') }}</button></p>
+                  <button data-testid="dev-spawn" :disabled="!spawnId" @click="spawn">{{ t('settings.spawn') }}</button>
                 </details>
               </div>
             </template>
@@ -2334,20 +2361,20 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         </div>
 
         <div class="button-row settings-actions">
-          <button data-testid="settings-back" @click="closeSettings">{{ settingsOrigin === 'pause' ? '返回冒险菜单' : state ? '关闭设置' : '返回标题' }}</button>
+          <button data-testid="settings-back" @click="closeSettings">{{ settingsOrigin === 'pause' ? t('settings.backToPause') : state ? t('settings.close') : t('settings.backToTitle') }}</button>
         </div>
       </section>
 
       <section v-else-if="ended" class="outcome" :data-reason="ended">
         <RunSummaryWindow v-if="runSummaryView" :summary="runSummaryView" :reason="ended" :tainted="state?.developer.tainted === true" @inspect="close" @report="report" @restart="restart" @rankings="openRankingsFromRun" />
-        <p v-else class="outcome-title">{{ ended === 'hero-dead' ? '地牢记住了你的足迹。' : ended === 'victory' ? '你带着 Yendor 护符结束了远征。' : '本版切片已完成；后续内容尚未开放。' }}</p>
+        <p v-else class="outcome-title">{{ ended === 'hero-dead' ? t('ending.dead') : ended === 'victory' ? t('ending.victory') : t('ending.slice') }}</p>
         <RunStatsPanel v-if="state" :state="state" :badges="runBadgeRecords" data-testid="run-outcome-stats" />
       </section>
 
       <p v-if="error" data-testid="dialog-error" role="alert" class="warning callout">{{ error }}</p>
       <p v-if="storageError" data-testid="storage-error" role="alert" class="warning callout">{{ storageError }}</p>
     </div>
-    <nav v-if="panel === 'inventory' || (bagWindowOpen && !!request)" class="inventory-tabs inventory-tabs-window" role="tablist" aria-label="背包容器" data-testid="inventory-tabs">
+    <nav v-if="panel === 'inventory' || (bagWindowOpen && !!request)" class="inventory-tabs inventory-tabs-window" role="tablist" :aria-label="t('hud.bagContainers')" data-testid="inventory-tabs">
       <button v-for="tab in bagTabs" :key="tab.id ?? 'backpack'" class="inventory-tab" :class="{ active: selectedBag === tab.id }" data-testid="inventory-tab" :data-bag="tab.id ?? 'backpack'" :title="tab.label" :aria-label="tab.label" @click="selectedBag = tab.id; itemId = null">
         <ItemIcon v-if="tabBag(tab)" :item="tabBag(tab)!" :scale="1" />
         <span v-else class="inventory-tab-backpack" aria-hidden="true" />
@@ -2360,7 +2387,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   <div v-if="badgeToast" class="badge-toast" data-testid="badge-toast" role="status">
     <span class="badge-toast-sprite" :style="badgeSpriteStyle(badgeToast.image!, 3)" aria-hidden="true"></span>
     <span class="badge-toast-copy">
-      <strong>新徽章</strong>
+      <strong>{{ t('hud.newBadge') }}</strong>
       <span data-testid="badge-toast-title">{{ badgeToast.title }}</span>
       <small>{{ badgeToast.description }}</small>
     </span>

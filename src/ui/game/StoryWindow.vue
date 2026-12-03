@@ -12,6 +12,7 @@ import { ref } from 'vue'
 import WindowIcon from './WindowIcon.vue'
 import { emphasisHtml } from './hero-select-content'
 import type { StoryPage } from './story-content'
+import { t } from './i18n'
 
 const dialogEl = ref<HTMLDialogElement>()
 const closeButton = ref<HTMLButtonElement>()
@@ -34,10 +35,10 @@ function close(): void {
 }
 
 const SOURCE_LABELS: Readonly<Record<StoryPage['source'], { readonly heading: string; readonly footer: string }>> = Object.freeze({
-  guide: { heading: '地牢探索指南', footer: '日志 · 指南' },
-  alchemy: { heading: '炼金指南', footer: '日志 · 炼金指南' },
-  intro: { heading: '地牢区域介绍', footer: '日志 · 区域故事' },
-  lore: { heading: '区域文献', footer: '日志 · 文献' },
+  guide: { heading: t('ui.storyGuide'), footer: t('ui.storyGuideFooter') },
+  alchemy: { heading: t('ui.storyAlchemy'), footer: t('ui.storyAlchemyFooter') },
+  intro: { heading: t('ui.storyIntro'), footer: t('ui.storyIntroFooter') },
+  lore: { heading: t('ui.storyLore'), footer: t('ui.storyLoreFooter') },
 })
 const sourceLabel = (source: StoryPage['source']) => SOURCE_LABELS[source].heading
 
@@ -59,7 +60,7 @@ defineExpose({ open, close })
       </div>
       <footer class="story-footer">
         <span class="story-source">{{ SOURCE_LABELS[page.source].footer }}</span>
-        <button ref="closeButton" type="button" class="story-close" data-testid="story-close" @click="close">关闭</button>
+        <button ref="closeButton" type="button" class="story-close" data-testid="story-close" @click="close">{{ t('common.close') }}</button>
       </footer>
     </article>
   </dialog>

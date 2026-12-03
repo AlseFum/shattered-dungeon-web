@@ -10,12 +10,13 @@ import TitledMessageWindow from './TitledMessageWindow.vue'
 import { CHALLENGE_DEFINITIONS } from '../../game/challenges'
 import { CHALLENGE_SELECT_NAMES } from './hero-select-content'
 import { hasMessage, messageText } from './messages'
+import { t } from './i18n'
 
 const props = defineProps<{ mask: number; editable?: boolean }>()
 const emit = defineEmits<{ toggle: [nameId: string, checked: boolean] }>()
 
 const detail = ref<string | null>(null)
-const heading = computed(() => hasMessage('windows.wndchallenges.title') ? messageText('windows.wndchallenges.title') : '挑战')
+const heading = computed(() => hasMessage('windows.wndchallenges.title') ? messageText('windows.wndchallenges.title') : t('ui.challengeFallback'))
 const rows = computed(() => CHALLENGE_DEFINITIONS.map(definition => ({
   nameId: definition.nameId,
   checked: (props.mask & definition.bit) !== 0,
@@ -44,7 +45,7 @@ function toggle(nameId: string, checked: boolean): void {
     <template v-if="detailRow">
       <TitledMessageWindow plain :body="detailBody" />
       <div class="challenge-detail-actions">
-        <button type="button" data-testid="challenge-detail-back" @click="detail = null">返回</button>
+        <button type="button" data-testid="challenge-detail-back" @click="detail = null">{{ t('common.back') }}</button>
       </div>
     </template>
     <template v-else>
@@ -66,7 +67,7 @@ function toggle(nameId: string, checked: boolean): void {
             type="button"
             class="challenge-info"
             :data-testid="`challenge-info-${row.nameId}`"
-            :aria-label="`${row.name}说明`"
+            :aria-label="t('ui.challengeInfoAria',{name:row.name})"
             @click="detail = row.nameId"
           ><span class="pixel-ui-icon pixel-info" aria-hidden="true"></span></button>
         </div>

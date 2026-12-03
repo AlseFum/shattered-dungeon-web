@@ -12,6 +12,7 @@ import { subclassDefinition } from './subclass-content'
 import { TALENT_DEFINITIONS, type TalentId } from '../../game/talent-data'
 import { pointsInTalent, type TalentPoints } from '../../game/talents'
 import type { SubclassId } from '../../game/contracts'
+import { t } from './i18n'
 
 const props = defineProps<{ subclass: SubclassId; talents?: TalentPoints }>()
 const definition = computed(() => subclassDefinition(props.subclass))
@@ -39,13 +40,13 @@ function points(id: TalentId): number {
       <WindowIcon :icon="{ kind: 'subclass', subclass: definition.id }" :scale="4" />
       <div class="subclass-heading">
         <h3 data-testid="subclass-title">{{ definition.title }}</h3>
-        <small>专精详情</small>
+        <small>{{ t('ui.subclassDetail') }}</small>
       </div>
     </header>
     <p class="subclass-description" data-testid="subclass-description" v-html="emphasisHtml(definition.description)"></p>
 
     <div class="subclass-talents" data-testid="subclass-talents">
-      <div class="section-head"><h3>专精天赋</h3><span class="muted">第 3 层</span></div>
+      <div class="section-head"><h3>{{ t('ui.subclassTalents') }}</h3><span class="muted">{{ t('ui.subclassTier3') }}</span></div>
       <div class="subclass-talent-grid">
         <button
           v-for="id in definition.talents"
@@ -63,11 +64,11 @@ function points(id: TalentId): number {
           <small v-if="points(id) > 0">+{{ points(id) }}</small>
         </button>
       </div>
-      <div v-if="selectedTalent" class="subclass-talent-info" role="region" :aria-label="`${selectedTalent.title} 说明`" data-testid="subclass-talent-info">
+      <div v-if="selectedTalent" class="subclass-talent-info" role="region" :aria-label="t('ui.subclassTalentAria',{title:selectedTalent.title})" data-testid="subclass-talent-info">
         <div class="subclass-talent-info-head">
           <TalentIcon :icon="selectedTalent.icon" :scale="2" />
           <strong>{{ selectedTalent.title }}<template v-if="points(selectedTalent.id) > 0"> +{{ points(selectedTalent.id) }}</template></strong>
-          <span class="muted">最多 {{ selectedTalent.maxPoints }} 点</span>
+          <span class="muted">{{ t('ui.talentMax',{points:selectedTalent.maxPoints}) }}</span>
         </div>
         <p v-html="emphasisHtml(selectedTalent.description)"></p>
       </div>

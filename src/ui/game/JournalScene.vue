@@ -11,6 +11,7 @@ import JournalTabBar from './JournalTabBar.vue'
 import type { JournalTab } from './journal-content'
 import type { BadgeProfile } from '../../game/badges'
 import type { StoryPage } from './story-content'
+import { t } from './i18n'
 
 defineProps<{
   tab: JournalTab
@@ -56,9 +57,9 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
 
     <header class="journal-scene-header">
       <span class="journal-scene-icon" :style="iconStyle('journal')" aria-hidden="true"></span>
-      <h1 data-testid="journal-title">日志</h1>
+      <h1 data-testid="journal-title">{{ t('ui.journal') }}</h1>
     </header>
-    <button type="button" class="journal-scene-exit" data-testid="journal-back" aria-label="返回标题" @click="back">
+    <button type="button" class="journal-scene-exit" data-testid="journal-back" :aria-label="t('common.backToTitle')" @click="back">
       <span class="journal-scene-icon" :style="iconStyle('exit', 1.5)" aria-hidden="true"></span>
     </button>
 

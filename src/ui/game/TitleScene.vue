@@ -18,6 +18,7 @@ import type { IconFrame } from './presentation'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import TitleBackdrop from './TitleBackdrop.vue'
 import TitleTorch from './TitleTorch.vue'
+import { t } from './i18n'
 
 const props = defineProps<{ motion: boolean; version: string }>()
 const propsMotion = computed(() => props.motion)
@@ -46,14 +47,14 @@ const ICONS: Record<string, IconFrame> = {
 }
 
 const BUTTONS = [
-  { id: 'play', label: '进入地牢', icon: 'enter', event: 'play' },
-  { id: 'support', label: '支持游戏开发', icon: 'gold', event: 'support' },
-  { id: 'rankings', label: '排行榜', icon: 'rankings', event: 'rankings' },
-  { id: 'journal', label: '日志', icon: 'journal', event: 'journal' },
-  { id: 'news', label: '游戏新闻', icon: 'news', event: 'news' },
-  { id: 'settings', label: '设置', icon: 'prefs', event: 'settings' },
-  { id: 'changes', label: '改动', icon: 'changes', event: 'changes' },
-  { id: 'about', label: '关于', icon: 'shpx', event: 'about' },
+  { id: 'play', label: t('ui.menuPlay'), icon: 'enter', event: 'play' },
+  { id: 'support', label: t('ui.menuSupport'), icon: 'gold', event: 'support' },
+  { id: 'rankings', label: t('ui.menuRankings'), icon: 'rankings', event: 'rankings' },
+  { id: 'journal', label: t('ui.menuJournal'), icon: 'journal', event: 'journal' },
+  { id: 'news', label: t('ui.menuNews'), icon: 'news', event: 'news' },
+  { id: 'settings', label: t('ui.menuSettings'), icon: 'prefs', event: 'settings' },
+  { id: 'changes', label: t('ui.menuChanges'), icon: 'changes', event: 'changes' },
+  { id: 'about', label: t('ui.menuAbout'), icon: 'shpx', event: 'about' },
 ] as const
 
 const emitAction: Record<string, () => void> = {
@@ -195,7 +196,7 @@ onBeforeUnmount(() => {
 
     <div class="title-ui" data-testid="title-ui" :class="{ faded }" :style="uiStyle">
       <div class="title-stage" :style="stageStyle">
-        <div class="title-banner" data-testid="title-banner" :data-banner="layout.landscape ? 'land' : 'port'" :style="bannerStyle" role="img" aria-label="破碎的像素地牢"></div>
+        <div class="title-banner" data-testid="title-banner" :data-banner="layout.landscape ? 'land' : 'port'" :style="bannerStyle" role="img" :aria-label="t('ui.gameTitle')"></div>
         <div class="title-glow" data-testid="title-glow" :style="glowStyle" aria-hidden="true"></div>
         <TitleTorch
           class="title-torch title-torch-left"
@@ -216,7 +217,7 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <nav class="title-buttons" :style="buttonsStyle" aria-label="标题菜单">
+      <nav class="title-buttons" :style="buttonsStyle" :aria-label="t('ui.titleMenuAria')">
         <button
           v-for="button in BUTTONS"
           :key="button.id"
@@ -234,7 +235,7 @@ onBeforeUnmount(() => {
 
       <span class="title-version" data-testid="title-version" :style="{ fontSize: `${Math.max(11, layout.fontSize - 5)}px` }">v{{ version }}</span>
 
-      <button type="button" class="title-fade" data-testid="title-fade" aria-label="隐藏标题菜单" title="隐藏标题菜单" @click="faded = true">
+      <button type="button" class="title-fade" data-testid="title-fade" :aria-label="t('ui.hideTitleMenu')" :title="t('ui.hideTitleMenu')" @click="faded = true">
         <span class="title-button-icon title-fade-icon" :style="iconStyle('chevron')" aria-hidden="true"></span>
       </button>
     </div>
@@ -244,7 +245,7 @@ onBeforeUnmount(() => {
       type="button"
       class="title-fade-reset"
       data-testid="title-fade-reset"
-      aria-label="显示标题菜单"
+      :aria-label="t('ui.showTitleMenu')"
       @click="faded = false"
     ></button>
   </section>

@@ -7,6 +7,7 @@
  * menu action persists before returning to the title.
  */
 import { computed } from 'vue'
+import { t } from './i18n'
 import { hasMessage, messageText } from './messages'
 
 defineProps<{ notice?: string; storageError?: string; dead: boolean; challengeMask: number }>()
@@ -16,11 +17,11 @@ function label(key: string, fallback: string): string {
   return hasMessage(key) ? messageText(key) : fallback
 }
 const labels = computed(() => ({
-  settings: label('windows.wndgame.settings', '设置'),
-  challenges: label('windows.wndgame.challenges', '挑战'),
-  start: label('windows.wndgame.start', '踏上征途'),
-  rankings: label('windows.wndgame.rankings', '排行榜'),
-  menu: label('windows.wndgame.menu', '主菜单'),
+  settings: label('windows.wndgame.settings', t('pause.settings')),
+  challenges: label('windows.wndgame.challenges', t('pause.challenges')),
+  start: label('windows.wndgame.start', t('pause.start')),
+  rankings: label('windows.wndgame.rankings', t('pause.rankings')),
+  menu: label('windows.wndgame.menu', t('pause.menu')),
 }))
 </script>
 

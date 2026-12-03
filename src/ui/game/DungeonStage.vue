@@ -28,6 +28,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ITEMS_ATLAS_URL, ITEM_ICONS_ATLAS_URL, worldItemIcon } from '../../ui/game/item-icons'
 import { SPRITE_SHEETS, spriteFrameRect, type GameSceneVM, type SceneActor, type SpriteSheet } from '../../renderer/game/scene'
 import { TERRAIN_FEATURES_ATLAS } from '../../renderer/game/trap-visuals'
+import { t } from './i18n'
 const props = defineProps<{ scene: GameSceneVM | null; selected: number | null; grid: boolean; motion?: boolean; events?: readonly DomainEvent[]; insetTop?: number; insetBottom?: number }>()
 const emit = defineEmits<{ cell: [number]; inspect: [number]; hover: [number | null]; error: [string] }>()
 const canvas = ref<HTMLCanvasElement>(); const host = ref<HTMLElement>(); const degraded = ref(false)
@@ -173,7 +174,7 @@ function paint(now: number) {
  // Avoid reallocating the backing store on every animation frame.
  if (el.width !== width) el.width = width
  if (el.height !== height) el.height = height
- const ctx = el.getContext('2d'); if (!ctx) { emit('error', '浏览器无法创建 Canvas 2D'); return }
+ const ctx = el.getContext('2d'); if (!ctx) { emit('error', t('ui.canvasError')); return }
  ctx.imageSmoothingEnabled = false
  const sizeKey = `${el.width}x${el.height}`
  if (sizeKey !== backdropKey) {
@@ -376,7 +377,7 @@ function paint(now: number) {
     ctx.restore()
   } else {
    ctx.fillStyle=actor.sprite==='hero'?'#e8d8ad':'#d57c70';ctx.font=`${Math.max(12,7*scale)}px sans-serif`;ctx.textAlign='center'
-   ctx.fillText(actor.sprite==='hero'?'勇':(actor.name[0] ?? '敌'),x+size/2,y+size*.8)
+   ctx.fillText(actor.sprite==='hero'?t('ui.heroGlyph'):(actor.name[0] ?? t('ui.enemyGlyph')),x+size/2,y+size*.8)
   }
   if (!sprites.dying(actor.id) && actor.hp<actor.ht) {ctx.fillStyle='#371a1b';ctx.fillRect(x+size*.15,y-3*scale,size*.7,2*scale);ctx.fillStyle='#d97462';ctx.fillRect(x+size*.15,y-3*scale,size*.7*Math.max(0,actor.hp/actor.ht),2*scale)}
    if(actor.charging){ctx.strokeStyle='#ffaf52';ctx.lineWidth=2*scale;ctx.strokeRect(x,y,size,size)}
@@ -534,7 +535,7 @@ function resetPointer(){clearLongPress();longPressFired=false;pointers.clear();p
 function loadAsset(key: string, src: string) {
  const image = new Image()
  image.onload = () => { images[key] = image; draw() }
- image.onerror = () => { degraded.value = true; emit('error', `资源缺失：${key}`); draw() }
+ image.onerror = () => { degraded.value = true; emit('error', t('ui.assetMissing',{key})); draw() }
  image.src = src
 }
 onMounted(()=>{ observer=new ResizeObserver(draw);if(host.value)observer.observe(host.value);window.addEventListener('resize',draw);window.addEventListener('blur',resetPointer)
@@ -553,6 +554,6 @@ watch(()=>[props.scene,props.events] as const,([scene,events])=>{ audio.update(e
 watch(()=>props.motion,onMotionChange)
 defineExpose({recenter, fitToContent})
 </script>
-<template><div comp-name="DungeonStage" class="dungeon-stage" data-testid="dungeon-stage" ref="host"><canvas ref="canvas" data-testid="dungeon-canvas" aria-label="地牢地图；使用方向键移动、点击格子行动，或长按/右键查看格子信息" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="resetPointer" @contextmenu.prevent="contextMenu" @wheel.prevent="wheel"/><span v-if="degraded" class="asset-notice" data-testid="asset-notice">部分资源缺失 · 已降级</span></div></template>
+<template><div comp-name="DungeonStage" class="dungeon-stage" data-testid="dungeon-stage" ref="host"><canvas ref="canvas" data-testid="dungeon-canvas" :aria-label="t('ui.canvasAria')" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="resetPointer" @contextmenu.prevent="contextMenu" @wheel.prevent="wheel"/><span v-if="degraded" class="asset-notice" data-testid="asset-notice">{{ t('ui.assetDegraded') }}</span></div></template>
 <style scoped>.dungeon-stage{position:relative;width:100%;height:100%;min-height:180px;overflow:hidden;background:#080e13}canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}.asset-notice{position:absolute;left:10px;top:10px;color:#edc38a;background:#231f19;padding:5px;font-size:12px}
 </style>

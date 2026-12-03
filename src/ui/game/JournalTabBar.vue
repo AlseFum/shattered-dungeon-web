@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ItemIcon from './ItemIcon.vue'
 import { JOURNAL_TABS, type JournalTab } from './journal-content'
+import { t } from './i18n'
 
 const props = defineProps<{ tab: JournalTab; tabs?: readonly { id: JournalTab; label: string }[] }>()
 const tabs = props.tabs ?? JOURNAL_TABS
@@ -29,7 +30,7 @@ function iconStyle(name: 'badges' | 'catalog' | 'alchemy', scale = 1.5) {
 </script>
 
 <template>
-  <div comp-name="JournalTabBar" class="journal-tabbar" role="tablist" aria-label="日志页签">
+  <div comp-name="JournalTabBar" class="journal-tabbar" role="tablist" :aria-label="t('ui.journalTabsAria')">
     <button
       v-for="entry in tabs"
       :key="entry.id"

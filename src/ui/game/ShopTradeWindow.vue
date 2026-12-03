@@ -5,6 +5,7 @@ import ItemIcon from './ItemIcon.vue'
 import GameIcon from './GameIcon.vue'
 import { itemPresentation } from './presentation'
 import { useItemAppearances } from './item-appearance-context'
+import { t } from './i18n'
 
 export interface TradeEntry { readonly item: ItemState; readonly value: number }
 export interface TradeBuy { readonly item: ItemState; readonly price: number }
@@ -40,29 +41,29 @@ function trySteal() {
         <div class="trade-info">
           <strong data-testid="trade-item-name">{{ present(buy.item).name }}</strong>
           <span class="trade-price" data-testid="trade-price"><GameIcon name="coin" /> {{ buy.price }}</span>
-          <small>持有金币 {{ gold }}</small>
+          <small>{{ t('shop.holdingGold',{gold}) }}</small>
         </div>
       </div>
       <div class="button-row">
-        <button class="primary" data-testid="trade-buy" :disabled="!canAct || !buy || buy.price > gold" @click="emit('buy')">购买{{ buy ? ` (${buy.price})` : '' }}</button>
+        <button class="primary" data-testid="trade-buy" :disabled="!canAct || !buy || buy.price > gold" @click="emit('buy')">{{ t('shop.buy') }}{{ buy ? ` (${buy.price})` : '' }}</button>
       </div>
-      <p v-if="buy && buy.price > gold" class="warning callout">金币不足。</p>
+      <p v-if="buy && buy.price > gold" class="warning callout">{{ t('shop.notEnoughGold') }}</p>
       <template v-if="steal">
         <div class="button-row">
-          <button data-testid="trade-steal" :disabled="!canAct" @click="trySteal">以{{ Math.min(100, Math.floor(steal.chance * 100)) }}%成功率偷窃（消耗 {{ steal.chargesToUse }} 充能）</button>
+          <button data-testid="trade-steal" :disabled="!canAct" @click="trySteal">{{ t('shop.steal',{chance:Math.min(100, Math.floor(steal.chance * 100)),charges:steal.chargesToUse}) }}</button>
         </div>
         <div v-if="stealArmed" class="warning callout" data-testid="trade-steal-warning">
-          <p>你的袖章充能无法保证稳妥地窃取这件道具。一旦失败，店主就会关店跑路。你确定要尝试继续窃取吗？</p>
+          <p>{{ t('shop.stealWarn') }}</p>
           <div class="button-row">
-            <button class="primary" data-testid="trade-steal-confirm" :disabled="!canAct" @click="trySteal">是的，我确定</button>
-            <button data-testid="trade-steal-cancel" @click="stealArmed = false">不，我改主意了</button>
+            <button class="primary" data-testid="trade-steal-confirm" :disabled="!canAct" @click="trySteal">{{ t('shop.stealYes') }}</button>
+            <button data-testid="trade-steal-cancel" @click="stealArmed = false">{{ t('shop.stealNo') }}</button>
           </div>
         </div>
       </template>
-      <p class="muted">站在商店格上购买；离开后窗口关闭。</p>
+      <p class="muted">{{ t('shop.buyNote') }}</p>
     </template>
     <template v-else>
-      <p class="section-lead">选择要出售的物品；出售获得该物品的价值。持有金币 <span class="trade-price" data-testid="trade-gold"><GameIcon name="coin" /> {{ gold }}</span></p>
+      <p class="section-lead">{{ t('shop.sellLead',{gold}) }} <span class="trade-price" data-testid="trade-gold"><GameIcon name="coin" /> {{ gold }}</span></p>
       <div v-if="sell.length" class="trade-list">
         <template v-for="entry in sell" :key="entry.item.id">
           <button v-if="entry.item.quantity > 1" data-testid="trade-sell-one" :data-item-id="entry.item.id" :disabled="!canAct" @click="emit('sell', entry.item, 1)">
@@ -77,9 +78,9 @@ function trySteal() {
           </button>
         </template>
       </div>
-      <p v-else class="empty-note">没有可出售的物品。</p>
+      <p v-else class="empty-note">{{ t('shop.sellEmpty') }}</p>
       <template v-if="buyback.length">
-        <div class="section-head"><h3>回购</h3><span class="muted">最近出售的 3 件</span></div>
+        <div class="section-head"><h3>{{ t('shop.buyback') }}</h3><span class="muted">{{ t('shop.buybackNote') }}</span></div>
         <div class="trade-list">
           <button v-for="entry in buyback" :key="entry.item.id" data-testid="trade-buyback-item" :data-item-id="entry.item.id" :disabled="!canAct || entry.value > gold" @click="emit('buyback', entry.item)">
             <ItemIcon :item="entry.item" :scale="2" />
@@ -88,7 +89,7 @@ function trySteal() {
           </button>
         </div>
       </template>
-      <p class="muted">需要紧邻店主。补货尚未实现；偷窃、受击警告、逃跑与对话已接入。</p>
+      <p class="muted">{{ t('shop.needAdjacent') }}</p>
     </template>
   </section>
 </template>

@@ -20,6 +20,7 @@ import {
   type BadgeProfile,
 } from '../../game/badges'
 import { badgeCoverage, badgeGap } from '../../game/badge-triggers'
+import { t } from './i18n'
 
 const props = defineProps<{ profile: BadgeProfile; storageError?: string | null }>()
 
@@ -71,16 +72,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
   <section comp-name="BadgesWindow" class="badges-panel" data-testid="badges-panel">
     <div class="badges-summary">
       <p class="section-lead">
-        全局成就
+        {{ t('ui.badgesTitle') }}
         <span class="badges-count" data-testid="badges-count">{{ unlocked }} / {{ total }}</span>
       </p>
       <p class="muted" data-testid="badges-shell-note">
-        已接入 {{ coverage.visibleImplemented }} / {{ coverage.visibleTotal }} 个可见徽章：可由本局统计、Boss 等级、物品等级、护符胜利与挑战直接推导的条件会在冒险中解锁。其余 {{ coverage.visibleGaps.length }} 个解锁条件仍是明确缺口，点开徽章可查看原因。
+        {{ t('ui.badgesNote',{implemented:coverage.visibleImplemented,total:coverage.visibleTotal,gaps:coverage.visibleGaps.length}) }}
       </p>
       <p v-if="storageError" class="warning callout" data-testid="badges-storage-error">{{ storageError }}</p>
     </div>
 
-    <div class="badges-grid" role="group" aria-label="成就徽章">
+    <div class="badges-grid" role="group" :aria-label="t('ui.badgesAria')">
       <button
         v-for="entry in display"
         :key="entry.badge.id"
@@ -89,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
         :class="{ locked: !entry.unlocked }"
         :data-badge-id="entry.badge.id"
         :data-unlocked="entry.unlocked"
-        :aria-label="`${entry.badge.title}（${entry.unlocked ? '已解锁' : '未解锁'}）`"
+        :aria-label="t('ui.badgeAria',{title:entry.badge.title ?? '',state:entry.unlocked ? t('ui.unlocked') : t('ui.locked')})"
         :title="entry.badge.title ?? ''"
         @click="open(entry)"
       >
@@ -98,17 +99,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
     </div>
 
     <div v-if="selected" class="badge-detail-layer" data-testid="badge-detail" @click.self="selected = null">
-      <div class="badge-detail-card" role="dialog" aria-modal="true" :aria-label="selected.badge.title ?? '成就'">
+      <div class="badge-detail-card" role="dialog" aria-modal="true" :aria-label="t('ui.badgeDetailAria',{title:selected.badge.title ?? ''})">
         <span class="badge-sprite" :class="{ dim: !selected.unlocked }" :style="iconStyle(selected.badge.image!, 4)" aria-hidden="true"></span>
         <h3 data-testid="badge-detail-title">{{ selected.badge.title }}</h3>
         <p data-testid="badge-detail-desc">{{ selected.badge.description }}</p>
         <p v-if="selectedGap" class="badge-detail-gap" data-testid="badge-detail-gap">
-          未接入：{{ selectedGap }}
+          {{ t('ui.badgeGap',{gap:selectedGap}) }}
         </p>
         <p class="badge-detail-status" :class="{ unlocked: selected.unlocked }" data-testid="badge-detail-status">
-          {{ selected.unlocked ? '已解锁' : '未解锁' }}
+          {{ selected.unlocked ? t('ui.unlocked') : t('ui.locked') }}
         </p>
-        <button ref="closeButton" type="button" data-testid="badge-detail-close" @click="selected = null">关闭</button>
+        <button ref="closeButton" type="button" data-testid="badge-detail-close" @click="selected = null">{{ t('common.close') }}</button>
       </div>
     </div>
   </section>

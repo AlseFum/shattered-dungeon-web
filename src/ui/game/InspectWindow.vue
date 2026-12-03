@@ -11,6 +11,7 @@ import ItemIcon from './ItemIcon.vue'
 import HeroAvatar from './HeroAvatar.vue'
 import AtlasSprite from './AtlasSprite.vue'
 import BuffIcon from './BuffIcon.vue'
+import { t } from './i18n'
 
 const props = defineProps<{ view: InspectView }>()
 const emit = defineEmits<{ close: []; openHero: [] }>()
@@ -18,7 +19,7 @@ const index = ref(0)
 watch(() => props.view, () => { index.value = 0 })
 const multiple = computed(() => props.view.objects.length > 1)
 const selected = computed<InspectObject | undefined>(() => props.view.objects[Math.min(index.value, props.view.objects.length - 1)])
-const title = computed(() => selected.value?.title ?? '查看')
+const title = computed(() => selected.value?.title ?? t('ui.inspectTitle'))
 const description = computed(() => messageMarkupToHtml(selected.value?.description ?? ''))
 const hpRatio = computed(() => {
   const hp = selected.value?.hp
@@ -31,7 +32,7 @@ function close() { emit('close') }
 <template>
   <section comp-name="InspectWindow" class="inspect-panel" data-testid="inspect-panel" :data-cell="view.cell" :data-kind="selected?.kind ?? 'cell'">
     <p v-if="multiple" class="inspect-lead" data-testid="inspect-lead">{{ view.lead }}</p>
-    <div v-if="multiple" class="inspect-targets" role="tablist" aria-label="检查目标" data-testid="inspect-targets">
+    <div v-if="multiple" class="inspect-targets" role="tablist" :aria-label="t('ui.inspectTargets')" data-testid="inspect-targets">
       <button
         v-for="(entry, entryIndex) in view.objects"
         :key="entry.id"
@@ -57,14 +58,14 @@ function close() { emit('close') }
         <div class="inspect-heading">
           <h3 data-testid="inspect-title">{{ title }}</h3>
           <small>{{ selected.category }}</small>
-          <div v-if="selected.hp" class="inspect-hp" role="progressbar" :aria-label="`${title} 生命`" :aria-valuenow="selected.hp.hp" :aria-valuemin="0" :aria-valuemax="selected.hp.ht" data-testid="inspect-hp">
+          <div v-if="selected.hp" class="inspect-hp" role="progressbar" :aria-label="t('ui.inspectHpAria',{title})" :aria-valuenow="selected.hp.hp" :aria-valuemin="0" :aria-valuemax="selected.hp.ht" data-testid="inspect-hp">
             <i :style="{ width: `${hpRatio * 100}%` }" />
             <span>{{ selected.hp.hp }} / {{ selected.hp.ht }}<template v-if="selected.hp.shielding > 0"> (+{{ selected.hp.shielding }})</template></span>
           </div>
         </div>
       </header>
 
-      <div v-if="selected.buffs && selected.buffs.length" class="inspect-buffs" aria-label="状态效果" data-testid="inspect-buffs">
+      <div v-if="selected.buffs && selected.buffs.length" class="inspect-buffs" :aria-label="t('ui.inspectBuffs')" data-testid="inspect-buffs">
         <span v-for="buff in selected.buffs" :key="buff.id" class="inspect-buff" :class="buff.tone" :title="buff.name">
           <BuffIcon :icon="buff.icon" :label="buff.text" :scale="1" />
           <span>{{ buff.name }}</span>
@@ -81,8 +82,8 @@ function close() { emit('close') }
       </dl>
 
       <div class="inspect-actions">
-        <button v-if="selected.kind === 'hero'" type="button" class="inspect-hero-detail" data-testid="inspect-open-hero" @click="emit('openHero')">打开英雄详情</button>
-        <button type="button" class="inspect-close" data-testid="inspect-close" @click="close">关闭</button>
+        <button v-if="selected.kind === 'hero'" type="button" class="inspect-hero-detail" data-testid="inspect-open-hero" @click="emit('openHero')">{{ t('ui.inspectOpenHero') }}</button>
+        <button type="button" class="inspect-close" data-testid="inspect-close" @click="close">{{ t('common.close') }}</button>
       </div>
     </template>
   </section>

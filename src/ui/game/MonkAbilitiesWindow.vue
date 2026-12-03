@@ -8,6 +8,7 @@
  */
 import { emphasisHtml } from './hero-select-content'
 import type { MonkAbilityId, MonkAbilityRow } from './monk-abilities'
+import { t } from './i18n'
 
 defineProps<{ abilities: readonly MonkAbilityRow[] }>()
 const emit = defineEmits<{ (event: 'select', id: MonkAbilityId): void }>()
@@ -24,7 +25,7 @@ const emit = defineEmits<{ (event: 'select', id: MonkAbilityId): void }>()
       :disabled="!ability.enabled"
       @click="emit('select', ability.id)"
     >
-      <strong class="monk-ability-name">{{ ability.name }}（{{ ability.cost }}内力）：</strong>
+      <strong class="monk-ability-name">{{ t('ui.monkAbility',{name:ability.name,cost:ability.cost}) }}</strong>
       <span class="monk-ability-desc" v-html="emphasisHtml(ability.description)"></span>
     </button>
   </section>

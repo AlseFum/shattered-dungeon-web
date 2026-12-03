@@ -9,13 +9,14 @@ import WindowIcon from './WindowIcon.vue'
 import ScoreBreakdownWindow from './ScoreBreakdownWindow.vue'
 import type { RunSummary } from './run-summary'
 import type { EndedPhase } from '../../game/contracts'
+import { t } from './i18n'
 
 type EndReason = EndedPhase['reason']
 const props = defineProps<{ summary: RunSummary; reason: EndReason; tainted: boolean }>()
 const emit = defineEmits<{ inspect: []; report: []; restart: []; rankings: [] }>()
 
 const defeat = computed(() => props.reason === 'hero-dead')
-const title = computed(() => defeat.value ? '你倒下了' : props.reason === 'victory' ? '你带着 Yendor 护符结束了远征' : '本版切片已完成')
+const title = computed(() => defeat.value ? t('ui.runDead') : props.reason === 'victory' ? t('ui.runVictory') : t('ui.runSlice'))
 const icon = computed(() => defeat.value
   ? { kind: 'item' as const, typeId: 'item:tomb', identified: true }
   : { kind: 'item' as const, typeId: 'item:amulet', identified: true })
@@ -28,28 +29,28 @@ const stats = computed(() => props.summary.stats)
       <WindowIcon :icon="icon" :scale="4" />
       <div>
         <h3>{{ title }}</h3>
-        <small>{{ defeat ? '本次冒险结束' : reason === 'victory' ? '通关结算' : '切片结算' }} · 第 {{ stats.depth }} 层 · {{ stats.heroClass }} Lv.{{ stats.level }}</small>
+        <small>{{ t('ui.runHeadMeta',{status:defeat ? t('ui.runEnded') : reason === 'victory' ? t('ui.runCleared') : t('ui.runSliceSummary'),depth:stats.depth,hero:stats.heroClass,level:stats.level}) }}</small>
       </div>
     </header>
-    <p v-if="tainted" class="badge danger">开发测试局（成绩仍记录，但来源含调试改动）</p>
+    <p v-if="tainted" class="badge danger">{{ t('ui.runTainted') }}</p>
     <dl class="run-summary-stats" data-testid="run-summary-stats">
-      <div><dt>最深楼层</dt><dd>{{ stats.depth }}</dd></div>
-      <div><dt>等级</dt><dd>{{ stats.level }}</dd></div>
-      <div><dt>行动耗时</dt><dd>{{ stats.turns }}</dd></div>
-      <div><dt>收集金币</dt><dd>{{ stats.goldCollected }}</dd></div>
-      <div><dt>击杀生物</dt><dd>{{ stats.monstersSlain }}</dd></div>
-      <div><dt>击败 Boss</dt><dd>{{ stats.bossesSlain }}</dd></div>
-      <div><dt>炼金物品</dt><dd>{{ stats.itemsCrafted }}</dd></div>
-      <div><dt>进食</dt><dd>{{ stats.foodEaten }}</dd></div>
-      <div><dt>挑战</dt><dd>{{ stats.challenges }}</dd></div>
-      <div class="seed-line"><dt>种子</dt><dd data-testid="run-summary-seed">{{ stats.seed }}</dd></div>
+      <div><dt>{{ t('ui.deepest') }}</dt><dd>{{ stats.depth }}</dd></div>
+      <div><dt>{{ t('ui.level') }}</dt><dd>{{ stats.level }}</dd></div>
+      <div><dt>{{ t('ui.turns') }}</dt><dd>{{ stats.turns }}</dd></div>
+      <div><dt>{{ t('ui.goldCollected') }}</dt><dd>{{ stats.goldCollected }}</dd></div>
+      <div><dt>{{ t('ui.monstersSlain') }}</dt><dd>{{ stats.monstersSlain }}</dd></div>
+      <div><dt>{{ t('ui.bossesSlain') }}</dt><dd>{{ stats.bossesSlain }}</dd></div>
+      <div><dt>{{ t('ui.itemsCrafted') }}</dt><dd>{{ stats.itemsCrafted }}</dd></div>
+      <div><dt>{{ t('ui.foodEaten') }}</dt><dd>{{ stats.foodEaten }}</dd></div>
+      <div><dt>{{ t('ui.challenges') }}</dt><dd>{{ stats.challenges }}</dd></div>
+      <div class="seed-line"><dt>{{ t('ui.seed') }}</dt><dd data-testid="run-summary-seed">{{ stats.seed }}</dd></div>
     </dl>
     <ScoreBreakdownWindow :summary="summary" />
     <div class="button-row run-summary-actions">
-      <button type="button" data-testid="outcome-inspect" @click="emit('inspect')">查看本局</button>
-      <button type="button" data-testid="outcome-report" @click="emit('report')">导出问题报告</button>
-      <button type="button" data-testid="outcome-rankings" @click="emit('rankings')">排行榜</button>
-      <button type="button" class="danger-action" data-testid="outcome-restart" @click="emit('restart')">重新开始</button>
+      <button type="button" data-testid="outcome-inspect" @click="emit('inspect')">{{ t('ui.inspectRun') }}</button>
+      <button type="button" data-testid="outcome-report" @click="emit('report')">{{ t('ui.exportReport') }}</button>
+      <button type="button" data-testid="outcome-rankings" @click="emit('rankings')">{{ t('ui.rankings') }}</button>
+      <button type="button" class="danger-action" data-testid="outcome-restart" @click="emit('restart')">{{ t('ui.restart') }}</button>
     </div>
   </section>
 </template>
