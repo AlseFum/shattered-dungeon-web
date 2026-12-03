@@ -38,3 +38,32 @@
 .game-app .rankings-dailies-latest summary { cursor: pointer; color: #80ffff; }
 .game-app .rankings-dailies-latest p { margin: 3px 0 0; }
 .game-app .rankings-dailies-replay { color: #ff80ff; }
+
+/* Rows now open `WndRanking`; keep a visible hover/focus affordance on the
+   whole row instead of only on the last cell. */
+.game-app .rankings-row-clickable { cursor: pointer; }
+.game-app .rankings-row-clickable:hover { background: #23271f; }
+.game-app .rankings-row-clickable:focus-visible { outline: 1px solid #80ffff; outline-offset: -1px; background: #23271f; }
+
+/* `WndRanking` record detail. Upstream restores `record.gameData`; this port
+   shows the saved result fields plus the authoritative score breakdown. */
+.game-app .ranking-detail { display: flex; flex-direction: column; width: min(420px, 92vw); max-height: min(78vh, 560px); border: 12px solid transparent; border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch; background: #3e4039; padding: 4px 6px 8px; image-rendering: pixelated; box-shadow: 0 18px 60px #000c; }
+.game-app .ranking-detail-head { display: grid; grid-template-columns: 20px 1fr 20px; align-items: center; gap: 4px; margin-bottom: 4px; }
+.game-app .ranking-detail-head h2 { margin: 0; color: #80ffff; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+.game-app .ranking-detail-close { width: 20px; height: 20px; padding: 0; color: #ffff44; font-size: 16px; line-height: 16px; }
+.game-app .ranking-detail-body { overflow-y: auto; background: #2c2e29; padding: 6px; }
+.game-app .ranking-detail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 0 0 6px; font-size: 10px; }
+.game-app .ranking-detail-facts > div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #000; padding: 2px 0; }
+.game-app .ranking-detail-facts dt { color: #c6b26b; }
+.game-app .ranking-detail-facts dd { margin: 0; color: #ddd8c8; text-align: right; overflow-wrap: anywhere; }
+.game-app .ranking-detail-score h3 { display: flex; justify-content: space-between; gap: 6px; margin: 6px 0 3px; color: #c6b26b; font-size: 11px; }
+.game-app .ranking-detail-score h3 small { color: #9a9686; font-size: 9px; font-weight: normal; }
+.game-app .ranking-detail-lines { margin: 0; font-size: 10px; }
+.game-app .ranking-detail-lines > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #000; padding: 2px 0; color: #ddd8c8; }
+.game-app .ranking-detail-lines dt { margin: 0; }
+.game-app .ranking-detail-lines dd { margin: 0; color: #ffff44; }
+.game-app .ranking-detail-lines .score-total { color: #ffff44; font-weight: bold; }
+.game-app .ranking-detail-gaps { margin-top: 4px; color: #cfc9b6; font-size: 9px; }
+.game-app .ranking-detail-gaps summary { cursor: pointer; color: #80ffff; }
+.game-app .ranking-detail-gaps ul { margin: 3px 0 0; padding-left: 14px; }
+.game-app .ranking-detail-record-gaps, .game-app .ranking-detail-note { margin: 6px 0 0; color: #aaa58f; font-size: 9px; line-height: 1.5; }

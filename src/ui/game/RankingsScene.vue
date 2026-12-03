@@ -12,12 +12,18 @@
 import { computed, ref } from 'vue'
 import TitleBackdrop from './TitleBackdrop.vue'
 import WindowIcon from './WindowIcon.vue'
-import { rankingsCauseText } from './rankings-cause'
+import RankingDetailWindow from './RankingDetailWindow.vue'
 import { interfaceIcon } from './window-icons'
 import type { DailyHistoryView, RankingRow } from '../../adapters/rankings'
-import type { RankingFactGapCode } from '../../game/ranking-facts'
 import { t } from './i18n'
+import { rankingsCauseText } from './rankings-cause'
 import { dailyDateText } from '../../game/daily'
+import {
+  rankingDateText as dateText, rankingDepthText as depthText, rankingHeroName,
+  rankingIsCustom as isCustom, rankingIsDaily as isDaily, rankingIsPartial as isPartial,
+  rankingResultText as resultText, rankingRowClass as rowClass, rankingRowKey as rowKey,
+  rankingScoreTitle as scoreTitle,
+} from './ranking-row-view'
 
 const props = defineProps<{ rows: readonly RankingRow[]; daily: DailyHistoryView; autoDailies: boolean; motion: boolean }>()
 const emit = defineEmits<{ back: []; clear: [] }>()
@@ -25,62 +31,12 @@ const emit = defineEmits<{ back: []; clear: [] }>()
 const dailiesOpen = ref(props.autoDailies)
 const latestOpen = ref(false)
 const calendarIcon = interfaceIcon('calendar')
+/** `WndRanking` detail for the row the player activated; null closes the window. */
+const detail = ref<RankingRow | null>(null)
+function heroName(row: RankingRow): string { return rankingHeroName(row.record.heroClass) }
+function openDetail(row: RankingRow): void { detail.value = row }
 /** `WndDailies` iterates the reversed `dailyScoreHistory`. */
 const dailyRows = computed(() => [...props.daily.history].reverse())
-
-const heroNames: Record<string, string> = { warrior: t('heroName.warrior'), duelist: t('heroName.duelist'), rogue: t('heroName.rogue'), huntress: t('heroName.huntress'), mage: t('heroName.mage'), cleric: t('heroName.cleric') }
-const gapNames: Record<RankingFactGapCode, string> = {
-  'statistics-missing': t('rankings.gapStatistics'),
-  exploration: t('rankings.gapExploration'),
-  'boss-scores': t('rankings.gapBoss'),
-  'quest-scores': t('rankings.gapQuest'),
-  challenges: t('rankings.gapChallenges'),
-  'item-values': t('rankings.gapItemValues'),
-  'custom-seed': t('rankings.gapCustomSeed'),
-  daily: t('rankings.gapDaily'),
-  'death-cause': t('rankings.gapDeathCause'),
-  'game-data': t('rankings.gapGameData'),
-}
-
-function heroName(row: RankingRow): string { return heroNames[row.record.heroClass] ?? row.record.heroClass }
-function rowKey(row: RankingRow): string { return row.kind === 'legacy' ? `legacy:${row.record.runId}` : `upstream:${row.record.gameID}` }
-function dateText(row: RankingRow): string { return row.kind === 'legacy' ? row.record.endedAt.slice(0, 10) : (row.record.date || row.meta?.endedAt.slice(0, 10) || '') }
-function depthText(row: RankingRow): string {
-  if (row.kind === 'legacy') return t('rankings.depth',{depth:row.record.depth})
-  return row.record.ascending ? t('rankings.depthAscended',{depth:row.record.depth}) : t('rankings.depth',{depth:row.record.depth})
-}
-function isPartial(row: RankingRow): boolean { return row.kind === 'upstream' && row.meta !== null && !row.meta.scoreComplete }
-function isCustom(row: RankingRow): boolean { return row.kind === 'upstream' && row.record.customSeed.length > 0 }
-function isDaily(row: RankingRow): boolean { return row.kind === 'upstream' && row.record.daily }
-function rowClass(row: RankingRow): string {
-  if (row.kind === 'legacy') return row.record.won ? 'rank-win rank-legacy-row' : 'rank-dead rank-legacy-row'
-  return row.record.win ? 'rank-win' : 'rank-dead'
-}
-function resultText(row: RankingRow): string {
-  if (row.kind === 'legacy') return row.record.won ? t('rankings.win') : t('rankings.dead')
-  if (row.record.win) return row.record.ascending ? t('rankings.ascended') : t('rankings.win')
-  // Web-slice specific: the port can end a run without a terminal hero state.
-  if (row.meta?.phaseReason === 'slice-complete') return t('rankings.sliceEnd')
-  // `Rankings.Record.desc()` renders the killing class' `rankings_desc` here;
-  // a null cause is the upstream `rankings$record.something` line.
-  return rankingsCauseText(row.record.cause)
-}
-function multiplier(value: number): string { return Number.isInteger(value) ? String(value) : value.toFixed(2) }
-function gapList(meta: { readonly gaps: readonly { readonly code: RankingFactGapCode; readonly affectsScore: boolean }[] }, affectsScore: boolean): string {
-  return [...new Set(meta.gaps.filter(gap => (affectsScore ? gap.affectsScore : !gap.affectsScore)).map(gap => gapNames[gap.code]))].join('、')
-}
-function scoreTitle(row: RankingRow): string {
-  if (row.kind === 'legacy') {
-    return t('rankings.legacyFormula',{depth:row.record.depth,level:row.record.heroLevel,gold:row.record.gold,bosses:row.record.bosses})
-  }
-  const meta = row.meta
-  if (!meta) return t('rankings.metaMissing')
-  const score = meta.breakdown
-  const formula = t('rankings.formula',{progress:score.progressScore,treasure:score.treasureScore,explore:score.exploreScore,boss:score.totalBossScore,quest:score.totalQuestScore,win:multiplier(score.winMultiplier),challenge:multiplier(score.challengeMultiplier),total:score.totalScore})
-  const missing = gapList(meta, true)
-  const recordGaps = gapList(meta, false)
-  return `${formula}。${meta.scoreComplete ? t('rankings.complete') : t('rankings.incomplete',{missing})}${recordGaps ? t('rankings.recordGaps',{gaps:recordGaps}) : ''}`
-}
 </script>
 
 <template>
@@ -97,7 +53,19 @@ function scoreTitle(row: RankingRow): string {
       <div v-if="rows.length" class="rankings-actions"><button type="button" data-testid="rankings-clear" @click="emit('clear')">{{ t('rankings.clear') }}</button></div>
       <div v-if="rows.length" class="rankings-table" role="table" :aria-label="t('rankings.tableAria')">
         <div class="rankings-row rankings-head" role="row"><span>#</span><span>{{ t('rankings.hero') }}</span><span>{{ t('rankings.reached') }}</span><span>{{ t('rankings.score') }}</span><span>{{ t('rankings.result') }}</span></div>
-        <div v-for="(row, index) in rows" :key="rowKey(row)" class="rankings-row" :class="rowClass(row)" role="row" :data-testid="`rankings-row-${index}`">
+        <div
+          v-for="(row, index) in rows"
+          :key="rowKey(row)"
+          class="rankings-row rankings-row-clickable"
+          :class="rowClass(row)"
+          role="row"
+          tabindex="0"
+          :aria-label="t('rankings.openDetail', { hero: heroName(row), depth: depthText(row), score: row.record.score })"
+          :data-testid="`rankings-row-${index}`"
+          @click="openDetail(row)"
+          @keydown.enter.prevent="openDetail(row)"
+          @keydown.space.prevent="openDetail(row)"
+        >
           <span>{{ row.kind === 'legacy' ? t('rankings.legacy') : index + 1 }}</span>
           <span>{{ heroName(row) }}</span>
           <span>{{ depthText(row) }}</span>
@@ -107,6 +75,8 @@ function scoreTitle(row: RankingRow): string {
       </div>
       <p v-else class="rankings-empty" data-testid="rankings-empty">{{ t('rankings.empty') }}</p>
     </div>
+
+    <RankingDetailWindow v-if="detail" :row="detail" @close="detail = null" />
 
     <div v-if="dailiesOpen" class="rankings-modal" data-testid="rankings-dailies-panel">
       <section comp-name="WndDailies" class="rankings-dailies" :aria-label="t('rankings.dailiesAria')">

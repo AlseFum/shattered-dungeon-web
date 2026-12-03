@@ -35,6 +35,8 @@ import TalentsPane from './ui/game/TalentsPane.vue'
 import TalentIcon from './ui/game/TalentIcon.vue'
 import { CLASS_TALENT_TIERS, TALENT_DEFINITIONS } from './game/talent-data'
 import { ABOUT_NOTICE, APP_VERSION, CHANGES_NOTICE, NEWS_NOTICE, SUPPORT_NOTICE, type TitleNotice } from './ui/game/title-content'
+import { pendingWelcome } from './ui/game/welcome-content'
+import { dialoguePages } from './ui/game/talk-pages'
 import { randomDungeonSeed } from './ui/game/hero-select-content'
 import { TEST_SCENARIOS, type TestScenarioId } from './game/test-scenarios'
 import ItemIcon from './ui/game/ItemIcon.vue'
@@ -46,6 +48,7 @@ import InspectWindow from './ui/game/InspectWindow.vue'
 import PauseMenuWindow from './ui/game/PauseMenuWindow.vue'
 import ChallengesWindow from './ui/game/ChallengesWindow.vue'
 import StoryWindow from './ui/game/StoryWindow.vue'
+import WelcomeWindow from './ui/game/WelcomeWindow.vue'
 import BuffInfoWindow from './ui/game/BuffInfoWindow.vue'
 import SubclassInfoWindow from './ui/game/SubclassInfoWindow.vue'
 import MonkAbilitiesWindow from './ui/game/MonkAbilitiesWindow.vue'
@@ -591,23 +594,13 @@ function confirmationOptionLabel(request:{readonly messageKeys?:readonly string[
  const labels:Record<string,string>={yes:t('common.yes'),no:t('common.no'),confirm:t('common.confirm'),cancel:t('common.cancel'),consume:t('common.consume'),continue:t('common.continue'),end:t('common.end'),stay:t('common.stay'),prick:t('common.prick'),weapon:t('common.weapon'),armor:t('common.armor'),seal:t('common.seal'),wand1:t('common.wand1'),wand2:t('common.wand2'),energize:t('common.energize'),'energize-one':t('common.energizeOne'),'energize-all':t('common.energizeAll')}
  return labels[option] ?? confirmationLeadText(option) ?? option
 }
-const talkText = computed(()=>{
- const s=state.value;if(!s)return ''
+// One page per upstream `WndTitledMessage` page; TalkPanel shows a pager when
+// the NPC intro emitted several (see talk-pages.ts).
+const talkPages = computed<string[]>(()=>{
+ const s=state.value;if(!s)return []
  const entries=[...s.log].reverse().filter(e=>e.args.action==='shopkeeper-talk'||e.args.action==='npc-talk')
- const entry=entries[0]
- if(!entry)return shopkeeperDialogue(map.value?.depth??1,s.hero.heroClass)
- const resolve=(e:typeof entry):string=>{
-  if(typeof e.args.text==='string')return e.args.text
-  const keys=Array.isArray(e.args.textKeys)?e.args.textKeys.map(String):(typeof e.args.messageKey==='string'?[e.args.messageKey]:[])
-  return keys.filter(key=>hasMessage(key)).map(key=>messageText(key)).join('\n\n')
- }
- const text=resolve(entry)
- // Imp v4 intro emits the WndQuest page first, then the tell() page.
- if(entry.args.questIntro===true){
-  const previous=entries.slice(1).find(e=>e.args.questIntro===true&&e.args.npcTypeId===entry.args.npcTypeId)
-  if(previous){const joined=resolve(previous);if(joined)return `${joined}\n\n${text}`}
- }
- return text
+ if(!entries.length)return [shopkeeperDialogue(map.value?.depth??1,s.hero.heroClass)]
+ return dialoguePages(entries)
 })
 const shopkeeperAdjacent = computed(()=>{const hero=state.value?.hero.pos;const keeper=shopkeeper.value;if(hero===undefined||!keeper||!map.value)return false;return Math.max(Math.abs(hero%map.value.width-keeper.pos%map.value.width),Math.abs(Math.floor(hero/map.value.width)-Math.floor(keeper.pos/map.value.width)))<=1})
 const TALKABLE_NPC_TYPES = ['mob:shopkeeper','mob:rat-king','mob:sheep','mob:sad-ghost','mob:wandmaker','mob:blacksmith','mob:imp','mob:vault-token-door','mob:vault-mirror']
@@ -761,6 +754,8 @@ const heroInfoRef = ref<InstanceType<typeof HeroInfoWindow> | null>(null)
 const subclassRef = ref<InstanceType<typeof SubclassInfoWindow> | null>(null)
 const journalRef = ref<InstanceType<typeof JournalTabs> | null>(null)
 const storyRef = ref<InstanceType<typeof StoryWindow> | null>(null)
+/** `WelcomeScene` opens at most once per `APP_VERSION`; see welcome-content.ts. */
+const welcome = ref(pendingWelcome(APP_VERSION))
 const storyOpen = ref(false)
 function openStory(page: StoryPage){
  storyOpen.value=true;storyRef.value?.open(page)
@@ -1991,7 +1986,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
       <ComboMovePanel v-else-if="panel === 'combo' && comboView" :count="comboView.count" :moves="comboView.moves" :disabled="!canAct" @select="chooseComboMove" @cancel="panel = null" />
 
-      <TalkPanel v-else-if="panel === 'talk'" :title="talkNpcTitle" :icon="talkNpcIcon" :body="talkText" />
+      <TalkPanel v-else-if="panel === 'talk'" :title="talkNpcTitle" :icon="talkNpcIcon" :pages="talkPages" />
 
       <div v-else-if="panel === 'journal'" class="journal-panel" data-testid="journal-panel">
         <JournalTabs ref="journalRef" :tab="journalTab" :catalog-subtab="journalCatalogSubtab ?? undefined" :newest-page-id="journalNewestPageId ?? undefined" :profile="badgeProfile" :storage-error="badgeProfileError" :discovered-items="journalProfile.items" :discovered-mobs="journalProfile.mobs" :discovered-pages="journalProfile.pages" :item-uses="journalProfile.uses" :encounters="journalProfile.encounters" :state="state ?? undefined" @discover-page="discoverJournalPage" @open-story="openStory" @note-add="addJournalNote" @note-edit="editJournalNote" @note-remove="removeJournalNote" />
@@ -2171,6 +2166,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   </dialog>
   <ScenarioSelect v-if="scenarioOpen" @select="startScenario" @close="scenarioOpen = false" />
   <StoryWindow ref="storyRef" @close="storyOpen = false" />
+  <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" @changes="openTitleNotice(CHANGES_NOTICE)" />
   <div v-if="badgeToast" class="badge-toast" data-testid="badge-toast" role="status">
     <span class="badge-toast-sprite" :style="badgeSpriteStyle(badgeToast.image!, 3)" aria-hidden="true"></span>
     <span class="badge-toast-copy">
