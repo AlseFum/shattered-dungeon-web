@@ -1027,6 +1027,7 @@ export const zhCN = {
 
   // HUD extras
   'hud.targetingCancel': '取消',
+  'hud.targetingKeys': '方向键移动 · Enter 确认 · Esc 取消',
   'hud.xp': '经验',
   'hud.health': '生命',
   'hud.closeSettings': '关闭设置',

@@ -28,7 +28,7 @@ import { ITEMS_ATLAS_URL, ITEM_ICONS_ATLAS_URL, worldItemIcon } from '../../ui/g
 import { SPRITE_SHEETS, spriteFrameRect, type GameSceneVM, type SceneActor, type SpriteSheet } from '../../renderer/game/scene'
 import { TERRAIN_FEATURES_ATLAS } from '../../renderer/game/trap-visuals'
 import { t } from './i18n'
-const props = defineProps<{ scene: GameSceneVM | null; selected: number | null; grid: boolean; motion?: boolean; events?: readonly DomainEvent[]; insetTop?: number; insetBottom?: number }>()
+const props = defineProps<{ scene: GameSceneVM | null; selected: number | null; grid: boolean; targeting?: boolean; motion?: boolean; events?: readonly DomainEvent[]; insetTop?: number; insetBottom?: number }>()
 const emit = defineEmits<{ cell: [number]; inspect: [number]; hover: [number | null]; error: [string] }>()
 const canvas = ref<HTMLCanvasElement>(); const host = ref<HTMLElement>(); const degraded = ref(false)
 let observer: ResizeObserver | undefined; let zoom = 3; let ox = 0; let oy = 0; let scale = 3; let follow = true
@@ -402,7 +402,16 @@ function paint(now: number) {
   } else if (tile.visibility !== 'visible') { ctx.fillStyle=tile.visibility==='visited'?'#080d16aa':'#17304cbb';ctx.fillRect(x,y,size,size) }
   if (props.grid) { ctx.strokeStyle='#94a6ae30';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,size-1,size-1) }
  })
- if(props.selected!==null && scene.tiles[props.selected]) { ctx.strokeStyle='#e8d398';ctx.lineWidth=2*scale;ctx.strokeRect(ox+props.selected%scene.width*size+scale,oy+Math.floor(props.selected/scene.width)*size+scale,size-2*scale,size-2*scale) }
+ if(props.selected!==null && scene.tiles[props.selected]) {
+  const sx=ox+props.selected%scene.width*size,sy=oy+Math.floor(props.selected/scene.width)*size
+  if(props.targeting){
+   ctx.fillStyle='#e8d39822';ctx.fillRect(sx,sy,size,size)
+   ctx.strokeStyle='#f4e4b0';ctx.lineWidth=3*scale;ctx.strokeRect(sx+scale,sy+scale,size-2*scale,size-2*scale)
+   ctx.strokeStyle='#f4e4b0';ctx.lineWidth=2*scale
+   const arm=Math.max(3*scale,size*.22)
+   ctx.beginPath();ctx.moveTo(sx+size/2-arm,sy+size/2);ctx.lineTo(sx+size/2+arm,sy+size/2);ctx.moveTo(sx+size/2,sy+size/2-arm);ctx.lineTo(sx+size/2,sy+size/2+arm);ctx.stroke()
+  } else { ctx.strokeStyle='#e8d398';ctx.lineWidth=2*scale;ctx.strokeRect(sx+scale,sy+scale,size-2*scale,size-2*scale) }
+ }
  // `MissileSprite` lives in the world sprite group: above tiles, fog and actors.
  missiles.draw(ctx, scene, ox, oy, size, scale, now, icon => images[icon.url])
  effects.draw(ctx, ox, oy, size, scale, now)

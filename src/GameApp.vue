@@ -441,6 +441,11 @@ const cancelSelectionLabel = computed(()=>{
 })
 const comboMoveTarget = computed(()=>comboMoveFromTargetingKind(targetingKind.value))
 const targetingPromptText = computed(()=>comboMoveTarget.value?t('target.combo'):targetingKind.value==='drink'?t('target.breath'):targetingKind.value==='sandals-root'?t('target.root'):t('target.default'))
+// Entering target mode arms the reticle at the hero; arrows move it and
+// Enter confirms, mirroring upstream CellSelector's keyboard path.
+watch([targetingItemId,targetingKind],([item,kind],[prevItem,prevKind])=>{
+ if((item||kind)&&!(prevItem||prevKind)) selected.value=state.value?.hero.pos??selected.value
+})
 const ended = computed(()=>state.value?.phase.kind==='ended'?state.value.phase.reason:null)
 const outcomeReady = ref(true)
 let outcomeTimer: ReturnType<typeof setTimeout> | undefined
@@ -1446,15 +1451,30 @@ function key(e:KeyboardEvent){
  const el=e.target as HTMLElement;if(el.closest('input,textarea,select,[contenteditable=true]'))return
  const onButton=!!el.closest('button')
  const k=e.key.toLowerCase()
+ const dirs:Record<string,[number,number]>={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}
  if(k==='b'&&e.shiftKey){e.preventDefault();openQuickBag();return}
  if(k==='b'){e.preventDefault();panel.value='inventory';return}
  if(k==='j'){e.preventDefault();if(state.value)openJournalPanel();return}
  if(k==='escape'){if(actionMenu.value){actionMenu.value=false;return}if(targetingItemId.value||targetingKind.value){cancelTargeting();return}panel.value='pause';return}
+ if(targetingItemId.value||targetingKind.value){
+  const dir=dirs[k],map=scene.value
+  if(dir&&map){
+   e.preventDefault()
+   const from=selected.value??map.heroCell
+   const x=from%map.width+dir[0],y=Math.floor(from/map.width)+dir[1]
+   if(x>=0&&y>=0&&x<map.width&&y<map.height)selected.value=x+y*map.width
+   return
+  }
+  if(k==='enter'){
+   e.preventDefault()
+   if(selected.value!==null)activate(selected.value)
+   return
+  }
+ }
  if(k==='e'||k==='i'){e.preventDefault();inspectHoveredCell();return}
  if(!canAct.value)return
  if(k===' '){if(onButton)return;e.preventDefault();dispatch({type:'wait'});return}
  if(k==='z'){e.preventDefault();dispatch({type:'rest'});return}
- const dirs:Record<string,[number,number]>={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}
  const dir=dirs[k],s=scene.value;if(!dir||!s)return;e.preventDefault();const x=s.heroCell%s.width+dir[0],y=Math.floor(s.heroCell/s.width)+dir[1];if(x>=0&&y>=0&&x<s.width&&y<s.height)activate(x+y*s.width)
 }
 function cancelSelection(){const r=request.value;if(!r||r.cancel==='forbidden')return;if(r.cancel==='confirm-consumption'&&!cancelConfirm.value){cancelConfirm.value=true;return}dispatch({type:'cancel',requestId:r.requestId});cancelConfirm.value=false}
@@ -1873,7 +1893,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 </script>
 
 <template>
-<main comp-name="GameApp" ref="root" tabindex="0" :data-motion="motionMode" class="game-app" data-testid="game-root" :data-hero-cell="state?.hero.pos ?? ''" :data-map-width="scene?.width ?? ''" :data-walk-target="walkTarget ?? ''" :data-input-mode="showDialog?'modal':state?.phase.kind??'start'" @keydown="key">
+<main comp-name="GameApp" ref="root" tabindex="0" :data-motion="motionMode" class="game-app" data-testid="game-root" :data-hero-cell="state?.hero.pos ?? ''" :data-map-width="scene?.width ?? ''" :data-walk-target="walkTarget ?? ''" :data-target-cell="(targetingItemId || targetingKind) ? selected ?? '' : ''" :data-input-mode="showDialog?'modal':state?.phase.kind??'start'" @keydown="key">
   <SupporterScene
     v-if="screen === 'supporters'"
     :motion="motionMode !== 'off'"
@@ -1969,7 +1989,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
 
   <template v-else>
     <div class="game-viewport">
-      <DungeonStage ref="stageRef" :key="presentationEpoch" class="world-stage" :scene="scene" :events="presentationEvents" :inset-top="insetTop" :inset-bottom="insetBottom" :motion="motionMode !== 'off'" :selected="selected" :grid="grid" @cell="activate" @inspect="openInspect" @hover="inspectorCell = $event" @error="error = $event" />
+      <DungeonStage ref="stageRef" :key="presentationEpoch" class="world-stage" :scene="scene" :events="presentationEvents" :inset-top="insetTop" :inset-bottom="insetBottom" :motion="motionMode !== 'off'" :selected="selected" :targeting="!!(targetingItemId || targetingKind)" :grid="grid" @cell="activate" @inspect="openInspect" @hover="inspectorCell = $event" @error="error = $event" />
 
       <button v-if="bossView" type="button" class="boss-health" data-testid="boss-health-bar" :data-boss-id="bossView.id" :aria-label="t('hud.bossAria',{name:bossView.name,hp:bossView.hp,ht:bossView.ht,shield:bossView.shielding?t('hud.bossShield',{value:bossView.shielding}):'',phase:bossView.phaseLabel?t('hud.bossPhaseSuffix',{phase:bossView.phaseLabel}):''})" :title="t('hud.bossTitle',{name:bossView.name,phase:bossView.phaseLabel?` · ${bossView.phaseLabel}`:''})" @click="openInspect(bossView.cell)">
         <span class="boss-health-art" aria-hidden="true">
@@ -1986,6 +2006,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
       <div v-if="targetingItemId || targetingKind" class="cell-caption targeting-prompt" data-testid="targeting-prompt">
         <GameIcon name="inspect" />
         <span>{{ targetingPromptText }}</span>
+        <span class="targeting-keys" data-testid="targeting-keys">{{ t('hud.targetingKeys') }}</span>
         <button @click="cancelTargeting">{{ t('hud.targetingCancel') }}</button>
       </div>
 
