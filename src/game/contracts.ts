@@ -885,6 +885,28 @@ export interface EnergizeSelection {
   readonly energy: number
   readonly unitEnergy: number
 }
+/** Restored when an affix-cancel confirmation is declined. */
+export interface AffixResumeSelection {
+  readonly itemId: ItemId
+  readonly affix: 'enchantment' | 'glyph'
+  readonly options: readonly string[]
+  readonly sourceItemId?: ItemId
+}
+/**
+ * `ScrollOfEnchantment`/`WndEnchantSelect`: pick one of three offered weapon
+ * enchantments (or armor glyphs). `confirm` with the affix id resolves it;
+ * `cancel` opens the scroll's own `WndConfirmCancel`.
+ */
+export interface AffixSelectionRequest {
+  readonly kind: 'affix'
+  readonly requestId: string
+  readonly itemId: ItemId
+  readonly affix: 'enchantment' | 'glyph'
+  readonly options: readonly string[]
+  readonly cancel: 'allowed'
+  /** The detached scroll this affix comes from. */
+  readonly sourceItemId?: ItemId
+}
 export interface ConfirmationSelectionRequest {
   readonly kind: 'confirmation'
   readonly requestId: string
@@ -897,6 +919,10 @@ export interface ConfirmationSelectionRequest {
   readonly miningTransition?: MiningTransitionSelection
   readonly chasmJump?: ChasmJumpSelection
   readonly energize?: EnergizeSelection
+  /** `ScrollOfEnchantment` bag-cancel warning: a fresh bag request to reopen. */
+  readonly itemResume?: ItemSelectionRequest
+  /** `WndEnchantSelect` cancel warning: reopen the same three options. */
+  readonly affixResume?: AffixResumeSelection
 }
 export interface SubclassSelectionRequest {
   readonly kind: 'subclass'
@@ -969,6 +995,7 @@ export type SelectionRequest =
   | WarpBeaconSelectionRequest
   | TalentTierSelectionRequest
   | TalentSelectionRequest
+  | AffixSelectionRequest
 export interface PresentationTicket {
   readonly token: string
   readonly commandId: string

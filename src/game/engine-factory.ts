@@ -81,19 +81,20 @@ export function buildEngineFromFloor(options: NewGameOptions, floor: GeneratedFl
   const extraItems: ItemState[] = []
   for (const entry of extras?.startingItems ?? []) {
     const definition = dep.definitions.get(entry.typeId) as ItemDefinition | undefined
+    const identified = entry.identified ?? true
     const existing = [...start.items, ...extraItems].find(item =>
       definition?.stackable === true
       && item.typeId === entry.typeId
+      && item.identified === identified
       && item.location.kind === 'inventory'
       && item.location.ownerId === hero.id
       && item.location.containerId === null,
     ) as Mutable<ItemState> | undefined
     if (existing) {
       existing.quantity += entry.quantity
-      existing.identified = true
       continue
     }
-    const item = dep.createItem(entry.typeId, `item:${nextItemSequence++}`, { kind: 'inventory', ownerId: hero.id, containerId: null }, entry.quantity, { identified: true })
+    const item = dep.createItem(entry.typeId, `item:${nextItemSequence++}`, { kind: 'inventory', ownerId: hero.id, containerId: null }, entry.quantity, { identified })
     extraItems.push(item)
     hero.inventory.push(item.id)
   }

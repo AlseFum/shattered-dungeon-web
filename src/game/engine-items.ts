@@ -218,18 +218,36 @@ export function readScroll(ctx: any, id: string, cell?: number): void {
       return
     }
     if (item.typeId === 'item:scroll-of-enchantment') {
-      const weaponId = ctx.w.hero.equipment.weapon
-      const weapon = weaponId ? ctx.w.items.find(entry => entry.id === weaponId) : undefined
-      const component = weapon?.components.find(entry => entry.typeId === 'content:weapon')
-      requireRule(!!weapon && !!component, 'invalid-target', 'Equip a melee weapon first')
-      requireRule(!component!.data.enchantment, 'invalid-target', 'Weapon already has an enchantment')
-      const enchantment = ctx.randomSupportedWeaponEnchantment()
-      ;(component as Mutable<ComponentState>).data.enchantment = enchantment
+      // `ScrollOfEnchantment.doRead`: identify an unknown scroll, detach it,
+      // then open `GameScene.selectItem` over every enchantable weapon/armor.
+      // A known scroll stays in the bag until a target is picked, so closing
+      // the bag costs nothing (`identifiedByUse` stays false).
+      requireRule(item.location.kind === 'inventory', 'invalid-target', 'Scroll must be carried')
+      const candidates = ctx.candidates(item.typeId)
+      requireRule(candidates.length > 0, 'invalid-target', 'No enchantable weapon or armor')
+      const requestId = `enchant-scroll|${ctx.saveData.payload.nextRequestSequence++}`
       const unknown = !item.identified
-      ctx.consume(item, 'read'); ctx.spend(ctx.w.hero, 1); ctx.identifyType(item)
-      if (unknown) ctx.emit('item', ctx.w.hero, null, { action: 'identify', itemId: item.id, typeId: item.typeId, identified: true })
-      ctx.emit('item', ctx.w.hero, null, { action: 'enchant', itemId: weapon!.id, enchantment })
-      ctx.advance()
+      let sourceItemId = item.id
+      if (unknown) {
+        ctx.identifyType(item)
+        ctx.emit('item', ctx.w.hero, null, { action: 'identify', itemId: item.id, typeId: item.typeId, identified: true })
+        if (item.quantity > 1) {
+          item.quantity--
+          const detached = clone(item)
+          detached.id = `item:${ctx.saveData.payload.nextItemSequence++}`
+          detached.quantity = 1
+          detached.location = { kind: 'pending', requestId }
+          ctx.w.items.push(detached)
+          sourceItemId = detached.id
+        } else {
+          ctx.w.hero.inventory = ctx.w.hero.inventory.filter(entry => entry !== item.id)
+          item.location = { kind: 'pending', requestId }
+        }
+      }
+      ctx.w.phase = { kind: 'awaiting-selection', request: {
+        kind: 'item', requestId, sourceItemId, candidates, cancel: 'allowed',
+      } }
+      ctx.emit('item', ctx.w.hero, null, { action: 'read-select', itemId: item.id, requestId })
       return
     }
     if (item.typeId === 'item:scroll-of-mirror-image') {

@@ -70,7 +70,7 @@ import {
 } from './ui/game/combo-presentation'
 import { clericBasicSpellViews, clericTier3SpellViews, clericAscendedSpellViews, holyTomeChargeView, type ClericBasicSpellId, type ClericTier3SpellId, type ClericAscendedSpellId } from './ui/game/cleric-spell-presentation'
 import { GameSession, type Intent } from './ui/game/session'
-import { confirmationLeadText, differences, itemName, itemPresentation, logText } from './ui/game/presentation'
+import { affixDescription, affixName, confirmationLeadText, differences, itemName, itemPresentation, logText } from './ui/game/presentation'
 import { t } from './ui/game/i18n'
 import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
@@ -368,6 +368,12 @@ const requestLeadText = computed(()=>{
   case 'item': {
    if (current.requestId.startsWith('escape-crystal-keep|') && hasMessage('items.quest.escapecrystal.prompt')) return messageText('items.quest.escapecrystal.prompt')
    if (current.requestId.startsWith(ENERGIZE_REQUEST_PREFIX) && hasMessage('windows.wndenergizeitem.prompt')) return messageText('windows.wndenergizeitem.prompt')
+   if (current.requestId.startsWith('enchant-scroll|') && hasMessage('items.scrolls.exotic.scrollofenchantment.inv_title')) return messageText('items.scrolls.exotic.scrollofenchantment.inv_title')
+   return t('request.chooseItemLead')
+  }
+  case 'affix': {
+   const key = `items.scrolls.exotic.scrollofenchantment.${current.affix === 'enchantment' ? 'weapon' : 'armor'}`
+   if (hasMessage(key)) return messageText(key)
    return t('request.chooseItemLead')
   }
   case 'subclass': return t('request.subclassLead')
@@ -383,6 +389,11 @@ const requestLeadText = computed(()=>{
    return t('request.confirmLead')
   default: return t('request.confirmLead')
  }
+})
+const cancelSelectionLabel = computed(()=>{
+ const current=request.value
+ if(current?.kind==='affix' && hasMessage('items.scrolls.exotic.scrollofenchantment.cancel')) return messageText('items.scrolls.exotic.scrollofenchantment.cancel')
+ return t('common.cancelSelection')
 })
 const comboMoveTarget = computed(()=>comboMoveFromTargetingKind(targetingKind.value))
 const targetingPromptText = computed(()=>comboMoveTarget.value?t('target.combo'):targetingKind.value==='drink'?t('target.breath'):targetingKind.value==='sandals-root'?t('target.root'):t('target.default'))
@@ -1975,11 +1986,17 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
             </div>
           </div>
         </div>
+        <div v-else-if="request.kind === 'affix'" class="affix-choice button-row">
+          <button v-for="id in request.options" :key="id" data-testid="affix-option" :data-option="id" @click="dispatch({ type: 'confirm', requestId: request.requestId, option: id })">
+            <span>{{ affixName(request.affix, id) }}</span>
+            <small>{{ affixDescription(request.affix, id) }}</small>
+          </button>
+        </div>
         <div v-else-if="request.kind === 'confirmation'" class="button-row">
           <button v-for="(option, index) in request.options" :key="option" data-testid="selection-option" :data-option="option" @click="dispatch({ type: 'confirm', requestId: request.requestId, option })">{{ confirmationOptionLabel(request, option, index) }}</button>
         </div>
         <p v-if="cancelConfirm" class="warning callout">{{ t('common.cancelWarning') }}</p>
-        <button v-if="request.cancel !== 'forbidden'" :data-testid="cancelConfirm ? 'cancel-consumption-confirm' : 'selection-cancel'" @click="cancelSelection">{{ cancelConfirm ? t('common.confirmCancelCost') : t('common.cancelSelection') }}</button>
+        <button v-if="request.cancel !== 'forbidden'" :data-testid="cancelConfirm ? 'cancel-consumption-confirm' : 'selection-cancel'" @click="cancelSelection">{{ cancelConfirm ? t('common.confirmCancelCost') : cancelSelectionLabel }}</button>
       </section>
 
       <ShopTradeWindow v-else-if="trade" :mode="trade.kind" :gold="gold" :can-act="canAct" :buy="shopBuy" :steal="shopSteal" :sell="shopSell" :buyback="shopBuyback" @buy="buyNow" @steal="stealNow" @sell="sellNow" @buyback="buybackNow" />

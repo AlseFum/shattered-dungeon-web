@@ -97,6 +97,10 @@ body { background: #080e13; overflow: hidden; }
 .game-app .danger { color: var(--danger); }
 .game-app .warning { color: var(--warn); }
 .game-app .button-row { display: flex; gap: 9px; flex-wrap: wrap; margin: 16px 0; }
+/* WndEnchantSelect/WndGlyphSelect list three named affixes with their descriptions. */
+.game-app .affix-choice { flex-direction: column; align-items: stretch; }
+.game-app .affix-choice button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.game-app .affix-choice button small { color: var(--muted); line-height: 1.45; }
 .game-app kbd {
   font: 11px/1.2 ui-monospace, 'SFMono-Regular', Menlo, monospace;
   color: #a7b3a1;

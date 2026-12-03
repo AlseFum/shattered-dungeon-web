@@ -143,14 +143,37 @@ function appearanceName(typeId: string, appearance: ItemAppearance | null | unde
 const GLYPH_MESSAGE_IDS: Readonly<Record<string, string>> = Object.freeze({
   sprint: 'swiftness', obscurity: 'obfuscation', 'anti-entropy': 'antientropy',
 })
+/** Port id `burning` is upstream `Blazing`; the message bundle only has `blazing`. */
+const ENCHANTMENT_MESSAGE_IDS: Readonly<Record<string, string>> = Object.freeze({ burning: 'blazing' })
 const GLYPH_CURSES: ReadonlySet<string> = new Set(['anti-entropy', 'corrosion', 'displacement', 'metabolism', 'multiplicity', 'stench', 'overgrowth', 'bulk'])
+
+/** `Enchantment.name()` / `Glyph.name()` for the `WndEnchantSelect` options. */
+export function affixName(affix: 'enchantment' | 'glyph', id: string): string {
+  const messageId = affix === 'enchantment' ? ENCHANTMENT_MESSAGE_IDS[id] ?? id : GLYPH_MESSAGE_IDS[id] ?? id
+  const key = affix === 'enchantment'
+    ? `items.weapon.enchantments.${messageId}.name`
+    : `items.armor.glyphs.${messageId}.name`
+  // The bundled `…​.name` strings are item-name templates ("blazing %s",
+  // "电势%s"); the affix picker lists the affix itself, not a composed name.
+  if (hasMessage(key)) return stripMessageMarkup(messageText(key)).replace(/%s/g, '').trim()
+  return (affix === 'enchantment' ? ENCHANTMENT_NAMES[id] : GLYPH_NAMES[id]) ?? id
+}
+
+/** `Enchantment.desc()` / `Glyph.desc()` shown by the option's info page. */
+export function affixDescription(affix: 'enchantment' | 'glyph', id: string): string {
+  const messageId = affix === 'enchantment' ? ENCHANTMENT_MESSAGE_IDS[id] ?? id : GLYPH_MESSAGE_IDS[id] ?? id
+  const key = affix === 'enchantment'
+    ? `items.weapon.enchantments.${messageId}.desc`
+    : `items.armor.glyphs.${messageId}.desc`
+  return hasMessage(key) ? stripMessageMarkup(messageText(key)) : ''
+}
 
 /** Message key for an identified weapon enchantment or armor glyph/curse. */
 export function itemAffixDescriptionKey(item: ItemState): string | null {
   if (!item.identified) return null
   const weapon = item.components.find(component => component.typeId === 'content:weapon')
   const enchantment = weapon?.data.enchantment
-  if (typeof enchantment === 'string' && enchantment.length > 0) return `items.weapon.enchantments.${enchantment}.desc`
+  if (typeof enchantment === 'string' && enchantment.length > 0) return `items.weapon.enchantments.${ENCHANTMENT_MESSAGE_IDS[enchantment] ?? enchantment}.desc`
   const glyph = item.components.find(component => component.typeId === 'content:armor')?.data.glyph
   if (typeof glyph !== 'string' || glyph.length === 0) return null
   const id = GLYPH_MESSAGE_IDS[glyph] ?? glyph

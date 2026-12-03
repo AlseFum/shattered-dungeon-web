@@ -7,7 +7,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Engine } from './engine'
 import { FORESIGHT_ACTOR_TYPE_ID, foresightCells, FORESIGHT_DISTANCE, PRISMATIC_GUARD_RANGE, PRISMATIC_GUARD_ACTOR_TYPE_ID, prismaticGuardComponent } from './exotic-scrolls'
-import { type Mutable, type MapState, type JsonObject, type MobState, type GameCommand, type HeroState, type ItemState, type ComponentState, type ContentId, type ArmorAbilityId, type SubclassId, type EquipmentSlot } from './contracts'
+import { type Mutable, type MapState, type JsonObject, type MobState, type GameCommand, type HeroState, type ItemState, type ComponentState, type ContentId, type ArmorAbilityId, type SubclassId, type EquipmentSlot, type ItemSelectionRequest, type ConfirmationSelectionRequest, type AffixSelectionRequest } from './contracts'
 import { Terrain } from './terrain'
 import { resolveVaultMirrorImpl, resolveVaultTokenDoorImpl } from './engine-quests'
 import { escapeCrystalConfirmImpl, escapeCrystalKeepConfirmImpl, escapeCrystalKeepImpl } from './engine-escape-crystal'
@@ -31,6 +31,7 @@ import { ITEM_IDS, MOB_IDS } from './content-ids'
 import { HORN_OF_PLENTY_TYPE_ID } from './artifact-horn'
 import { resolveAnkhResurrectImpl } from './engine-ankh'
 import { RESURRECT_REQUEST_PREFIX } from './ankh'
+import { affixTiers, rollAffixTrio } from './affix-pools'
 
 /**
    * `Hero.search` while Foresight is active: radius 8, circular, chance 1f for
@@ -336,11 +337,9 @@ export function candidatesImpl(this: Engine, scrollType: ContentId): string[] {
           || !!definition?.artifact || !!definition?.wand
         return equipable && (!item.identified || !item.cursedKnown)
       }
-      // `StoneOfAugmentation`: ScrollOfEnchantment.enchantable, restricted to the
-      // melee/armor augment codecs this port persists.
-      if (scrollType === 'item:stone-of-augmentation') {
-        // `ScrollOfEnchantment.enchantable`: upgradable weapons/armor, and the
-        // SpiritBow explicitly even though `SpiritBow.isUpgradable` is false.
+      // `ScrollOfEnchantment.enchantable`: upgradable weapons/armor, plus the
+      // SpiritBow explicitly (`SpiritBow.isUpgradable` is false upstream).
+      if (scrollType === 'item:scroll-of-enchantment' || scrollType === 'item:stone-of-augmentation') {
         const definition = this.dep.definitions.get(item.typeId) as ItemDefinition | undefined
         return !!definition && (definition.upgradable || item.typeId === 'item:spirit-bow')
           && (definition.weapon !== undefined || definition.armor !== undefined)
@@ -509,7 +508,10 @@ export function selectionImpl(this: Engine, c: GameCommand): void {
       this.advance()
       return
     }
+    if (request.kind === 'affix') { resolveAffixSelectionImpl.call(this, c, request); return }
     if (request.kind === 'confirmation') {
+      if (request.itemResume) { resolveEnchantBagCancelImpl.call(this, c, request); return }
+      if (request.affixResume) { resolveAffixCancelImpl.call(this, c, request); return }
       if (request.messageKey === 'items.scrolls.exotic.scrollofmetamorphosis.cancel_warn' && request.resume?.kind === 'talent') {
         const resume = request.resume
         if (c.type === 'cancel' || (c.type === 'confirm' && c.option === 'no')) {
@@ -953,6 +955,7 @@ export function selectionImpl(this: Engine, c: GameCommand): void {
         return
       }
       if (request.requestId.startsWith('escape-crystal-keep|')) { escapeCrystalKeepImpl.call(this, c, request); return }
+      if (request.requestId.startsWith(ENCHANT_SCROLL_REQUEST_PREFIX)) { resolveEnchantTargetImpl.call(this, c, request); return }
       if (request.requestId.startsWith(SPELLBOOK_ADD_REQUEST_PREFIX)) {
         // `UnstableSpellbook.itemSelector`: cancelling closes WndBag and spends
         // nothing; a successful infusion spends two turns and levels the book.
@@ -1166,3 +1169,156 @@ export function selectionImpl(this: Engine, c: GameCommand): void {
     this.w.phase = { kind: 'awaiting-command' }
     this.emit('item', this.w.hero, null, { action: 'identify', itemId: selected.id }); this.spend(this.w.hero, 1); this.w.hero.invisible = 0; this.random.Float(); this.advance()
   }
+
+/** `ScrollOfEnchantment` bag-selector request ids (see `engine-items.ts`). */
+export const ENCHANT_SCROLL_REQUEST_PREFIX = 'enchant-scroll|'
+
+/**
+ * `ScrollOfEnchantment.itemSelector.onSelect`. A known scroll is detached only
+ * now; an unidentified-by-use scroll was already detached at read time, so
+ * closing the bag warns before throwing it away.
+ */
+export function resolveEnchantTargetImpl(this: Engine, c: GameCommand, request: ItemSelectionRequest): void {
+  const source = request.sourceItemId === undefined ? undefined : this.w.items.find(entry => entry.id === request.sourceItemId)
+  requireRule(!!source && source.typeId === 'item:scroll-of-enchantment', 'invalid-save', 'Scroll of enchantment is missing')
+  if (c.type === 'cancel') {
+    if (source!.location.kind !== 'pending') { this.w.phase = { kind: 'awaiting-command' }; return }
+    this.w.phase = { kind: 'awaiting-selection', request: {
+      kind: 'confirmation', requestId: `request:${this.saveData.payload.nextRequestSequence++}`,
+      messageKey: 'items.scrolls.exotic.scrollofenchantment.cancel_warn',
+      promptMessageKey: 'items.scrolls.exotic.scrollofenchantment.cancel_warn',
+      messageKeys: ['items.scrolls.exotic.scrollofenchantment.cancel_warn_yes', 'items.scrolls.exotic.scrollofenchantment.cancel_warn_no'],
+      options: ['consume', 'continue'], cancel: 'forbidden',
+      itemResume: { kind: 'item', requestId: request.requestId, sourceItemId: request.sourceItemId, candidates: [...request.candidates], cancel: 'allowed' },
+    } }
+    return
+  }
+  requireRule(c.type === 'select-item' && request.candidates.includes(c.itemId), 'invalid-target', 'Choose an enchantable weapon or armor')
+  if (source!.location.kind === 'inventory') {
+    this.w.hero.inventory = this.w.hero.inventory.filter(id => id !== source!.id)
+    source!.location = { kind: 'pending', requestId: request.requestId }
+  }
+  beginAffixSelectionImpl.call(this, c.itemId, source!.id)
+}
+
+/** Roll the three `WndEnchantSelect`/`WndGlyphSelect` options for a target. */
+export function beginAffixSelectionImpl(this: Engine, targetId: string, sourceItemId: string): void {
+  const target = this.w.items.find(entry => entry.id === targetId)
+  requireRule(!!target && (target.location.kind === 'inventory' || target.location.kind === 'equipped'),
+    'invalid-target', 'Enchant target is gone')
+  const weapon = target!.components.find(component => component.typeId === 'content:weapon')
+  const armor = target!.components.find(component => component.typeId === 'content:armor')
+  requireRule(!!weapon !== !!armor, 'invalid-target', 'Target must be a weapon or armor')
+  const affix = weapon ? 'enchantment' as const : 'glyph' as const
+  const current = weapon ? weapon.data.enchantment : armor!.data.glyph
+  requireRule(typeof current !== 'string' || current.length === 0, 'invalid-target', 'Item already has an affix')
+  const options = rollAffixTrio(this.random, affixTiers(affix), typeof current === 'string' ? current : null)
+  requireRule(options.length === 3, 'unimplemented', 'Affix pool is exhausted')
+  this.w.phase = { kind: 'awaiting-selection', request: {
+    kind: 'affix', requestId: `affix|${this.saveData.payload.nextRequestSequence++}`,
+    itemId: targetId, affix, options, cancel: 'allowed', sourceItemId,
+  } }
+  this.emit('item', this.w.hero, null, {
+    action: affix === 'enchantment' ? 'enchant-select' : 'glyph-select',
+    itemId: targetId, options: [...options],
+  })
+}
+
+/**
+ * Reading a scroll consumes exactly one item from its stack. The enchant flow
+ * detaches the whole stack (a known scroll was still in the bag), so putting a
+ * leftover stack back into the bag must decrement rather than delete it.
+ */
+function consumeEnchantSource(engine: Engine, sourceId: string | undefined): void {
+  if (sourceId === undefined) return
+  const source = engine.w.items.find(entry => entry.id === sourceId)
+  if (!source) return
+  if (source.quantity > 1) {
+    source.quantity -= 1
+    source.location = { kind: 'inventory', ownerId: engine.w.hero.id, containerId: null }
+    if (!engine.w.hero.inventory.includes(source.id)) engine.w.hero.inventory.push(source.id)
+    return
+  }
+  engine.w.items = engine.w.items.filter(entry => entry.id !== sourceId)
+  engine.w.hero.inventory = engine.w.hero.inventory.filter(id => id !== sourceId)
+}
+
+/** `WndEnchantSelect` option click: `wep.enchant(...)` / `arm.inscribe(...)`. */
+export function resolveAffixSelectionImpl(this: Engine, c: GameCommand, request: AffixSelectionRequest): void {
+  if (c.type === 'cancel') {
+    this.w.phase = { kind: 'awaiting-selection', request: {
+      kind: 'confirmation', requestId: `request:${this.saveData.payload.nextRequestSequence++}`,
+      messageKey: 'items.scrolls.exotic.scrollofenchantment.cancel_warn',
+      promptMessageKey: 'items.scrolls.exotic.scrollofenchantment.cancel_warn',
+      messageKeys: ['items.scrolls.exotic.scrollofenchantment.cancel_warn_yes', 'items.scrolls.exotic.scrollofenchantment.cancel_warn_no'],
+      options: ['consume', 'continue'], cancel: 'forbidden',
+      affixResume: { itemId: request.itemId, affix: request.affix, options: [...request.options], sourceItemId: request.sourceItemId },
+    } }
+    return
+  }
+  requireRule(c.type === 'confirm' && request.options.includes(c.option), 'invalid-target', 'Choose a listed affix')
+  const target = this.w.items.find(entry => entry.id === request.itemId)
+  requireRule(!!target, 'invalid-target', 'Enchant target is gone')
+  const component = target!.components.find(entry =>
+    entry.typeId === (request.affix === 'enchantment' ? 'content:weapon' : 'content:armor'))
+  requireRule(!!component, 'invalid-save', 'Enchant target lost its data')
+  const field = request.affix === 'enchantment' ? 'enchantment' : 'glyph'
+  requireRule(!component!.data[field], 'invalid-target', 'Target already has an affix')
+  ;(component as Mutable<ComponentState>).data[field] = c.option
+  consumeEnchantSource(this, request.sourceItemId)
+  this.w.phase = { kind: 'awaiting-command' }
+  const messageKey = request.affix === 'enchantment'
+    ? 'items.stones.stoneofenchantment.weapon' : 'items.stones.stoneofenchantment.armor'
+  this.emit('log', this.w.hero, null, {
+    action: request.affix === 'enchantment' ? 'enchant' : 'inscribe',
+    messageKey, itemId: request.itemId, affix: c.option,
+  }, this.w.hero.pos, this.w.hero.pos)
+  this.emit('item', this.w.hero, null, {
+    action: request.affix === 'enchantment' ? 'enchant' : 'inscribe',
+    itemId: request.itemId, animation: 'read',
+    ...(request.affix === 'enchantment' ? { enchantment: c.option } : { glyph: c.option }),
+  })
+  this.spend(this.w.hero, 1)
+  this.w.hero.invisible = 0
+  this.advance()
+}
+
+/** `WndConfirmCancel` "no": reopen the same three options. */
+export function resolveAffixCancelImpl(this: Engine, c: GameCommand, request: ConfirmationSelectionRequest): void {
+  const resume = request.affixResume!
+  if (c.type === 'cancel' || (c.type === 'confirm' && c.option === 'continue')) {
+    this.w.phase = { kind: 'awaiting-selection', request: {
+      kind: 'affix', requestId: `affix|${this.saveData.payload.nextRequestSequence++}`,
+      itemId: resume.itemId, affix: resume.affix, options: [...resume.options],
+      cancel: 'allowed', sourceItemId: resume.sourceItemId,
+    } }
+    return
+  }
+  requireRule(c.type === 'confirm' && c.option === 'consume', 'invalid-target', 'Choose consume or continue')
+  consumeEnchantSource(this, resume.sourceItemId)
+  this.w.phase = { kind: 'awaiting-command' }
+  this.spend(this.w.hero, 1)
+  this.w.hero.invisible = 0
+  this.emit('log', this.w.hero, null, {
+    action: 'enchant-cancel', ...(resume.sourceItemId === undefined ? {} : { itemId: resume.sourceItemId }),
+  }, this.w.hero.pos, this.w.hero.pos)
+  this.advance()
+}
+
+/** `WndConfirmCancel` "yes" after closing the bag: the detached scroll is lost. */
+export function resolveEnchantBagCancelImpl(this: Engine, c: GameCommand, request: ConfirmationSelectionRequest): void {
+  const resume = request.itemResume!
+  if (c.type === 'cancel' || (c.type === 'confirm' && c.option === 'continue')) {
+    this.w.phase = { kind: 'awaiting-selection', request: { kind: 'item', requestId: resume.requestId, sourceItemId: resume.sourceItemId, candidates: [...resume.candidates], cancel: 'allowed' } }
+    return
+  }
+  requireRule(c.type === 'confirm' && c.option === 'consume', 'invalid-target', 'Choose consume or continue')
+  consumeEnchantSource(this, resume.sourceItemId)
+  this.w.phase = { kind: 'awaiting-command' }
+  this.spend(this.w.hero, 1)
+  this.w.hero.invisible = 0
+  this.emit('log', this.w.hero, null, {
+    action: 'enchant-cancel', ...(resume.sourceItemId === undefined ? {} : { itemId: resume.sourceItemId }),
+  }, this.w.hero.pos, this.w.hero.pos)
+  this.advance()
+}

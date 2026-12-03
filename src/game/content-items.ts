@@ -997,7 +997,7 @@ export const ITEM_DEFINITIONS = {
     identifiedByDefault: false, levelKnownByDefault: false, cursedKnownByDefault: false,
     defaultAction: 'read', equipmentSlot: null, value: { base: 60, perQuantity: true },
     actions: ['read'], implementedActions: ['read'],
-    unavailable: ['WndEnchantSelect/WndGlyphSelect three-choice UI; this slice auto-enchants the equipped weapon', 'armor glyph branch', 'identified-by-use cancellation warning'],
+    unavailable: ['Enchanting.show float effect visual'],
     scroll: { effect: 'enchantment', timeToRead: 1, talentFactor: 2, implementation: 'engine:enchantment', targetPredicate: 'upgradable' },
   },
   [ITEM_IDS.scrollOfAntimagic]: {

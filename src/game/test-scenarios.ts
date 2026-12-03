@@ -12,7 +12,7 @@ import { generateShopStock } from './shop'
 import { Terrain, TerrainFlag, terrainFlags } from './terrain'
 import type { GameRandom } from './random'
 
-export type TestScenarioId = 'test1' | 'test2' | 'test3' | 'test4' | 'test5' | 'test6'
+export type TestScenarioId = 'test1' | 'test2' | 'test3' | 'test4' | 'test5' | 'test6' | 'test7'
 
 export interface TestScenarioMob {
   readonly typeId: ContentId
@@ -24,6 +24,8 @@ export interface TestScenarioMob {
 export interface TestScenarioItem {
   readonly typeId: ItemContentId
   readonly quantity: number
+  /** Defaults to identified so most fixtures are readable; set false to test identification. */
+  readonly identified?: boolean
 }
 
 export interface TestScenarioDefinition {
@@ -202,6 +204,31 @@ export const TEST_SCENARIOS: readonly TestScenarioDefinition[] = Object.freeze([
     ]),
     hero: Object.freeze([1, 2] as const),
     mobs: Object.freeze([]),
+  }),
+  Object.freeze({
+    id: 'test7' as const,
+    name: 'test7 · 注魔秘卷（附魔/刻印）',
+    description: '空房间内携带 1 张未鉴定 + 2 张已鉴定的注魔秘卷、短剑与皮甲；用于验证附魔目标选择、三选一附魔/刻印、取消警告与已鉴定卷轴免费取消。',
+    seed: '1007',
+    heroClass: 'warrior' as const,
+    levelDepth: 1 as Depth,
+    layout: Object.freeze([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]),
+    hero: Object.freeze([3, 3] as const),
+    mobs: Object.freeze([]),
+    startingItems: Object.freeze([
+      Object.freeze({ typeId: 'item:scroll-of-enchantment' as ItemContentId, quantity: 1, identified: false }),
+      Object.freeze({ typeId: 'item:scroll-of-enchantment' as ItemContentId, quantity: 2, identified: true }),
+      Object.freeze({ typeId: 'item:shortsword' as ItemContentId, quantity: 1 }),
+      Object.freeze({ typeId: 'item:leather-armor' as ItemContentId, quantity: 1 }),
+    ]),
   }),
 ])
 
