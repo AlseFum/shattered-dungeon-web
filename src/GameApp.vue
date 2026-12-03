@@ -1348,7 +1348,8 @@ function recordQuickslotTarget(cell:number){const slot=quickslotTargetingSlot.va
 function cancelTargeting(){targetingItemId.value=null;targetingKind.value=null;quickslotTargetingSlot.value=-1;stopWalk()}
 function key(e:KeyboardEvent){
  if(!state.value||e.isComposing||e.repeat||showDialog.value||storyOpen.value||e.ctrlKey||e.altKey||e.metaKey)return
- const el=e.target as HTMLElement;if(el.closest('input,textarea,select,button,[contenteditable=true]'))return
+ const el=e.target as HTMLElement;if(el.closest('input,textarea,select,[contenteditable=true]'))return
+ const onButton=!!el.closest('button')
  const k=e.key.toLowerCase()
  if(k==='b'&&e.shiftKey){e.preventDefault();openQuickBag();return}
  if(k==='b'){e.preventDefault();panel.value='inventory';return}
@@ -1356,7 +1357,7 @@ function key(e:KeyboardEvent){
  if(k==='escape'){if(actionMenu.value){actionMenu.value=false;return}if(targetingItemId.value||targetingKind.value){cancelTargeting();return}panel.value='pause';return}
  if(k==='e'||k==='i'){e.preventDefault();inspectHoveredCell();return}
  if(!canAct.value)return
- if(k===' '){e.preventDefault();dispatch({type:'wait'});return}
+ if(k===' '){if(onButton)return;e.preventDefault();dispatch({type:'wait'});return}
  if(k==='z'){e.preventDefault();dispatch({type:'rest'});return}
  const dirs:Record<string,[number,number]>={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}
  const dir=dirs[k],s=scene.value;if(!dir||!s)return;e.preventDefault();const x=s.heroCell%s.width+dir[0],y=Math.floor(s.heroCell/s.width)+dir[1];if(x>=0&&y>=0&&x<s.width&&y<s.height)activate(x+y*s.width)
