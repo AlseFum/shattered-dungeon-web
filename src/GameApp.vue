@@ -76,7 +76,7 @@ import { affixDescription, affixName, confirmationLeadText, differences, itemNam
 import { t } from './ui/game/i18n'
 import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
-import { ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
+import { AMULET_END_MESSAGE_KEY, AMULET_PICKUP_MESSAGE_KEY, ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
 import { artifactActionCommand, artifactActionViews, artifactRequestPrompt, artifactRequestTitle, type ArtifactActionView } from './ui/game/artifact-actions'
 import { QUICKSLOT_SIZE, isQuickslotPlaceholder, nextFreeQuickslot, quickslotItemId, quickslotSlotOf } from './game/quickslot'
 import { artifactStatusText } from './ui/game/item-stats'
@@ -96,6 +96,8 @@ import { earnedCatalogBadges } from './game/catalog-progress'
 import { catalogUseCounts } from './game/catalog-uses'
 import RunStatsPanel from './ui/game/RunStatsPanel.vue'
 import RunSummaryWindow from './ui/game/RunSummaryWindow.vue'
+import SurfaceScene from './ui/game/SurfaceScene.vue'
+import AmuletScene from './ui/game/AmuletScene.vue'
 import { backfillJournalProfile, countEncounter, countItemUses, emptyJournalProfile, loadJournalProfile, markDiscovered, syncJournalReadPages, type JournalProfile } from './adapters/journal-profile'
 import { bestiaryEncountersFromEvents } from './ui/game/bestiary-events'
 import { journalDiscoveryPages } from './game/journal-pages'
@@ -226,6 +228,8 @@ const walkTarget = ref<number|null>(null)
 const actionMenu = ref(false)
 let walkTimer: ReturnType<typeof setTimeout> | undefined
 const outcomeDismissed = ref(false)
+// `SurfaceScene` is shown once per ascended run before the summary dialog.
+const surfaceDone = ref(false)
 const modal = ref<HTMLDialogElement>(), root = ref<HTMLElement>(), logEl = ref<HTMLOListElement>()
 const stageRef = ref<InstanceType<typeof DungeonStage> | null>(null)
 const statusPane = ref<HTMLElement>(), toolbar = ref<HTMLElement>()
@@ -546,7 +550,21 @@ onBeforeUnmount(()=>{
   if (badgeToastTimer) clearTimeout(badgeToastTimer)
   uiObserver?.disconnect()
 })
-const showDialog = computed(()=>!!panel.value || !!request.value || !!trade.value || (!!ended.value&&outcomeReady.value&&!outcomeDismissed.value) || restartConfirm.value)
+const amuletScene = computed(()=>{
+ const current=request.value
+ if(current?.kind!=='confirmation') return null
+ const pickup=current.messageKey===AMULET_PICKUP_MESSAGE_KEY
+ const ending=current.messageKey===AMULET_END_MESSAGE_KEY
+ if(!pickup&&!ending) return null
+ return {
+  text: pickup && hasMessage(AMULET_PICKUP_MESSAGE_KEY) ? messageText(AMULET_PICKUP_MESSAGE_KEY) : null,
+  exitLabel: hasMessage('scenes.amuletscene.exit') ? messageText('scenes.amuletscene.exit') : t('common.end'),
+  stayLabel: hasMessage('scenes.amuletscene.stay') ? messageText('scenes.amuletscene.stay') : t('common.stay'),
+ }
+})
+/** `Dungeon.win` from `SurfaceScene` is the only victory that returns to the surface. */
+const showVictorySurface = computed(()=>ended.value==='victory' && !surfaceDone.value && state.value?.statistics?.ascended===true)
+const showDialog = computed(()=>!amuletScene.value && !showVictorySurface.value && (!!panel.value || !!request.value || !!trade.value || (!!ended.value&&outcomeReady.value&&!outcomeDismissed.value) || restartConfirm.value))
 watch(comboView,view=>{ if(panel.value==='combo'&&!view)panel.value=null })
 const canAct = computed(()=>state.value?.phase.kind==='awaiting-command' && state.value.hero.ready)
 const stable = computed(()=>state.value?.phase.kind==='awaiting-command'||state.value?.phase.kind==='ended')
@@ -606,6 +624,11 @@ function confirmationOptionLabel(request:{readonly messageKeys?:readonly string[
  if(key){const text=confirmationLeadText(key); if(text) return text}
  const labels:Record<string,string>={yes:t('common.yes'),no:t('common.no'),confirm:t('common.confirm'),cancel:t('common.cancel'),consume:t('common.consume'),continue:t('common.continue'),end:t('common.end'),stay:t('common.stay'),prick:t('common.prick'),weapon:t('common.weapon'),armor:t('common.armor'),seal:t('common.seal'),wand1:t('common.wand1'),wand2:t('common.wand2'),energize:t('common.energize'),'energize-one':t('common.energizeOne'),'energize-all':t('common.energizeAll')}
  return labels[option] ?? confirmationLeadText(option) ?? option
+}
+function confirmAmulet(option:'end'|'stay'):void{
+ const current=request.value
+ if(current?.kind!=='confirmation') return
+ dispatch({type:'confirm',requestId:current.requestId,option})
 }
 // One page per upstream `WndTitledMessage` page; TalkPanel shows a pager when
 // the NPC intro emitted several (see talk-pages.ts).
@@ -1094,6 +1117,7 @@ function attachEngine(engine: GameEngine) {
  const attachedMask=challengeMaskFromSystems(engine.snapshot().systems)
  if(attachedMask!==null) challengesMask.value=attachedMask
  journalEventCursor = 0
+ surfaceDone.value = false
  knownRunBadges = new Set()
  quickslotLastTargets.value = Array.from({length:QUICKSLOT_SIZE},()=>-1)
  quickslotTargetingSlot.value = -1
@@ -1189,7 +1213,6 @@ function dispatch(intent: Intent, keepWalk = false, reportInvalidTarget = false)
  session.dispatch(intent, reportInvalidTarget ? { reportInvalidTarget: true } : undefined)
  recordCatalogUses(session.events.slice(before))
  recordBestiaryEncounters(session.events.slice(before))
- void audio.handleEvents(session.events)
 }
 function startScenario(id: TestScenarioId){
  const scenario=TEST_SCENARIOS.find(entry=>entry.id===id)
@@ -1546,7 +1569,6 @@ function clickQuickslot(slot:number){
  if(!quickslotItems.value[slot])return
  stopWalk();actionMenu.value=false;error.value='';void audio.unlock()
  const result=session.dispatch({type:'use-quickslot',slot},{handledErrorCodes:['targeting-required']})
- void audio.handleEvents(session.events)
  if(result&&!result.ok&&result.error.code==='targeting-required'){
   const action=typeof result.error.details.action==='string'?result.error.details.action:''
   // `QuickSlotButton.onClick`: a second click on the same slot auto-aims at the
@@ -1930,7 +1952,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <button v-if="talkNpcAdjacent" data-testid="action-talk" :disabled="!canAct" @click="dispatch({ type: 'talk' }); panel = 'talk'"><span>{{ t('hud.talk') }}</span></button>
         <button data-testid="action-quickbag" :disabled="!state" @click="openQuickBag()"><span>{{ t('hud.quickbag') }}</span><kbd>Shift+B</kbd></button>
         <button data-testid="action-descend" :disabled="!canAct || !stairs || map?.locked" @click="stairs && dispatch({ type: 'descend', transitionId: stairs.id })"><span>{{ t('hud.descend') }}</span></button>
-        <button data-testid="action-ascend" :disabled="!canAct || !upStairs || map?.locked || map?.depth === 1" @click="upStairs && dispatch({ type: 'ascend', transitionId: upStairs.id })"><span>{{ t('hud.ascend') }}</span></button>
+        <button data-testid="action-ascend" :disabled="!canAct || !upStairs || map?.locked || (map?.depth === 1 && state?.statistics?.amuletObtained !== true)" @click="upStairs && dispatch({ type: 'ascend', transitionId: upStairs.id })"><span>{{ t('hud.ascend') }}</span></button>
       </div>
     </div>
   </template>
@@ -1941,6 +1963,9 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     <button :aria-label="t('hud.closeError')" @click="error = ''">×</button>
   </div>
   <div v-if="notice" class="notice" role="status" @click="notice = ''">{{ notice }}</div>
+
+  <SurfaceScene v-if="showVictorySurface" :hero-class="state?.hero.heroClass ?? 'warrior'" @finish="surfaceDone = true" />
+  <AmuletScene v-if="amuletScene" :text="amuletScene.text" :exit-label="amuletScene.exitLabel" :stay-label="amuletScene.stayLabel" @end="confirmAmulet('end')" @stay="confirmAmulet('stay')" />
 
   <dialog ref="modal" class="game-dialog" :class="{ silver: !!ended, 'compact-window': panel === 'log' || panel === 'alchemy' || panel === 'talk' || panel === 'combo' || panel === 'title-notice', 'pause-window': panel === 'pause', 'challenge-window': panel === 'challenges', 'hero-window': panel === 'hero', 'journal-window': panel === 'journal', 'inventory-window': panel === 'inventory' || panel === 'items', 'inventory-detail': panel === 'inventory' && !!selectedItem, 'info-window': panel === 'inspect', 'quickbag-window': panel === 'quickbag', 'buff-window': panel === 'buff', 'subclass-window': panel === 'subclass', 'monk-window': panel === 'monk', 'victory-window': panel === 'victory', 'text-log': panel === 'log', 'trade-window': !!trade, 'hero-info-window': panel === 'hero-info' }" @click.self="close" aria-labelledby="dialog-title" @cancel.prevent="close">
     <header class="dialog-header">

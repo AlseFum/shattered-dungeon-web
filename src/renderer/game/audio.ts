@@ -135,7 +135,7 @@ function readMuted(): boolean {
 	}
 }
 
-/** Shared with `music-player.ts` so one settings toggle silences both. */
+/** `Sample.INSTANCE` mute key; music lives on the browser adapter. */
 export function readAudioMuted(): boolean {
 	return readMuted()
 }

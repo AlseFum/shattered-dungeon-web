@@ -842,6 +842,7 @@ export const zhCN = {
   'ending.dead': '地牢记住了你的足迹。',
   'ending.victory': '你带着 Yendor 护符结束了远征。',
   'ending.slice': '本次远征已结束。',
+  'surface.arrival': '你回到了地面。',
 
   // Title notices
   'talk.pageNav': '对话分页',
