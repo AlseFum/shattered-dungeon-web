@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import GameIcon from './GameIcon.vue'
 import { t } from './i18n'
 
@@ -9,13 +10,24 @@ export interface AlchemyRecipeView {
   missingInputs: readonly string[]
   available: boolean
 }
+export interface AlchemySeedView {
+  typeId: string
+  name: string
+  quantity: number
+}
 export interface TrinketUpgradeView {
   name: string
   nextLevel: number
   cost: number
 }
 
-defineProps<{
+const emit = defineEmits<{
+  energize: []
+  brew: [recipeId: string]
+  brewSeeds: [seedTypeIds: string[]]
+}>()
+
+const props = defineProps<{
   energy: number
   mysteryMeat: number
   pot: boolean
@@ -23,11 +35,30 @@ defineProps<{
   energizeTitle: string
   upgrade: TrinketUpgradeView | null
   recipes: readonly AlchemyRecipeView[]
+  seeds: readonly AlchemySeedView[]
 }>()
-const emit = defineEmits<{
-  energize: []
-  brew: [recipeId: string]
-}>()
+const selected = ref<string[]>([])
+const seedById = computed(() => new Map(props.seeds.map(seed => [seed.typeId, seed])))
+const selectedCounts = computed(() => {
+  const counts = new Map<string, number>()
+  for (const typeId of selected.value) counts.set(typeId, (counts.get(typeId) ?? 0) + 1)
+  return counts
+})
+const canBrewSeeds = computed(() => props.canAct && props.pot && selected.value.length === 3)
+function addSeed(typeId: string) {
+  if (selected.value.length >= 3) return
+  const seed = seedById.value.get(typeId)
+  if (!seed || (selectedCounts.value.get(typeId) ?? 0) >= seed.quantity) return
+  selected.value = [...selected.value, typeId]
+}
+function removeSeed(index: number) {
+  selected.value = selected.value.filter((_, at) => at !== index)
+}
+function brewSelected() {
+  if (!canBrewSeeds.value) return
+  emit('brewSeeds', [...selected.value])
+  selected.value = []
+}
 </script>
 
 <template>
@@ -36,6 +67,31 @@ const emit = defineEmits<{
       <span><GameIcon name="coin" /> {{ t('alchemy.energy', { value: energy }) }}</span>
       <button class="alchemy-energize" data-testid="alchemy-energize-open" :disabled="!canAct || !pot" :title="energizeTitle" @click="emit('energize')">+</button>
       <span class="muted">{{ t('alchemy.mysteryMeat', { value: mysteryMeat }) }}</span>
+    </div>
+    <div class="inv-section alchemy-seeds" data-testid="alchemy-seeds">
+      <div class="section-head"><h3>{{ t('alchemy.seedTitle') }}</h3><span class="muted">{{ t('alchemy.seedHint') }}</span></div>
+      <div v-if="seeds.length" class="alchemy-seed-grid">
+        <button
+          v-for="seed in seeds"
+          :key="seed.typeId"
+          class="item-action"
+          :data-testid="`alchemy-seed-${seed.typeId.replace('item:', '')}`"
+          :disabled="!canAct || !pot || selected.length >= 3 || (selectedCounts.get(seed.typeId) ?? 0) >= seed.quantity"
+          @click="addSeed(seed.typeId)"
+        >
+          {{ seed.name }} ×{{ seed.quantity }}
+          <small v-if="selectedCounts.get(seed.typeId)" class="muted">{{ t('alchemy.seedChosen', { count: selectedCounts.get(seed.typeId) ?? 0 }) }}</small>
+        </button>
+      </div>
+      <p v-else class="muted">{{ t('alchemy.seedEmpty') }}</p>
+      <div v-if="selected.length" class="alchemy-picks">
+        <button v-for="(typeId, index) in selected" :key="`${typeId}-${index}`" class="alchemy-pick" :data-testid="`alchemy-seed-pick-${index}`" @click="removeSeed(index)">
+          {{ index + 1 }}. {{ seedById.get(typeId)?.name ?? typeId }} ×
+        </button>
+      </div>
+      <button class="item-action" data-testid="alchemy-seed-brew" :disabled="!canBrewSeeds" @click="brewSelected">
+        {{ selected.length === 3 ? t('alchemy.seedBrew') : t('alchemy.seedNeed', { count: 3 - selected.length }) }}
+      </button>
     </div>
     <div class="inv-section">
       <div class="section-head"><h3>{{ t('alchemy.brewable') }}</h3><span class="muted">{{ t('alchemy.laboratory') }}</span></div>
@@ -52,3 +108,11 @@ const emit = defineEmits<{
     <p class="muted">{{ t('alchemy.note') }}</p>
   </section>
 </template>
+
+<style scoped>
+.alchemy-seed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.alchemy-seeds .item-action { text-align: left; }
+.alchemy-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.alchemy-pick { border: 1px solid var(--line, #5a5147); background: transparent; color: inherit; padding: 3px 7px; cursor: pointer; }
+@media (max-width: 760px) { .alchemy-seed-grid { grid-template-columns: 1fr; } }
+</style>

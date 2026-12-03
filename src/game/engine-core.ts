@@ -444,6 +444,7 @@ export function commandImpl(this: Engine, c: GameCommand): void {
       case 'sell': this.sell(c.itemId, c.quantity); break
       case 'buyback': this.buyback(c.itemId); break
       case 'brew': this.brew(c.recipeId); break
+      case 'brew-seeds': this.brewSeeds(c.seedTypeIds); break
       case 'energize': this.openEnergizeSelector(); break
       case 'talk': if (this.talk()) return; break
       case 'ratmogrify': this.ratmogrify(c.targetId); break

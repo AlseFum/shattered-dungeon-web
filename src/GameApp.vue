@@ -8,13 +8,12 @@ import { ARMOR_CHARGE_MAX, armorAbilityCost } from './game/class-armor'
 import { berserkerRageMax } from './game/subclass'
 import { monkEnergyCapOf } from './game/monk-energy'
 import { challengeMaskFromSystems } from './game/challenges'
-import { CONTENT_DEFINITIONS, HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
+import { BLANDFRUIT_SEED_POTIONS, CONTENT_DEFINITIONS, HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
 import type { ContentDefinition, ContentId, Depth, EquipmentSlot, GameEngine, GameEngineModule, HeroClass, ItemState, WorldState } from './game/contracts'
 import DungeonStage from './ui/game/DungeonStage.vue'
 import SettingsPanel from './ui/game/SettingsPanel.vue'
 import LogPanel from './ui/game/LogPanel.vue'
 import TalkPanel from './ui/game/TalkPanel.vue'
-import TitleNoticePanel from './ui/game/TitleNoticePanel.vue'
 import AlchemyPanel from './ui/game/AlchemyPanel.vue'
 import InventoryPanel from './ui/game/InventoryPanel.vue'
 import CellInspector from './ui/game/CellInspector.vue'
@@ -29,6 +28,7 @@ import { JOURNAL_DOCUMENT_REGISTRY } from './game/journal-state'
 import TitleScene from './ui/game/TitleScene.vue'
 import AboutScene from './ui/game/AboutScene.vue'
 import NewsScene from './ui/game/NewsScene.vue'
+import ChangesScene from './ui/game/ChangesScene.vue'
 import SupporterScene from './ui/game/SupporterScene.vue'
 import BlacksmithMenu, { type BlacksmithMenuState } from './ui/game/BlacksmithMenu.vue'
 import { CUSTOM_NOTE_BODY_MAX } from './game/notes'
@@ -40,7 +40,7 @@ import ScenarioSelect from './ui/game/ScenarioSelect.vue'
 import TalentsPane from './ui/game/TalentsPane.vue'
 import TalentIcon from './ui/game/TalentIcon.vue'
 import { CLASS_TALENT_TIERS, TALENT_DEFINITIONS } from './game/talent-data'
-import { APP_VERSION, CHANGES_NOTICE, type TitleNotice } from './ui/game/title-content'
+import { APP_VERSION } from './ui/game/title-content'
 import { pendingWelcome } from './ui/game/welcome-content'
 import { dialoguePages } from './ui/game/talk-pages'
 import { randomDungeonSeed } from './ui/game/hero-select-content'
@@ -185,7 +185,7 @@ const activeChallengeMask = computed(()=>state.value ? challengeMaskFromSystems(
 const itemAppearances = provideItemAppearances(() => state.value?.seed, () => state.value?.runId)
 const error = ref(''), storageError = ref(''), notice = ref(''), seed = ref(''), developer = ref(false), heroClass = ref<HeroClass>('warrior'), selectedClass = ref<HeroClass | null>(null), customSeedSet = ref(false), challengesMask = ref(0), randomizedStart = ref(false)
 const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'challenges'|'inspect'|'alchemy'|'talk'|'hero'|'journal'|'title-notice'|'combo'|'quickbag'|'buff'|'subclass'|'monk'|'victory'|'hero-info'|null>(null)
-const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'news'|'about'|'supporters'>('title')
+const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'news'|'changes'|'about'|'supporters'>('title')
 const rankingRows = ref<RankingRow[]>([])
 const journalTab = ref<JournalTab>('badges')
 /** `GameScene.flashForDocument`: a newly discovered page makes the journal button blink. */
@@ -226,7 +226,6 @@ function openJournalPanel(): void {
   if (journalFlashTimer !== undefined) { clearTimeout(journalFlashTimer); journalFlashTimer = undefined }
   panel.value = 'journal'
 }
-const titleNotice = ref<TitleNotice | null>(null)
 const selected = ref<number|null>(null), itemId = ref<string|null>(null), targetingItemId = ref<string|null>(null), targetingKind = ref<'zap'|'scry'|'throw'|'shoot'|'drink'|'ratmogrify'|'heroic-leap'|'elemental-blast'|'smoke-bomb'|'spectral-blades'|'feint'|'warp-beacon'|'death-mark'|'challenge'|'guiding-light'|'shield-of-light'|'sunray'|'lay-on-hands'|'holy-lance'|'mnemonic-prayer'|'bless'|'hallowed-ground'|'wall-of-light'|'ally-warp'|'smite'|'flash'|'weapon-ability'|'power-of-many'|'spirit-hawk'|'monk-flurry'|'monk-dash'|'monk-dragon-kick'|'shockwave'|'wild-magic'|'shadow-clone'|'elemental-strike'|'trinity-mind'|'sandals-root'|ComboTargetingKind|null>(null)
 const walkTarget = ref<number|null>(null)
 const actionMenu = ref(false)
@@ -447,7 +446,7 @@ onBeforeUnmount(() => clearTimeout(outcomeTimer))
  */
 const musicView = computed<MusicSceneView>(() => {
  const s = state.value
- if (!s) return { screen: screen.value === 'news' || screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
+ if (!s) return { screen: screen.value === 'news' || screen.value === 'changes' || screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
  const map = s.levels.find(level => level.id === s.currentLevelId)
  const bossMob = map
    ? s.mobs.find(mob => mob.active && mob.hp > 0 && mob.levelId === map.id && isMusicBossType(mob.typeId))
@@ -738,6 +737,16 @@ const alchemyEnergy = computed(()=>{
 })
 const mysteryMeatCount = computed(()=>state.value?.items.filter(item=>item.typeId==='item:mystery-meat'&&(item.location.kind==='inventory'||item.location.kind==='equipped')&&item.location.ownerId===state.value?.hero.id).reduce((sum,item)=>sum+item.quantity,0)??0)
 const alchemyItemCount = (typeId:string)=>state.value?.items.filter(item=>item.typeId===typeId&&(item.location.kind==='inventory'||item.location.kind==='equipped')&&item.location.ownerId===state.value?.hero.id).reduce((sum,item)=>sum+item.quantity,0)??0
+const alchemySeedViews = computed(()=>{
+ const s=state.value
+ if(!s)return []
+ return Object.keys(BLANDFRUIT_SEED_POTIONS).flatMap(typeId=>{
+  const quantity=alchemyItemCount(typeId)
+  if(quantity<1)return []
+  const definition=CONTENT_DEFINITIONS.get(typeId) as ItemDefinition|undefined
+  return [{typeId,name:definition?.displayName??typeId,quantity}]
+ })
+})
 const alchemyRecipeViews = computed(()=>ALCHEMY_RECIPES.map(recipe=>({
  recipe,
  outputName: (CONTENT_DEFINITIONS.get(recipe.output.typeId) as ItemDefinition | undefined)?.displayName ?? recipe.output.typeId,
@@ -756,6 +765,7 @@ const trinketUpgrade = computed(()=>{
  return { item, nextLevel: carrier.level+1, cost: trinketUpgradeEnergyCostFor(item.typeId as TrinketId, carrier.level), name: definition?.displayName ?? item.typeId }
 })
 function brewRecipe(recipeId:string){dispatch({type:'brew',recipeId})}
+function brewSeeds(seedTypeIds:string[]){dispatch({type:'brew-seeds',seedTypeIds:seedTypeIds as ContentId[]})}
 function openBuy(){if(shopBuy.value)trade.value={kind:'buy',cell:shopBuy.value.cell}}
 function openSell(){trade.value={kind:'sell'}}
 function buyNow(){const current=trade.value;if(!current||current.kind!=='buy'||!shopBuy.value)return;dispatch({type:'buy',cell:current.cell});trade.value=null}
@@ -1022,7 +1032,7 @@ function cellDetailsFor(c: number | null) {
 }
 const inspectorDetails = computed(()=>cellDetailsFor(inspectorCell.value))
 const title = computed(()=>{
- const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),alchemy:t('panel.alchemy'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,'title-notice':titleNotice.value?.title ?? t('panel.notice'),quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
+ const panelTitles: Record<string,string> = {inventory:t('panel.inventory'),settings:t('panel.settings'),pause:t('panel.pause'),challenges:t('panel.challenges'),log:t('panel.log'),developer:t('panel.developer'),items:t('panel.items'),alchemy:t('panel.alchemy'),talk:talkNpcTitle.value,hero:t('panel.hero'),journal:t('panel.journal'),combo:COMBO_WINDOW_TITLE,quickbag:t('panel.quickbag'),buff:activeBuff.value?.name ?? t('panel.buff'),subclass:selectedSubclass.value?.title ?? t('panel.subclass'),monk:t('panel.monk'),victory:t('panel.victory'),
  'hero-info':t('panel.heroInfo')}
  if (restartConfirm.value) return t('panel.restartConfirm')
  if (blacksmithMenu.value) return t('panel.blacksmith')
@@ -1032,7 +1042,6 @@ const title = computed(()=>{
  if (panel.value) return panelTitles[panel.value] ?? t('common.window')
  return ended.value==='hero-dead'?t('panel.dead'):ended.value==='victory'?t('panel.victoryRun'):t('panel.sliceComplete')
 })
-function openTitleNotice(notice: TitleNotice){ titleNotice.value=notice; panel.value='title-notice' }
 const dialogIcon = computed<WindowIconSpec|null>(()=>{
  if(panel.value==='talk') return talkNpcIcon.value
  if(panel.value==='buff') return activeBuffIcon.value
@@ -1839,13 +1848,18 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     @settings="openSettings(null)"
     @rankings="openRankings"
     @news="screen = 'news'"
-    @changes="openTitleNotice(CHANGES_NOTICE)"
+    @changes="screen = 'changes'"
     @about="screen = 'about'"
     @support="screen = 'supporters'"
   />
 
   <NewsScene
     v-else-if="!state && screen === 'news'"
+    @back="screen = 'title'"
+  />
+
+  <ChangesScene
+    v-else-if="!state && screen === 'changes'"
     @back="screen = 'title'"
   />
 
@@ -2119,7 +2133,6 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <JournalTabBar :tab="journalTab" :tabs="IN_GAME_JOURNAL_TABS" @select="journalTab = $event" />
       </div>
 
-      <TitleNoticePanel v-else-if="panel === 'title-notice' && titleNotice" :notice="titleNotice" @close="panel = null" />
 
       <AlchemyPanel
         v-else-if="panel === 'alchemy'"
@@ -2130,8 +2143,10 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         :energize-title="hasMessage('scenes.alchemyscene.energize') ? messageText('scenes.alchemyscene.energize') : t('alchemy.refine')"
         :upgrade="trinketUpgrade"
         :recipes="alchemyRecipeViews"
+        :seeds="alchemySeedViews"
         @energize="dispatch({ type: 'energize' })"
         @brew="brewRecipe"
+        @brew-seeds="brewSeeds"
       />
 
       <LogPanel v-else-if="panel === 'log'" :entries="visibleLog" />
@@ -2301,7 +2316,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   </dialog>
   <ScenarioSelect v-if="scenarioOpen" @select="startScenario" @close="scenarioOpen = false" />
   <StoryWindow ref="storyRef" @close="storyOpen = false" />
-  <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" @changes="openTitleNotice(CHANGES_NOTICE)" />
+  <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" @changes="welcome = null; screen = 'changes'" />
   <div v-if="badgeToast" class="badge-toast" data-testid="badge-toast" role="status">
     <span class="badge-toast-sprite" :style="badgeSpriteStyle(badgeToast.image!, 3)" aria-hidden="true"></span>
     <span class="badge-toast-copy">

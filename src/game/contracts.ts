@@ -1145,6 +1145,8 @@ export type PlayerCommandPayload = (
   | { readonly type: 'sell'; readonly itemId: ItemId; readonly quantity?: number }
   | { readonly type: 'buyback'; readonly itemId: ItemId }
   | { readonly type: 'brew'; readonly recipeId: string }
+  /** `Potion.SeedToPotion`: exactly three carried seeds, mixed types allowed. */
+  | { readonly type: 'brew-seeds'; readonly seedTypeIds: readonly ContentId[] }
   | { readonly type: 'talk' }
   | { readonly type: 'ratmogrify'; readonly targetId: ActorId }
   | { readonly type: 'heroic-leap'; readonly cell: Cell }

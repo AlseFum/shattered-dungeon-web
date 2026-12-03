@@ -6,8 +6,8 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Engine } from './engine'
-import { type Mutable, type ComponentState, type ItemState, type ItemId } from './contracts'
-import { CONTENT_CODEC_IDS, isBlandfruitPotionType, type ItemDefinition } from './content'
+import { type Mutable, type ComponentState, type ContentId, type ItemState, type ItemId } from './contracts'
+import { BLANDFRUIT_SEED_POTIONS, CONTENT_CODEC_IDS, isBlandfruitPotionType, type ItemDefinition } from './content'
 import { type TrinketId, TRINKET_CATALYST_RECIPE_COST, type CatalystOption, fillTrinketCatalystOptions, TRINKET_CATALYST_OPTION_COUNT, carriedTrinkets, trinketUpgradeEnergyCostFor, TRINKET_UPGRADE_RECIPE_ID } from './trinkets'
 import { createItemGeneratorFactoryRegistry } from './item-generator-factories'
 import { ItemGenerator } from './item-generator'
@@ -18,6 +18,8 @@ import { isDartType, MAX_DURABILITY as DART_MAX_DURABILITY } from './darts'
 import { ALCHEMY_RECIPE_REQUEST_PREFIX } from './engine-constants'
 import { pointsInTalent, durableProjectileUses } from './talents'
 import { ITEM_IDS } from './content-ids'
+import { incrementLimitedDrop, limitedDropCount } from './wealth-loot'
+import { randomMobLootUsingDefaults } from './mob-loot'
 
 export function alchemyEnergyStateImpl(this: Engine, create = false): Mutable<ComponentState> | undefined {
     const existing = this.w.systems.find(component => component.typeId === 'engine:alchemy-energy') as Mutable<ComponentState> | undefined
@@ -184,6 +186,76 @@ export function brewImpl(this: Engine, recipeId: string): void {
     hero.inventory.push(output.id)
     this.refreshVision()
     this.emit('item', hero, null, { action: 'brew', recipeId: recipe!.id, itemId: output.id, typeId: output.typeId, energy: state.data.energy }, hero.pos, hero.pos)
+  }
+
+/**
+ * `Potion.SeedToPotion`: three seeds of any of the twelve mapped plants brew a
+ * potion. Mixed seeds usually yield one of the chosen types, with a 1/4 (two
+ * types) or 1/2 (three types) chance of a random POTION instead. A single seed
+ * type is always identified. `PotionOfHealing` rerolls against the run's
+ * `LimitedDrops.COOKING_HP` counter and increments it when produced.
+ */
+export function brewSeedsImpl(this: Engine, seedTypeIds: readonly string[]): void {
+    requireRule(seedTypeIds.length === 3, 'invalid-target', 'Seed brewing needs exactly three seeds')
+    const map = this.map()
+    const hero = this.w.hero
+    const nearPot = [hero.pos - 1, hero.pos + 1, hero.pos - map.width, hero.pos + map.width]
+      .some(cell => cell >= 0 && cell < map.terrain.length && map.terrain[cell] === Terrain.ALCHEMY)
+    requireRule(nearPot, 'invalid-target', 'Stand next to an alchemy pot')
+    for (const typeId of seedTypeIds) {
+      requireRule(Object.prototype.hasOwnProperty.call(BLANDFRUIT_SEED_POTIONS, typeId), 'invalid-target', 'Unknown seed type')
+    }
+    const owned = this.w.items.filter(item =>
+      (item.location.kind === 'inventory' || item.location.kind === 'equipped')
+      && item.location.ownerId === hero.id && item.quantity > 0)
+    const available = new Map<string, number>()
+    for (const item of owned) available.set(item.typeId, (available.get(item.typeId) ?? 0) + item.quantity)
+    const needed = new Map<string, number>()
+    for (const typeId of seedTypeIds) needed.set(typeId, (needed.get(typeId) ?? 0) + 1)
+    for (const [typeId, count] of needed) {
+      requireRule((available.get(typeId) ?? 0) >= count, 'invalid-target', 'Missing seed ingredients')
+    }
+    type SeedTypeId = keyof typeof BLANDFRUIT_SEED_POTIONS
+    const seedTypes = seedTypeIds as readonly SeedTypeId[]
+    const seeds = [...new Set(seedTypes)]
+    let outputType: ContentId
+    if ((seeds.length === 2 && this.random.Int(4) === 0) || (seeds.length === 3 && this.random.Int(2) === 0)) {
+      outputType = randomMobLootUsingDefaults(this.random, 'POTION', map.depth).contentId
+    } else {
+      outputType = BLANDFRUIT_SEED_POTIONS[seedTypes[this.random.Int(3)]!]!
+    }
+    let guard = 0
+    while (outputType === ITEM_IDS.potionOfHealing
+      && this.random.Int(10) < limitedDropCount(this.wealthLootContext(), 'cookingHp')) {
+      requireRule(++guard <= 100, 'unimplemented', 'Seed brewing healing reroll did not settle')
+      outputType = randomMobLootUsingDefaults(this.random, 'POTION', map.depth).contentId
+    }
+    const healing = outputType === ITEM_IDS.potionOfHealing
+    const output = this.dep.createItem(outputType, this.nextItemId(), { kind: 'inventory', ownerId: hero.id, containerId: null }, 1) as Mutable<ItemState>
+    if (seeds.length === 1) this.identifyType(output)
+    const container = this.containerFor(output)
+    requireRule(container !== undefined, 'invalid-target', 'No bag has room for the brewed item')
+    output.location = { kind: 'inventory', ownerId: hero.id, containerId: container }
+    for (const typeId of seedTypeIds) {
+      const ingredient = owned.find(item => item.typeId === typeId && item.quantity > 0)!
+      if (ingredient.quantity > 1) {
+        ingredient.quantity -= 1
+      } else {
+        if (ingredient.location.kind === 'equipped') hero.equipment[ingredient.location.slot] = null
+        hero.inventory = hero.inventory.filter(id => id !== ingredient.id)
+        this.w.items = this.w.items.filter(item => item.id !== ingredient.id)
+      }
+    }
+    if (healing) incrementLimitedDrop(this.wealthLootContext(), 'cookingHp')
+    this.stats().itemsCrafted++
+    this.stackIntoInventory(output, container)
+    this.w.items.push(output)
+    hero.inventory.push(output.id)
+    this.refreshVision()
+    this.emit('item', hero, null, {
+      action: 'brew-seeds', itemId: output.id, typeId: output.typeId,
+      seedTypeIds: [...seedTypeIds], identified: output.identified,
+    }, hero.pos, hero.pos)
   }
 
 /** Carried items usable by a variable-input alchemy recipe. */

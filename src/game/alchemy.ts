@@ -1,8 +1,11 @@
 /*
+ * Ported alchemy recipe table: StewedMeat one/two/threeMeat, Bomb.EnhanceBomb
+ * -> Firebomb, blandfruit cooking, and the remaining potion/scroll/exotic
+ * recipes listed below. Recipes not present here have no Web implementation
+ * and are therefore not shown in the alchemy window.
  *
- * Alchemy recipes currently ported for the Laboratory/EnergyCrystal slice.
- * Upstream StewedMeat one/two/threeMeat and Bomb.EnhanceBomb -> Firebomb.
- * Other brew/exotic/energy recipes remain unimplemented (see docs).
+ * `Potion.SeedToPotion` is not a table recipe: it matches any three seeds and
+ * is handled by `brewSeedsImpl` in engine-alchemy.
  */
 import { BLANDFRUIT_SEED_POTIONS, ITEM_IDS, type ItemContentId } from './content'
 

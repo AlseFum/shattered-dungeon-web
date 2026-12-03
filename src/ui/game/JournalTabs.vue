@@ -25,7 +25,7 @@ import { contentDescriptionHtml } from './content-descriptions'
 import { isPlantKind, PLANT_DEFINITIONS } from '../../game/plants'
 import { trapInfo } from './trap-info'
 import { mobStatLines } from './mob-stats'
-import { CATALOG_KIND_LABELS, CATALOG_TABS, alchemyViews, catalogCounts, catalogSections, journalCustomNotes, journalLandmarkDetail, journalLandmarkGroups, type CatalogEntry, type CatalogTab, type JournalCustomNote, type JournalLandmarkEntry, type JournalTab } from './journal-content'
+import { CATALOG_KIND_LABELS, CATALOG_TABS, alchemyViewsForPage, catalogCounts, catalogSections, journalCustomNotes, journalLandmarkDetail, journalLandmarkGroups, type CatalogEntry, type CatalogTab, type JournalCustomNote, type JournalLandmarkEntry, type JournalTab } from './journal-content'
 import { hasMessage, messageRawText, messageText } from './messages'
 import type { BadgeProfile } from '../../game/badges'
 import type { WorldState } from '../../game/contracts'
@@ -129,11 +129,28 @@ function openLandmark(entry: JournalLandmarkEntry): void {
   selectedLandmark.value = entry
   void nextTick(() => landmarkCloseButton.value?.focus())
 }
-const recipes = computed(() => alchemyViews())
 // Alchemy guide profile ids are the story ids (`alchemy:potions`):
 // `journalProfilePageId` only strips the legacy `guide:` prefix, so the
 // discovered marker is a direct set lookup just like the region lore groups.
 const alchemySeenCount = computed(() => ALCHEMY_GUIDE_STORY_PAGES.filter(page => props.discoveredPages.has(page.id)).length)
+/** User-selected page; `null` means "first found page", like upstream's cursor. */
+const alchemySelectedPage = ref<number | null>(null)
+const alchemyPageFound = (index: number): boolean => {
+  const page = ALCHEMY_GUIDE_STORY_PAGES[index]
+  return !!page && props.discoveredPages.has(page.id)
+}
+/** `WndJournal.AlchemyTab.currentPageIdx`: -1 when the page is not found. */
+const alchemyPageIndex = computed(() => {
+  const selected = alchemySelectedPage.value
+  if (selected !== null && alchemyPageFound(selected)) return selected
+  return ALCHEMY_GUIDE_STORY_PAGES.findIndex((_page, index) => alchemyPageFound(index))
+})
+const alchemyStoryPage = computed(() => alchemyPageIndex.value >= 0 ? ALCHEMY_GUIDE_STORY_PAGES[alchemyPageIndex.value] : undefined)
+const alchemyPageRecipes = computed(() => alchemyPageIndex.value >= 0 ? alchemyViewsForPage(alchemyPageIndex.value) : [])
+const alchemyParagraphs = computed(() => (alchemyStoryPage.value?.body ?? '').split(/\n{2,}/))
+function selectAlchemyPage(index: number): void {
+  if (alchemyPageFound(index)) alchemySelectedPage.value = index
+}
 const selectedCatalog = ref<CatalogEntry | null>(null)
 const selectedQuest = ref<QuestLogEntry | null>(null)
 const selectedLandmark = ref<JournalLandmarkEntry | null>(null)
@@ -556,32 +573,45 @@ function itemId(entry: CatalogEntry): string | undefined {
         <h3>{{ ALCHEMY_GUIDE_STORY_TITLE }} <small data-testid="journal-alchemy-guide-count">{{ alchemySeenCount }}/{{ ALCHEMY_GUIDE_STORY_PAGES.length }}</small></h3>
         <nav class="journal-guide-pages" :aria-label="t('journal.alchemyAria')">
           <button
-            v-for="page in ALCHEMY_GUIDE_STORY_PAGES"
+            v-for="(page, index) in ALCHEMY_GUIDE_STORY_PAGES"
             :key="page.id"
             type="button"
             class="journal-guide-page"
+            :class="{ active: index === alchemyPageIndex }"
             :data-testid="`journal-alchemy-page-${page.id}`"
             :data-discovered="discoveredPages.has(page.id)"
             :data-newest="page.id === newestPageId"
-            @click="openStory(page)"
+            :data-page-index="index"
+            :disabled="!alchemyPageFound(index)"
+            :aria-pressed="index === alchemyPageIndex"
+            @click="selectAlchemyPage(index)"
           >{{ page.title }}</button>
         </nav>
       </section>
-      <p class="journal-note">{{ t('journal.alchemyNote',{count:recipes.length}) }}</p>
-      <article v-for="view in recipes" :key="view.recipe.id" class="journal-recipe" :data-testid="`journal-recipe-${view.recipe.id}`">
-        <div class="journal-recipe-side journal-recipe-inputs">
-          <template v-for="input in view.inputs" :key="input.typeId">
-            <ItemIcon :type-id="input.typeId" :identified="true" :scale="2" />
-            <span>{{ input.name }} ×{{ input.quantity }}</span>
-          </template>
-        </div>
-        <span class="journal-recipe-arrow" aria-hidden="true">→</span>
-        <div class="journal-recipe-side">
-          <ItemIcon :type-id="view.recipe.output.typeId" :identified="true" :scale="2" />
-          <span>{{ view.outputName }} ×{{ view.recipe.output.quantity }}</span>
-        </div>
-        <span class="journal-recipe-energy">{{ t('journal.energy',{value:view.recipe.energyCost}) }}</span>
-      </article>
+      <p v-if="alchemyPageIndex < 0" class="journal-note" data-testid="journal-alchemy-locked">{{ t('journal.alchemyLocked') }}</p>
+      <template v-else>
+        <article class="journal-guide-body journal-alchemy-body" data-testid="journal-alchemy-body" :data-page-index="alchemyPageIndex">
+          <h3 data-testid="journal-alchemy-body-title">{{ alchemyStoryPage?.title }}</h3>
+          <p v-for="(paragraph, index) in alchemyParagraphs" :key="index">{{ paragraph }}</p>
+          <button v-if="alchemyStoryPage" type="button" class="journal-story-open" data-testid="journal-alchemy-open-story" @click="openStory(alchemyStoryPage)">{{ t('journal.readInScroll') }}</button>
+        </article>
+        <p class="journal-note" data-testid="journal-alchemy-page-note">{{ t('journal.alchemyNote', { count: alchemyPageRecipes.length }) }}</p>
+        <p v-if="alchemyPageRecipes.length === 0" class="journal-note" data-testid="journal-alchemy-page-empty">{{ t('journal.alchemyPageEmpty') }}</p>
+        <article v-for="view in alchemyPageRecipes" :key="view.recipe.id" class="journal-recipe" :data-testid="`journal-recipe-${view.recipe.id}`" :data-page-index="view.page">
+          <div class="journal-recipe-side journal-recipe-inputs">
+            <template v-for="input in view.inputs" :key="input.typeId">
+              <ItemIcon :type-id="input.typeId" :identified="true" :scale="2" />
+              <span>{{ input.name }} ×{{ input.quantity }}</span>
+            </template>
+          </div>
+          <span class="journal-recipe-arrow" aria-hidden="true">→</span>
+          <div class="journal-recipe-side">
+            <ItemIcon :type-id="view.recipe.output.typeId" :identified="true" :scale="2" />
+            <span>{{ view.outputName }} ×{{ view.recipe.output.quantity }}</span>
+          </div>
+          <span class="journal-recipe-energy">{{ t('journal.energy',{value:view.recipe.energyCost}) }}</span>
+        </article>
+      </template>
     </div>
   </section>
 </template>

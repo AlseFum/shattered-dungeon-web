@@ -210,6 +210,8 @@
   cursor: pointer;
 }
 .game-app .journal-guide-page.active { border-color: #c6b26b; color: #ffff44; background: #41443a; }
+.game-app .journal-guide-page:disabled { cursor: not-allowed; }
+.game-app .journal-guide-page:disabled:hover { border-color: #5d6253; color: #c8c3b2; }
 .game-app .journal-guide-body { min-height: 120px; padding: 0 4px; }
 .game-app .journal-guide-body h3 { margin: 0 0 6px; color: #ffff44; font-size: 15px; }
 .game-app .journal-guide-body p { margin: 0 0 8px; color: #d8d3c4; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }

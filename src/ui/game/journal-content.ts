@@ -138,13 +138,37 @@ export function catalogCounts(sections: readonly CatalogSection[]): { items: num
 
 export interface AlchemyView {
   readonly recipe: AlchemyRecipe
+  /** `Document.ALCHEMY_GUIDE` page index (0-8), or -1 if upstream has no page. */
+  readonly page: number
   readonly inputs: readonly { readonly typeId: string; readonly name: string; readonly quantity: number }[]
   readonly outputName: string
+}
+
+/**
+ * `WndJournal.AlchemyTab` / `QuickRecipe.getRecipes(pageIdx)` page mapping.
+ * Upstream builds the list by recipe class and page, not by display order, so
+ * this projection mirrors those nine page groups explicitly. Page 0 is the
+ * generic `Potion.SeedToPotion` recipe. It has no fixed typeId/quantity row, so
+ * the alchemy window renders it as the seed picker rather than as a table entry.
+ */
+export function alchemyPageIndex(recipe: AlchemyRecipe): number {
+  const id = recipe.id
+  const source = recipe.sourcePaths[0] ?? ''
+  if (source.includes('Scroll.java#ScrollToStone')) return 1
+  if (id === 'meat-pie' || id.startsWith('stewed-meat') || id.startsWith('blandfruit-')) return 2
+  if (source.includes('items/potions/exotic/')) return 3
+  if (source.includes('items/scrolls/exotic/')) return 4
+  if (source.includes('Bomb.java#EnhanceBomb') || id === 'shrapnel-bomb') return 5
+  if (source.includes('ArcaneResin') || source.includes('LiquidMetal')) return 6
+  if (source.includes('items/potions/brews/') || source.includes('items/potions/elixirs/')) return 7
+  if (source.includes('items/spells/')) return 8
+  return -1
 }
 
 export function alchemyViews(): AlchemyView[] {
   return ALCHEMY_RECIPES.map(recipe => ({
     recipe,
+    page: alchemyPageIndex(recipe),
     inputs: recipe.inputs.map(input => ({
       typeId: input.typeId,
       name: ITEM_DEFINITIONS_MAP.get(input.typeId)?.displayName ?? input.typeId,
@@ -152,6 +176,11 @@ export function alchemyViews(): AlchemyView[] {
     })),
     outputName: ITEM_DEFINITIONS_MAP.get(recipe.output.typeId)?.displayName ?? recipe.output.typeId,
   }))
+}
+
+/** Recipes for one `Document.ALCHEMY_GUIDE` page, in registry order. */
+export function alchemyViewsForPage(page: number): AlchemyView[] {
+  return alchemyViews().filter(view => view.page === page)
 }
 
 /**
