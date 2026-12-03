@@ -287,7 +287,7 @@ export function logText(entry: LogEntry, context?: LogContext) {
   if (entry.messageKey === 'engine.log' && a.action === 'trap') {
     return a.typeId === 'trap:chilling' ? '寒冰陷阱释放出刺骨的寒气！' : a.typeId === 'trap:toxic' ? '毒气陷阱喷出毒雾！' : a.typeId === 'trap:ooze' ? '软泥陷阱溅出腐蚀性软泥！' : a.typeId === 'trap:teleportation' ? '传送陷阱将你抛向别处！' : a.typeId === 'trap:alarm' ? '警报声响起，附近的怪物被惊动了！' : '你触发了一个陷阱！'
   }
-  if (entry.messageKey === 'engine.level') return a.action === 'boss-slain-unsealed' ? '首领已被击败，楼层封锁解除。' : a.action === 'slice-complete' ? '下水道实验切片已完成。' : a.action === 'victory' ? '你带着 Yendor 护符结束了远征。' : messageOr('scenes.gamescene.descend', [Number(a.depth ?? 1)], `你进入了第 ${a.depth ?? '?'} 层。`)
+  if (entry.messageKey === 'engine.level') return a.action === 'boss-slain-unsealed' ? '首领已被击败，楼层封锁解除。' : a.action === 'slice-complete' ? '你结束了这次探索。' : a.action === 'victory' ? '你带着 Yendor 护符结束了远征。' : messageOr('scenes.gamescene.descend', [Number(a.depth ?? 1)], `你进入了第 ${a.depth ?? '?'} 层。`)
   if (entry.messageKey === 'engine.item') {
     if (a.action === 'eat') return `你吃掉了${itemLabel(a.typeId)}。`
     if (a.action === 'drink') return `你喝下了${itemLabel(a.typeId, a.identified !== false)}。`

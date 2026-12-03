@@ -236,3 +236,49 @@
 .game-app .talk-page-button:hover:not(:disabled) { background: #5b5d54; }
 .game-app .talk-page-button:disabled { opacity: 0.45; cursor: default; }
 .game-app .talk-page-counter { color: #9a9686; font-size: 10px; font-variant-numeric: tabular-nums; }
+
+/* ---------------- WndTextInput ---------------- */
+.game-app .text-input-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #040b0bd0;
+  backdrop-filter: blur(4px);
+}
+.game-app .text-input-window {
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 14px;
+  background: #3e4039;
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  box-shadow: 0 22px 80px #000d;
+}
+.game-app .text-input-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-app .text-input-head h3 { margin: 0; color: #ffff44; font-size: 17px; line-height: 1.25; text-shadow: 1px 1px 0 #0009; }
+.game-app .text-input-close { min-width: 32px; min-height: 32px; padding: 0; font-size: 18px; line-height: 1; background: none; border: 0; box-shadow: none; }
+.game-app .text-input-field { display: grid; gap: 6px; color: #d8d2bd; font-size: 12px; }
+.game-app .text-input-field textarea {
+  min-height: 96px;
+  padding: 8px;
+  resize: vertical;
+  color: #eee7d0;
+  background: #161f1b;
+  border: 1px solid #6f7460;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.game-app .text-input-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: #a7ac97; font-size: 11px; }
+.game-app .text-input-actions { gap: 8px; }
+@media (max-width: 480px) {
+  .game-app .text-input-window { border-width: 8px; border-image-width: 8px; }
+}

@@ -27,6 +27,8 @@ import { IN_GAME_JOURNAL_TABS, type CatalogTab, type JournalTab } from './ui/gam
 import { journalPageRefForStoryId } from './game/journal-pages'
 import { JOURNAL_DOCUMENT_REGISTRY } from './game/journal-state'
 import TitleScene from './ui/game/TitleScene.vue'
+import { CUSTOM_NOTE_BODY_MAX } from './game/notes'
+import TextInputWindow from './ui/game/TextInputWindow.vue'
 import HeroSelectScene from './ui/game/HeroSelectScene.vue'
 import HeroInfoWindow from './ui/game/HeroInfoWindow.vue'
 import StartScene from './ui/game/StartScene.vue'
@@ -768,6 +770,8 @@ const storyRef = ref<InstanceType<typeof StoryWindow> | null>(null)
 /** `WelcomeScene` opens at most once per `APP_VERSION`; see welcome-content.ts. */
 const welcome = ref(pendingWelcome(APP_VERSION))
 const storyOpen = ref(false)
+/** `WndTextInput` for the item note that is being written. */
+const noteDraft = ref<{ itemId: string; title: string } | null>(null)
 function openStory(page: StoryPage){
  storyOpen.value=true;storyRef.value?.open(page)
  // `WndJournal`/`WndDocument` mark a viewed page READ.
@@ -783,7 +787,14 @@ let introLastDepth = 0
 function addJournalNote(note:{title:string;body:string;depth?:number}){dispatch({type:'note-add',title:note.title,body:note.body,depth:note.depth as Depth|undefined},false,true)}
 function addItemJournalNote(item:ItemState|undefined){
  if(!item||!canAct.value)return
- dispatch({type:'note-add',itemId:item.id,title:displayItem(item).name,body:''},false,true)
+ noteDraft.value={itemId:item.id,title:displayItem(item).name}
+}
+function confirmItemNote(body:string){
+ const draft=noteDraft.value
+ if(!draft)return
+ noteDraft.value=null
+ if(!canAct.value)return
+ dispatch({type:'note-add',itemId:draft.itemId,title:draft.title,body},false,true)
 }
 function editJournalNote(note:{id:number;title:string;body:string}){dispatch({type:'note-edit',noteId:note.id,title:note.title,body:note.body},false,true)}
 function removeJournalNote(note:{id:number}){dispatch({type:'note-remove',noteId:note.id},false,true)}
@@ -1329,6 +1340,7 @@ function key(e:KeyboardEvent){
 }
 function cancelSelection(){const r=request.value;if(!r||r.cancel==='forbidden')return;if(r.cancel==='confirm-consumption'&&!cancelConfirm.value){cancelConfirm.value=true;return}dispatch({type:'cancel',requestId:r.requestId});cancelConfirm.value=false}
 function close(){
+ if(noteDraft.value){noteDraft.value=null;return}
  if(panel.value==='victory')return
  if(panel.value==='challenges'){if(challengesRef.value?.back())return;panel.value='pause';return}
  if(panel.value==='hero-info'){if(heroInfoRef.value?.back())return;panel.value=null;return}
@@ -1346,7 +1358,7 @@ function close(){
  if(panel.value==='buff')buffInfo.value=null
  panel.value=null;restartConfirm.value=false;if(ended.value)outcomeDismissed.value=true;itemId.value=null
 }
-function returnToMenu(){stopWalk();clearTimeout(autosaveTimer);persistCurrentSlot();freezePlayClock();state.value=null;currentSlot.value=null;screen.value='title';panel.value=null;restartConfirm.value=false;selected.value=null;itemId.value=null;targetingItemId.value=null;targetingKind.value=null;actionMenu.value=false;inspectView.value=null;settingsOrigin.value=null;notice.value='';refreshSlots();nextTick(()=>{root.value?.focus();maybeShowVictoryCongrats()})}
+function returnToMenu(){stopWalk();clearTimeout(autosaveTimer);persistCurrentSlot();freezePlayClock();state.value=null;currentSlot.value=null;screen.value='title';panel.value=null;restartConfirm.value=false;noteDraft.value=null;selected.value=null;itemId.value=null;targetingItemId.value=null;targetingKind.value=null;actionMenu.value=false;inspectView.value=null;settingsOrigin.value=null;notice.value='';refreshSlots();nextTick(()=>{root.value?.focus();maybeShowVictoryCongrats()})}
 function selectItem(item:ItemState){const r=request.value;if(r?.kind==='item'||r?.kind==='trinity-form'){if(r.candidates.includes(item.id))dispatch({type:'select-item',requestId:r.requestId,itemId:item.id})}else itemId.value=item.id}
 function beginRatmogrify(){if(!canAct.value)return;targetingKind.value='ratmogrify';targetingItemId.value=null;panel.value=null;itemId.value=null}
 function beginHeroicLeap(){if(!canAct.value)return;targetingKind.value='heroic-leap';targetingItemId.value=null;panel.value=null;itemId.value=null}
@@ -2169,6 +2181,15 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <p v-else class="outcome-title">{{ ended === 'hero-dead' ? t('ending.dead') : ended === 'victory' ? t('ending.victory') : t('ending.slice') }}</p>
         <RunStatsPanel v-if="state" :state="state" :badges="runBadgeRecords" data-testid="run-outcome-stats" />
       </section>
+
+      <TextInputWindow
+        v-if="noteDraft"
+        :title="t('note.dialogTitle')"
+        :label="t('note.bodyLabel')"
+        :maxlength="CUSTOM_NOTE_BODY_MAX"
+        @confirm="confirmItemNote"
+        @cancel="noteDraft = null"
+      />
 
       <p v-if="error" data-testid="dialog-error" role="alert" class="warning callout">{{ error }}</p>
       <p v-if="storageError" data-testid="storage-error" role="alert" class="warning callout">{{ storageError }}</p>
