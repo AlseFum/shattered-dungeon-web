@@ -28,7 +28,6 @@ import { journalPageRefForStoryId } from './game/journal-pages'
 import { JOURNAL_DOCUMENT_REGISTRY } from './game/journal-state'
 import TitleScene from './ui/game/TitleScene.vue'
 import AboutScene from './ui/game/AboutScene.vue'
-import NewsScene from './ui/game/NewsScene.vue'
 import ChangesScene from './ui/game/ChangesScene.vue'
 import SupporterScene from './ui/game/SupporterScene.vue'
 import BlacksmithMenu, { type BlacksmithMenuState } from './ui/game/BlacksmithMenu.vue'
@@ -213,7 +212,7 @@ const panel = ref<'inventory'|'settings'|'developer'|'log'|'items'|'pause'|'chal
 /** Full-screen alchemy scene; the origin drives the close/back destination. */
 const alchemySceneOpen = ref(false)
 const alchemyOrigin = ref<'game'|'journal'>('game')
-const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'news'|'changes'|'about'|'supporters'>('title')
+const screen = ref<'title'|'hero'|'start'|'journal'|'rankings'|'changes'|'about'|'supporters'>('title')
 const rankingRows = ref<RankingRow[]>([])
 const journalTab = ref<JournalTab>('badges')
 /** `GameScene.flashForDocument`: a newly discovered page makes the journal button blink. */
@@ -494,7 +493,7 @@ onBeforeUnmount(() => clearTimeout(outcomeTimer))
  */
 const musicView = computed<MusicSceneView>(() => {
  const s = state.value
- if (!s) return { screen: screen.value === 'news' || screen.value === 'changes' || screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
+ if (!s) return { screen: screen.value === 'changes' || screen.value === 'about' || screen.value === 'supporters' ? 'title' : screen.value }
  const map = s.levels.find(level => level.id === s.currentLevelId)
  const bossMob = map
    ? s.mobs.find(mob => mob.active && mob.hp > 0 && mob.levelId === map.id && isMusicBossType(mob.typeId))
@@ -1953,19 +1952,14 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
     @journal="openJournal"
     @settings="openSettings(null)"
     @rankings="openRankings"
-    @news="screen = 'news'"
     @changes="screen = 'changes'"
     @about="screen = 'about'"
     @support="screen = 'supporters'"
   />
 
-  <NewsScene
-    v-else-if="!state && screen === 'news'"
-    @back="screen = 'title'"
-  />
-
   <ChangesScene
     v-else-if="!state && screen === 'changes'"
+    :motion="motionMode !== 'off'"
     @back="screen = 'title'"
   />
 
@@ -2435,7 +2429,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
   />
   <ScenarioSelect v-if="scenarioOpen" @select="startScenario" @close="scenarioOpen = false" />
   <StoryWindow ref="storyRef" @close="storyOpen = false" />
-  <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" @changes="welcome = null; screen = 'changes'" />
+  <WelcomeWindow v-if="welcome" :version="APP_VERSION" :decision="welcome" @close="welcome = null" />
   <div v-if="badgeToast" class="badge-toast" data-testid="badge-toast" role="status">
     <span class="badge-toast-sprite" :style="badgeSpriteStyle(badgeToast.image!, 3)" aria-hidden="true"></span>
     <span class="badge-toast-copy">

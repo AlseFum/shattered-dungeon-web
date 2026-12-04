@@ -1,8 +1,8 @@
 /*
  * Upstream `WelcomeScene` greets the player with the game version and the
  * current "what's new" list on first launch and after an update. The Web port
- * has no changelog service, so it greets once per `APP_VERSION` and points at
- * the title screen's 改动 panel instead of inventing release notes.
+ * has no changelog service yet, so it greets once per `APP_VERSION` without
+ * inventing release notes or linking to an empty 改动 panel.
  */
 import { t } from './i18n'
 

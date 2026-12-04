@@ -227,7 +227,6 @@
 .game-app .welcome-body p { margin: 0; color: #ddd8c8; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
 .game-app .welcome-footer { display: flex; justify-content: flex-end; gap: 8px; }
 .game-app .welcome-footer button { min-height: 28px; padding: 2px 12px; border: 2px solid #000; border-radius: 0; background: #4e5048; color: #ddd8c8; font: inherit; font-size: 11px; }
-.game-app .welcome-changes { background: #2c2e29; color: #80ffff; }
 .game-app .welcome-footer button:hover { background: #5b5d54; }
 
 /* ---------- TalkPanel pager (multi-page NPC intros) ---------- */

@@ -5,14 +5,13 @@ import type { IconFrame } from './presentation'
  *
  * Composition follows the pinned upstream: full-screen TitleBackground,
  * portrait/landscape TITLE banner (interfaces/banners.png), TITLE_GLOW overlay,
- * two Fireball torches, then the upstream button order/rows:
- *   play + support, rankings/journal/news, settings/changes/about
- * in landscape, and the five portrait rows. Buttons use the pinned
+ * two Fireball torches, then the button order/rows:
+ *   play + support, rankings/journal/changes, settings/about
+ * in landscape, and five portrait rows. Buttons use the pinned
  * Chrome.GREY_BUTTON_TR slice and interfaces/icons.png crops.
  *
- * The web port has no ExitButton (no desktop process) and no News/Update
- * services; those destinations are explicit not-implemented panels in
- * GameApp. Play opens the temporary Web hero-select panel until
+ * The web port has no ExitButton (no desktop process) and the news feed is
+ * not wired. Play opens the temporary Web hero-select panel until
  * HeroSelectScene is ported.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -27,7 +26,6 @@ const emit = defineEmits<{
   support: []
   rankings: []
   journal: []
-  news: []
   changes: []
   settings: []
   about: []
@@ -38,7 +36,6 @@ const ICONS: Record<string, IconFrame> = {
   enter: { x: 0, y: 0, w: 16, h: 16 },
   gold: { x: 17, y: 0, w: 17, h: 16 },
   rankings: { x: 34, y: 0, w: 17, h: 16 },
-  news: { x: 68, y: 0, w: 16, h: 15 },
   changes: { x: 85, y: 0, w: 15, h: 15 },
   prefs: { x: 102, y: 0, w: 14, h: 14 },
   shpx: { x: 119, y: 0, w: 16, h: 16 },
@@ -52,9 +49,8 @@ const BUTTONS = computed(() => [
   { id: 'support', label: t('ui.menuSupport'), icon: 'gold', event: 'support' },
   { id: 'rankings', label: t('ui.menuRankings'), icon: 'rankings', event: 'rankings' },
   { id: 'journal', label: t('ui.menuJournal'), icon: 'journal', event: 'journal' },
-  { id: 'news', label: t('ui.menuNews'), icon: 'news', event: 'news' },
-  { id: 'settings', label: t('ui.menuSettings'), icon: 'prefs', event: 'settings' },
   { id: 'changes', label: t('ui.menuChanges'), icon: 'changes', event: 'changes' },
+  { id: 'settings', label: t('ui.menuSettings'), icon: 'prefs', event: 'settings' },
   { id: 'about', label: t('ui.menuAbout'), icon: 'shpx', event: 'about' },
 ] as const)
 
@@ -63,7 +59,6 @@ const emitAction: Record<string, () => void> = {
   support: () => emit('support'),
   rankings: () => emit('rankings'),
   journal: () => emit('journal'),
-  news: () => emit('news'),
   changes: () => emit('changes'),
   settings: () => emit('settings'),
   about: () => emit('about'),
@@ -154,8 +149,8 @@ const buttonsStyle = computed(() => ({
   width: `${layout.value.areaW}px`,
   top: `${layout.value.buttonsTop}px`,
   gridTemplateAreas: layout.value.landscape
-    ? '"play play play support support support" "rankings rankings journal journal news news" "settings settings changes changes about about"'
-    : '"play play" "support support" "rankings journal" "news changes" "settings about"',
+    ? '"play play play support support support" "rankings rankings journal journal changes changes" "settings settings settings about about about"'
+    : '"play play" "support support" "rankings journal" "changes settings" "about about"',
   gridAutoRows: `${layout.value.buttonHeight}px`,
 }))
 

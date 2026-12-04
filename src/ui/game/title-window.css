@@ -1,5 +1,5 @@
 /*
- * Shared frame for full-screen title sub-pages (news, changes, rankings).
+ * Shared frame for full-screen title sub-pages (changes, rankings).
  *
  * Mirrors JournalScene: title backdrop + vignette, centered title, Exit button
  * in the top-right, and one WndTabbed body using the tab-set nine-patch. The
