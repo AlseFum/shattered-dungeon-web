@@ -682,7 +682,8 @@ const SUBCLASS_SUMMARIES: Record<string,string> = {
  champion:t('subclass.champion.summary'), monk:t('subclass.monk.summary'),
  priest:t('subclass.priest.summary'), paladin:t('subclass.paladin.summary'),
 }
-const pickup = computed(()=>map.value?.heaps.find(h=>h.cell===state.value?.hero.pos)?.itemIds[0])
+const pickupHeap = computed(()=>map.value?.heaps.find(h=>h.cell===state.value?.hero.pos))
+const pickup = computed(()=>pickupHeap.value?.itemIds[0])
 const upStairs = computed(()=>map.value?.transitions.find(t=>(t.kind==='entrance'||(t.type==='branch-entrance'&&map.value?.typeId==='level:mining'))&&t.cells.includes(state.value?.hero.pos??-1)))
 const gold = computed(()=>state.value?.gold ?? 0)
 const shopkeeper = computed(()=>state.value?.mobs.find(mob=>mob.active&&mob.hp>0&&mob.typeId==='mob:shopkeeper'&&mob.levelId===state.value?.currentLevelId)??null)
@@ -1480,7 +1481,15 @@ function activate(cell:number){
  if(targetingItemId.value&&targetingKind.value){recordQuickslotTarget(cell);const itemId=targetingItemId.value,kind=targetingKind.value;targetingItemId.value=null;targetingKind.value=null;stopWalk();dispatch({type:kind as Exclude<typeof kind,ComboTargetingKind>,itemId,cell});return}
  if(panel.value||request.value||!canAct.value)return
  stopWalk()
- if(cell===state.value?.hero.pos)return
+ if(cell===state.value?.hero.pos){
+  // `Hero.actMove` -> `HeroAction.PickUp` with `cell == pos`: tapping the cell
+  // the hero already stands on picks up its top item. This is the map-tap route
+  // that still works when a visible hostile suppresses auto-pickup. Chests keep
+  // their own open flow.
+  const heap=pickupHeap.value
+  if(heap?.type==='heap'&&heap.itemIds[0])dispatch({type:'pickup',itemId:heap.itemIds[0]})
+  return
+ }
  const actor=scene.value?.actors.find(a=>a.cell===cell)
  if(actor){dispatch({type:'attack',targetId:actor.id});return}
  walkTarget.value=cell
