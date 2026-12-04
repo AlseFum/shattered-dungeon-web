@@ -68,10 +68,6 @@ const blastWaves = new BlastWaveEffects()
 const floating = new FloatingTextEffects()
 const missiles = new MissileEffects()
 let raf = 0, animationOn = false, animStart = 0, lastFrameKey = '', motionQuery: MediaQueryList | undefined
-let heapDropUntil = 0
-const heapDropStart = new Map<string, number>()
-let heapKeys = new Set<string>()
-let heapInitialized = false
 function recenter() { follow = true; draw() }
 /** Bounds of explored/visible tiles, so the initial camera frames actual content. */
 function knownBounds(scene: GameSceneVM) {
@@ -85,35 +81,6 @@ function knownBounds(scene: GameSceneVM) {
 }
 function fitToContent() { needsFit = true; follow = true; draw() }
 function spriteSheet(actor: SceneActor) { return actor.sprite === 'other' ? undefined : SPRITE_SHEETS[actor.sprite] }
-function heapKey(heap: GameSceneVM['heaps'][number]): string {
- return heap.itemId ? `${heap.cell}:${heap.type}:${heap.itemId}` : `${heap.cell}:${heap.type}:${heap.icon?.url ?? ''}:${heap.icon?.sx ?? -1}:${heap.icon?.sy ?? -1}`
-}
-/** ItemSprite.drop(): 0.4s arc; new heap sprites start with an upward hop. */
-function syncHeapDrops(scene: GameSceneVM | null, now: number): void {
- if (!scene) return
- const next = new Set<string>()
- for (const heap of scene?.heaps ?? []) next.add(heapKey(heap))
- // First sight of a level seeds identities without replaying the drop arc.
- // Later keys are new drops; keys are not deleted when a heap leaves FOV, so
- // re-entering the field of view must not replay ItemSprite.drop().
- if (!heapInitialized) {
-  heapKeys = next
-  heapInitialized = true
-  return
- }
- for (const key of next) {
-  if (!heapKeys.has(key)) { heapDropStart.set(key, now); heapDropUntil = Math.max(heapDropUntil, now + 400) }
- }
- heapKeys = new Set([...heapKeys, ...next])
-}
-function heapDropOffset(heap: GameSceneVM['heaps'][number], now: number, scale: number): number {
- const start = heapDropStart.get(heapKey(heap))
- if (start === undefined) return 0
- const t = (now - start) / 1000
- if (t < 0 || t >= 0.4) return 0
- return (-100 * t + 250 * t * t) * scale
-}
-function hasHeapDrop(now: number): boolean { return now < heapDropUntil }
 function hasHeapGlow(scene: GameSceneVM | null): boolean { return !!scene?.heaps.some(heap => !!heap.glow) }
 function idleFrame(sheet: SpriteSheet, now: number) {
  if (!animationOn || sheet.idle.length < 2) return sheet.idle[0] ?? 0
@@ -158,7 +125,7 @@ function missileIcon(scene: GameSceneVM | null | undefined, key: string) {
 }
 function startAnimation() {
  stopAnimation()
- if (!motionAllowed() || (!hasIdleAnimation(props.scene) && !hasBlobAnimation(props.scene) && !hasAmbientParticles(props.scene) && !hasHeapDrop(performance.now()) && !hasHeapGlow(props.scene) && !motion.active(performance.now()) && !sprites.active(performance.now()) && !effects.active(performance.now()) && !alerts.active(performance.now()) && !combat.active(performance.now()) && !bursts.active(performance.now()) && !blastWaves.active(performance.now()) && !lightning.active(performance.now()) && !missiles.active(performance.now()) && !floating.active(performance.now()) && !screenFlash.active(performance.now()) && !screenShake.active(performance.now()))) return
+ if (!motionAllowed() || (!hasIdleAnimation(props.scene) && !hasBlobAnimation(props.scene) && !hasAmbientParticles(props.scene) && !hasHeapGlow(props.scene) && !motion.active(performance.now()) && !sprites.active(performance.now()) && !effects.active(performance.now()) && !alerts.active(performance.now()) && !combat.active(performance.now()) && !bursts.active(performance.now()) && !blastWaves.active(performance.now()) && !lightning.active(performance.now()) && !missiles.active(performance.now()) && !floating.active(performance.now()) && !screenFlash.active(performance.now()) && !screenShake.active(performance.now()))) return
  animationOn = true; lastFrameKey = ''
  raf = window.requestAnimationFrame(tick)
 }
@@ -300,6 +267,8 @@ function paint(now: number) {
  // Map hazards and ambient level emitters are blobs above terrain, below heaps/actors.
  drawBlobHazards(ctx, scene, ox, oy, size, scale, animationOn ? now : 0, images[SPECKS_PATH])
  drawAmbientParticles(ctx, scene, ox, oy, size, scale, animationOn ? now : 0)
+ // Heaps render at their final cell immediately. Entering the field of view or
+ // spawning is not a thrown landing, so there is deliberately no drop hop.
  for (const heap of scene.heaps) {
   const x = ox+(heap.cell%scene.width)*size, y = oy+Math.floor(heap.cell/scene.width)*size
   const icon = heap.icon, iconAtlas = icon ? images[icon.url] : undefined
@@ -308,7 +277,7 @@ function paint(now: number) {
    // sprites shorter than 8px get extra raise so they stay visible.
    const iw = icon.sw*scale, ih = icon.sh*scale
    const raise = (5 + (icon.sh < 8 ? 8 - icon.sh : 0)) * scale
-   const iy = Math.round(y+size-ih-raise+heapDropOffset(heap, now, scale))
+   const iy = Math.round(y+size-ih-raise)
    if (heap.glow) {
     // ItemSprite.Glowing: additive pulse behind the world sprite.
     const cx = x+size*.5, cy = iy+ih*.5
@@ -552,12 +521,12 @@ onMounted(()=>{ observer=new ResizeObserver(draw);if(host.value)observer.observe
  document.fonts?.load('9px PixelDungeon').then(draw).catch(() => {})
  if (typeof window.matchMedia === 'function') { motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)'); motionQuery.addEventListener('change', onMotionChange) }
  document.addEventListener('visibilitychange', onMotionChange)
-  animStart = performance.now(); syncHeapDrops(props.scene, animStart); sprites.update(props.scene, props.events ?? [], animStart, motionAllowed()); motion.update(props.scene, animStart, motionAllowed()); effects.update(props.scene, props.events ?? [], animStart, motionAllowed()); deathRays.update(props.scene, props.events ?? [], animStart, motionAllowed()); lightning.update(props.scene, props.events ?? [], animStart, motionAllowed()); missiles.update(props.scene, props.events ?? [], animStart, motionAllowed(), key => missileIcon(props.scene, key)); alerts.update(props.scene, props.events ?? [], animStart, motionAllowed()); combat.update(props.scene, props.events ?? [], animStart, motionAllowed()); bursts.update(props.scene, props.events ?? [], animStart, motionAllowed()); blastWaves.update(props.scene, props.events ?? [], animStart, motionAllowed()); floating.update(props.scene, props.events ?? [], animStart, motionAllowed()); screenFlash.update(props.scene, props.events ?? [], animStart, motionAllowed()); screenShake.update(props.scene, props.events ?? [], animStart, motionAllowed()); draw(); startAnimation()
+  animStart = performance.now(); sprites.update(props.scene, props.events ?? [], animStart, motionAllowed()); motion.update(props.scene, animStart, motionAllowed()); effects.update(props.scene, props.events ?? [], animStart, motionAllowed()); deathRays.update(props.scene, props.events ?? [], animStart, motionAllowed()); lightning.update(props.scene, props.events ?? [], animStart, motionAllowed()); missiles.update(props.scene, props.events ?? [], animStart, motionAllowed(), key => missileIcon(props.scene, key)); alerts.update(props.scene, props.events ?? [], animStart, motionAllowed()); combat.update(props.scene, props.events ?? [], animStart, motionAllowed()); bursts.update(props.scene, props.events ?? [], animStart, motionAllowed()); blastWaves.update(props.scene, props.events ?? [], animStart, motionAllowed()); floating.update(props.scene, props.events ?? [], animStart, motionAllowed()); screenFlash.update(props.scene, props.events ?? [], animStart, motionAllowed()); screenShake.update(props.scene, props.events ?? [], animStart, motionAllowed()); draw(); startAnimation()
 })
 onBeforeUnmount(()=>{ clearLongPress(); stopAnimation(); motion.reset(); sprites.reset(); effects.reset(); deathRays.reset(); lightning.reset(); missiles.reset(); alerts.reset(); combat.reset(); bursts.reset(); floating.reset(); audio.reset(); screenFlash.reset(); screenShake.reset(); document.removeEventListener('visibilitychange', onMotionChange); observer?.disconnect();window.removeEventListener('resize',draw);window.removeEventListener('blur',resetPointer);motionQuery?.removeEventListener('change',onMotionChange) })
 watch(()=>[props.scene,props.selected,props.grid],()=>draw(),{flush:'post'})
-watch(()=>props.scene?.id,()=>{heapDropStart.clear();heapKeys=new Set();heapInitialized=false;heapDropUntil=0;follow=true;needsFit=true;screenFlash.reset();screenShake.reset();bursts.reset();missiles.reset();draw()},{flush:'post'})
-watch(()=>[props.scene,props.events] as const,([scene,events])=>{ audio.update(events ?? [], heroActorId(scene), typeIdLookup(scene)); syncHeapDrops(scene, performance.now()); sprites.update(scene, events ?? [], performance.now(), motionAllowed()); motion.update(scene, performance.now(), motionAllowed()); effects.update(scene, events ?? [], performance.now(), motionAllowed()); deathRays.update(scene, events ?? [], performance.now(), motionAllowed()); lightning.update(scene, events ?? [], performance.now(), motionAllowed()); missiles.update(scene, events ?? [], performance.now(), motionAllowed(), key => missileIcon(scene, key)); alerts.update(scene, events ?? [], performance.now(), motionAllowed()); combat.update(scene, events ?? [], performance.now(), motionAllowed()); bursts.update(scene, events ?? [], performance.now(), motionAllowed()); floating.update(scene, events ?? [], performance.now(), motionAllowed()); screenFlash.update(scene, events ?? [], performance.now(), motionAllowed()); screenShake.reset(); screenShake.update(scene, events ?? [], performance.now(), motionAllowed()); if(!scene){stopAnimation();draw()} else { startAnimation(); draw() } },{flush:'post'})
+watch(()=>props.scene?.id,()=>{follow=true;needsFit=true;screenFlash.reset();screenShake.reset();bursts.reset();missiles.reset();draw()},{flush:'post'})
+watch(()=>[props.scene,props.events] as const,([scene,events])=>{ audio.update(events ?? [], heroActorId(scene), typeIdLookup(scene)); sprites.update(scene, events ?? [], performance.now(), motionAllowed()); motion.update(scene, performance.now(), motionAllowed()); effects.update(scene, events ?? [], performance.now(), motionAllowed()); deathRays.update(scene, events ?? [], performance.now(), motionAllowed()); lightning.update(scene, events ?? [], performance.now(), motionAllowed()); missiles.update(scene, events ?? [], performance.now(), motionAllowed(), key => missileIcon(scene, key)); alerts.update(scene, events ?? [], performance.now(), motionAllowed()); combat.update(scene, events ?? [], performance.now(), motionAllowed()); bursts.update(scene, events ?? [], performance.now(), motionAllowed()); floating.update(scene, events ?? [], performance.now(), motionAllowed()); screenFlash.update(scene, events ?? [], performance.now(), motionAllowed()); screenShake.reset(); screenShake.update(scene, events ?? [], performance.now(), motionAllowed()); if(!scene){stopAnimation();draw()} else { startAnimation(); draw() } },{flush:'post'})
 watch(()=>props.motion,onMotionChange)
 defineExpose({recenter, fitToContent})
 </script>
