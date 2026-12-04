@@ -1,36 +1,30 @@
 <script setup lang="ts">
 /*
- * Presentation-only port of `scenes/SupporterScene` (SPD 57a4e06a).
- * Text comes from the upstream `scenes` bundle so it stays identical to the
- * Java game's localized copy; the Patreon link carries the same UTM tags.
+ * Project support screen.
+ *
+ * This intentionally does not reuse upstream `scenes/SupporterScene` copy or
+ * its Patreon link: this Web port is free, has no monetization, and must not
+ * present the original game's donation page as its own.
  */
 import { computed, onMounted, ref } from 'vue'
 import TitleBackdrop from './TitleBackdrop.vue'
-import { hasMessage, messageText } from './messages'
+import { t } from './i18n'
 
 const props = defineProps<{ motion: boolean }>()
 const emit = defineEmits<{ back: [] }>()
 const root = ref<HTMLElement | null>(null)
 onMounted(() => root.value?.focus())
 
-function text(key: string, fallback: string): string {
-  return hasMessage(key) ? messageText(key) : fallback
-}
+const PROJECT_URL = 'https://github.com/AlseFum/shattered-dungeon-web'
 
-const title = computed(() => text('scenes.supporterscene.title', '支持游戏开发'))
-const intro = computed(() => text(
-  'scenes.supporterscene.intro',
-  '我不希望破碎的像素地牢沾染任何广告或侵入性微交易要素。那些东西毁了不知多少免费游戏。相应地，我希望玩家们能对本游戏进行直接的支持！',
-))
-const patreon = computed(() => text(
-  'scenes.supporterscene.patreon_msg',
-  '如果您喜欢玩破碎的像素地牢并且想要帮助我持续地开发它，请考虑考虑在_Patreon_上支持我吧！',
-))
-const englishOnly = computed(() => text(
-  'scenes.supporterscene.patreon_english',
-  '(请注意：Patreon回报仅提供英文内容)',
-))
-const linkLabel = computed(() => text('scenes.supporterscene.supporter_link', '前往在Patreon上的主页。'))
+const title = computed(() => t('supporter.title'))
+const body = computed(() => [
+  marked(t('supporter.intro')),
+  marked(t('supporter.body')),
+  marked(t('supporter.note')),
+].join('\n\n'))
+const linkLabel = computed(() => t('supporter.action'))
+const closeLabel = computed(() => t('supporter.close'))
 
 /** `RenderedTextBlock` highlight markup plus hard line breaks. */
 function marked(source: string): string {
@@ -40,14 +34,8 @@ function marked(source: string): string {
     .replace(/_([^_]+)_/g, '<span class="em">$1</span>')
 }
 
-const body = computed(() => `${marked(intro.value)}\n\n${marked(patreon.value)}\n${marked(englishOnly.value)}\n\n- Evan`)
-
-function openPatreon(): void {
-  const url = 'https://www.patreon.com/ShatteredPixel'
-    + '?utm_source=shatteredpd'
-    + '&utm_medium=supporter_page'
-    + '&utm_campaign=ingame_link'
-  window.open(url, '_blank', 'noopener,noreferrer')
+function openProject(): void {
+  window.open(PROJECT_URL, '_blank', 'noopener,noreferrer')
 }
 
 void props
@@ -57,14 +45,14 @@ void props
   <section ref="root" comp-name="SupporterScene" class="title-scene supporter-scene" data-testid="supporter-scene" tabindex="-1" @keydown.esc="emit('back')">
     <TitleBackdrop :motion="motion" />
     <div class="supporter-layout">
-      <button type="button" class="supporter-exit" data-testid="supporter-back" aria-label="关闭" @click="emit('back')"><span class="pixel-ui-icon pixel-close" aria-hidden="true" /></button>
+      <button type="button" class="supporter-exit" data-testid="supporter-back" :aria-label="closeLabel" @click="emit('back')"><span class="pixel-ui-icon pixel-close" aria-hidden="true" /></button>
       <h1 class="supporter-title" data-testid="supporter-title">{{ title }}</h1>
       <div class="supporter-message" data-testid="supporter-message">
         <span class="supporter-icon" aria-hidden="true" />
         <p class="supporter-text" v-html="body" />
       </div>
-      <button type="button" class="supporter-link" data-testid="supporter-link" @click="openPatreon">
-        <span class="supporter-coin" aria-hidden="true" />
+      <button type="button" class="supporter-link" data-testid="supporter-link" @click="openProject">
+        <span class="supporter-star" aria-hidden="true">★</span>
         <span>{{ linkLabel }}</span>
       </button>
     </div>
@@ -109,11 +97,7 @@ void props
   text-shadow: 1px 1px 0 #000;
 }
 .supporter-link:hover { filter: brightness(1.2); }
-.supporter-coin {
-  width: 18px; height: 18px; image-rendering: pixelated;
-  background-image: url('/assets/interfaces/icons.png');
-  background-size: 768px 384px; background-position: -456px -21px;
-}
+.supporter-star { color: #ffff44; font-size: 13px; line-height: 1; }
 @media (max-width: 560px) {
   .supporter-title { font-size: 13px; }
   .supporter-message { max-height: 60vh; font-size: 8.5px; }

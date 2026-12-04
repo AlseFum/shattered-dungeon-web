@@ -4,7 +4,7 @@
  * screen / rankings / hero select (upstream TitleScene, RankingsScene,
  * HeroSelectScene). Text is the pinned windows_zh.properties bundle.
  *
- * The Web has no SupporterScene, so "赞助" opens the existing support notice.
+ * The Web support action opens the project support screen.
  * No gameplay command is dispatched.
  */
 import { onMounted, ref } from 'vue'
