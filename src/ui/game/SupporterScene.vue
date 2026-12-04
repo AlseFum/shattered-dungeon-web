@@ -99,7 +99,10 @@ void props
 .supporter-link:hover { filter: brightness(1.2); }
 .supporter-star { color: #ffff44; font-size: 13px; line-height: 1; }
 @media (max-width: 560px) {
-  .supporter-title { font-size: 13px; }
-  .supporter-message { max-height: 60vh; font-size: 8.5px; }
+  .supporter-title { font-size: 16px; }
+  .supporter-message { max-height: 64vh; padding: 14px 14px 20px; font-size: 11px; line-height: 1.7; }
+  .supporter-link { height: 48px; font-size: 11px; }
+  .supporter-star { font-size: 15px; }
+  .supporter-exit { top: 6px; right: 6px; width: 40px; height: 40px; min-height: 40px; }
 }
 </style>
