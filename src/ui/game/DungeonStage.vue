@@ -14,7 +14,7 @@ import { ScreenShake } from '../../renderer/game/screen-shake'
 import { AlertEffects } from '../../renderer/game/alert-effects'
 import { DeathRayEffects } from '../../renderer/game/death-ray'
 import { LightningArcs } from '../../renderer/game/lightning-arcs'
-import { MissileEffects } from '../../renderer/game/missile-effects'
+import { MissileEffects, collectMissiles, missileFlight } from '../../renderer/game/missile-effects'
 import { CombatEffects } from '../../renderer/game/combat-effects'
 import { ParticleBursts } from '../../renderer/game/particle-bursts'
 import { BlastWaveEffects } from '../../renderer/game/blast-wave-effects'
@@ -68,16 +68,33 @@ const blastWaves = new BlastWaveEffects()
 const floating = new FloatingTextEffects()
 const missiles = new MissileEffects()
 let raf = 0, animationOn = false, animStart = 0, lastFrameKey = '', motionQuery: MediaQueryList | undefined
-// A drop event, not a heap merely entering the FOV, drives the fall. Cells map
-// to the moment the event arrived; `seenDropIds` keeps old events from replaying.
+// A landing event, not a heap merely entering the FOV, drives the fall. Cells
+// map to when the item reaches the floor; `seenLandingIds` keeps old events
+// from replaying. A thrown item waits for its missile, so the heap is hidden
+// during the flight and only drops when the projectile actually arrives.
 const HEAP_DROP_MS = 320
 const heapDropStart = new Map<number, number>()
-const seenDropIds = new Set<string>()
+const seenLandingIds = new Set<string>()
 function startHeapDrops(events: readonly DomainEvent[], scene: GameSceneVM | null, now: number): void {
  for (const event of events) {
-  if (!scene || event.levelId !== scene.id || event.type !== 'item' || event.data.action !== 'drop' || event.data.visible !== true || event.to === null || seenDropIds.has(event.id)) continue
-  seenDropIds.add(event.id)
-  if (scene.heaps.some(heap => heap.cell === event.to)) heapDropStart.set(event.to, now)
+  if (!scene || event.levelId !== scene.id || event.type !== 'item' || event.to === null || seenLandingIds.has(event.id)) continue
+  const action = event.data.action
+  const drop = action === 'drop' && event.data.visible === true
+  const thrown = action === 'throw' && event.data.well !== true && event.data.stuck !== true
+  if (!drop && !thrown) continue
+  seenLandingIds.add(event.id)
+  // With motion off the heap stays at rest; remember the event so toggling the
+  // setting later does not replay old landings.
+  if (!motionAllowed() || !scene.heaps.some(heap => heap.cell === event.to)) continue
+  if (drop) { heapDropStart.set(event.to, now); continue }
+  const spawn = collectMissiles(event, scene)[0]
+  // A throw without a visible projectile has nothing to wait for.
+  if (!spawn || !missileIcon(scene, spawn.iconKey)) { heapDropStart.set(event.to, now); continue }
+  const flight = missileFlight(spawn.from, spawn.to, scene.width, {
+   angularSpeed: spawn.angularSpeed,
+   ...(spawn.angle === undefined ? {} : { angle: spawn.angle }),
+  })
+  heapDropStart.set(event.to, now + flight.durationMs)
  }
 }
 /** Fall from just above the tile; no upward hop, since the heap is landing. */
@@ -128,7 +145,7 @@ function animationKey(now: number) {
 function tick(now: number) {
  raf = window.requestAnimationFrame(tick)
  const key = animationKey(now)
- const moving = hasHeapDrop(now) || motion.active(now) || sprites.active(now) || effects.active(now) || alerts.active(now) || combat.active(now) || bursts.active(now) || blastWaves.active(now) || lightning.active(now) || floating.active(now) || screenFlash.active(now) || screenShake.active(now)
+ const moving = hasHeapDrop(now) || motion.active(now) || sprites.active(now) || effects.active(now) || alerts.active(now) || combat.active(now) || bursts.active(now) || blastWaves.active(now) || lightning.active(now) || missiles.active(now) || floating.active(now) || screenFlash.active(now) || screenShake.active(now)
  const blobs = hasBlobAnimation(props.scene)
   if (blobs || moving || key !== lastFrameKey) { lastFrameKey = moving || blobs ? '' : key; paint(now) }
 }
@@ -156,7 +173,9 @@ function startAnimation() {
  animationOn = true; lastFrameKey = ''
  raf = window.requestAnimationFrame(tick)
 }
-function onMotionChange() { sprites.reset(); sprites.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); motion.reset(); motion.update(props.scene, performance.now(), motionAllowed()); effects.reset(); effects.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); alerts.reset(); alerts.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); combat.reset(); combat.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); bursts.reset(); bursts.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); lightning.reset(); lightning.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); missiles.reset(); missiles.update(props.scene, props.events ?? [], performance.now(), motionAllowed(), key => missileIcon(props.scene, key)); floating.reset(); floating.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); screenFlash.reset(); screenFlash.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); screenShake.reset(); screenShake.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); startAnimation(); draw() }
+function onMotionChange() {
+ if (!motionAllowed()) heapDropStart.clear()
+ sprites.reset(); sprites.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); motion.reset(); motion.update(props.scene, performance.now(), motionAllowed()); effects.reset(); effects.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); alerts.reset(); alerts.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); combat.reset(); combat.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); bursts.reset(); bursts.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); lightning.reset(); lightning.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); missiles.reset(); missiles.update(props.scene, props.events ?? [], performance.now(), motionAllowed(), key => missileIcon(props.scene, key)); floating.reset(); floating.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); screenFlash.reset(); screenFlash.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); screenShake.reset(); screenShake.update(props.scene, props.events ?? [], performance.now(), motionAllowed()); startAnimation(); draw() }
 function draw() { paint(performance.now()) }
 function paint(now: number) {
  const el = canvas.value, container = host.value, scene = props.scene
@@ -294,9 +313,13 @@ function paint(now: number) {
  // Map hazards and ambient level emitters are blobs above terrain, below heaps/actors.
  drawBlobHazards(ctx, scene, ox, oy, size, scale, animationOn ? now : 0, images[SPECKS_PATH])
  drawAmbientParticles(ctx, scene, ox, oy, size, scale, animationOn ? now : 0)
- // Heaps entering the field of view stay at rest; only an item-drop event
+ // Heaps entering the field of view stay at rest; only a landing event
  // above applies the falling offset.
  for (const heap of scene.heaps) {
+  const dropStart = heapDropStart.get(heap.cell)
+  // A thrown heap exists in the engine state as soon as the turn resolves, but
+  // the projectile is still crossing the room. Hide it until the missile lands.
+  if (dropStart !== undefined && now < dropStart) continue
   const x = ox+(heap.cell%scene.width)*size, y = oy+Math.floor(heap.cell/scene.width)*size
   const icon = heap.icon, iconAtlas = icon ? images[icon.url] : undefined
   if (icon && iconAtlas) {
