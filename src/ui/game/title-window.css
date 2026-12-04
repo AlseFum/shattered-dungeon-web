@@ -1,0 +1,114 @@
+/*
+ * Shared frame for full-screen title sub-pages (news, changes, rankings).
+ *
+ * Mirrors JournalScene: title backdrop + vignette, centered title, Exit button
+ * in the top-right, and one WndTabbed body using the tab-set nine-patch. The
+ * page-specific styles only lay out their own content inside the body.
+ */
+.game-app .title-window-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0f14;
+  color: #eee5d2;
+  font-family: var(--pixel-font);
+  animation: title-window-fade .3s linear;
+}
+.game-app .title-window-scene > .title-backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.game-app .title-window-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #05080722, #05080766 65%, #05080788);
+  pointer-events: none;
+}
+.game-app .title-window-header {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 96px);
+  pointer-events: none;
+}
+.game-app .title-window-header h1 {
+  margin: 0;
+  color: #ffff44;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000a;
+}
+.game-app .title-window-icon {
+  display: block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.game-app .title-window-exit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .title-window-exit:hover { filter: brightness(1.18); background: transparent; }
+.game-app .title-window-exit:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .title-window-exit .pixel-ui-icon { width: 30px; height: 22px; }
+.game-app .title-window-panel {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  bottom: 52px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: min(900px, calc(100vw - 32px));
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 12px solid transparent;
+  /* WndTabbed body: Chrome.TAB_SET (chrome.png 64,0,20,20), slice 6. */
+  border-image: url('/assets/interfaces/derived/tab-set.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  box-shadow: 0 18px 60px #000a;
+  color: #e8e0c8;
+}
+@keyframes title-window-fade { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .game-app .title-window-scene { animation: none; }
+}
+@media (max-width: 640px) {
+  .game-app .title-window-header { top: 8px; max-width: calc(100vw - 84px); }
+  .game-app .title-window-header h1 { font-size: 20px; }
+  .game-app .title-window-exit { top: 4px; right: 4px; }
+  .game-app .title-window-panel {
+    top: 48px;
+    bottom: 46px;
+    width: calc(100vw - 12px);
+    max-height: calc(100vh - 94px);
+    padding: 8px;
+  }
+}

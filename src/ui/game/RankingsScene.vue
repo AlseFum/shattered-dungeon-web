@@ -31,6 +31,14 @@ const emit = defineEmits<{ back: []; clear: [] }>()
 const dailiesOpen = ref(props.autoDailies)
 const latestOpen = ref(false)
 const calendarIcon = interfaceIcon('calendar')
+/** Title icon: Icons.RANKINGS from interfaces/icons.png, sampled at 1.5x. */
+const titleIconStyle = {
+  width: '25.5px',
+  height: '24px',
+  backgroundImage: `url(${import.meta.env.BASE_URL}assets/interfaces/icons.png)`,
+  backgroundSize: '384px 192px',
+  backgroundPosition: '-51px 0',
+}
 /** `WndRanking` detail for the row the player activated; null closes the window. */
 const detail = ref<RankingRow | null>(null)
 function heroName(row: RankingRow): string { return rankingHeroName(row.record.heroClass) }
@@ -40,17 +48,20 @@ const dailyRows = computed(() => [...props.daily.history].reverse())
 </script>
 
 <template>
-  <section comp-name="RankingsScene" class="rankings-scene" data-testid="rankings-scene">
+  <section comp-name="RankingsScene" class="title-scene title-window-scene rankings-scene" data-testid="rankings-scene">
     <TitleBackdrop :motion="motion" />
-    <div class="rankings-shade" aria-hidden="true" />
-    <header class="rankings-header">
-      <button v-if="daily.latestDaily" type="button" class="rankings-calendar" data-testid="rankings-dailies" :aria-label="t('rankings.dailiesAria')" @click="dailiesOpen = !dailiesOpen"><WindowIcon :icon="calendarIcon" :scale="1.5" /></button>
+    <div class="title-window-shade" aria-hidden="true" />
+    <header class="title-window-header rankings-heading">
+      <span class="title-window-icon rankings-title-icon" :style="titleIconStyle" aria-hidden="true"></span>
       <h1 data-testid="rankings-title">{{ t('rankings.title') }}</h1>
-      <button type="button" class="rankings-exit" data-testid="rankings-back" :aria-label="t('rankings.back')" @click="emit('back')"><span class="pixel-ui-icon pixel-exit" aria-hidden="true"></span></button>
     </header>
-    <div class="rankings-panel">
+    <button type="button" class="title-window-exit rankings-exit" data-testid="rankings-back" :aria-label="t('rankings.back')" @click="emit('back')"><span class="pixel-ui-icon pixel-close" aria-hidden="true"></span></button>
+    <div class="title-window-panel rankings-panel">
+      <div v-if="daily.latestDaily || rows.length" class="rankings-toolbar">
+        <button v-if="daily.latestDaily" type="button" class="rankings-calendar" data-testid="rankings-dailies" :aria-label="t('rankings.dailiesAria')" @click="dailiesOpen = !dailiesOpen"><WindowIcon :icon="calendarIcon" :scale="1.5" /></button>
+        <button v-if="rows.length" type="button" class="rankings-clear" data-testid="rankings-clear" @click="emit('clear')">{{ t('rankings.clear') }}</button>
+      </div>
       <p class="rankings-note">{{ t('rankings.note') }}</p>
-      <div v-if="rows.length" class="rankings-actions"><button type="button" data-testid="rankings-clear" @click="emit('clear')">{{ t('rankings.clear') }}</button></div>
       <div v-if="rows.length" class="rankings-table" role="table" :aria-label="t('rankings.tableAria')">
         <div class="rankings-row rankings-head" role="row"><span>#</span><span>{{ t('rankings.hero') }}</span><span>{{ t('rankings.reached') }}</span><span>{{ t('rankings.score') }}</span><span>{{ t('rankings.result') }}</span></div>
         <div
