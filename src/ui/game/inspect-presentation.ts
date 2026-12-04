@@ -17,8 +17,9 @@ import type {
   MobState,
   WorldState,
 } from '../../game/contracts'
-import { HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, MOB_DEFINITIONS_BY_ID, type ItemDefinition } from '../../game/content'
+import { ITEM_DEFINITIONS_BY_ID, MOB_DEFINITIONS_BY_ID, type ItemDefinition } from '../../game/content'
 import { Terrain } from '../../game/terrain'
+import { heroClassName } from './i18n'
 import {
   SPRITE_SHEETS,
   spriteFrameRect,
@@ -369,7 +370,7 @@ function heroObject(state: WorldState): InspectObject {
   return {
     id: `hero:${hero.id}`,
     kind: 'hero',
-    title: `${HERO_CLASS_NAMES[hero.heroClass]} Lv.${hero.level}`,
+    title: `${heroClassName(hero.heroClass)} Lv.${hero.level}`,
     category: '英雄',
     description: '这是你。',
     icon: { kind: 'hero', heroClass: hero.heroClass },

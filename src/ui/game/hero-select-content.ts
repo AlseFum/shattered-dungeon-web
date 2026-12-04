@@ -10,6 +10,8 @@
 import type { HeroClass } from '../../game/contracts'
 import { CHALLENGE_DEFINITIONS, CHALLENGE_NAME_IDS, type ChallengeNameId } from '../../game/challenges'
 import { parseDungeonSeed } from '../../game/seed-code'
+import { hasMessage, messageRawText, messageText } from './messages'
+import { heroClassName, t, type UiKey } from './i18n'
 
 export const HERO_SELECT_ORDER: readonly HeroClass[] = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric']
 
@@ -19,7 +21,7 @@ export interface HeroSelectInfo {
   readonly kit: string
 }
 
-export const HERO_SELECT_INFO: Readonly<Record<HeroClass, HeroSelectInfo>> = {
+const HERO_SELECT_FALLBACK: Readonly<Record<HeroClass, HeroSelectInfo>> = {
   warrior: {
     name: '战士',
     shortDesc: '战士用他的_破损纹章_生成护盾以额外减免伤害。纹章可以在护甲之间转移，并且可以_携带一级升级_。',
@@ -50,6 +52,17 @@ export const HERO_SELECT_INFO: Readonly<Record<HeroClass, HeroSelectInfo>> = {
     shortDesc: '牧师是一名使用其独特的_神圣法典_引导神圣魔法的神圣施法者。其能通过天赋_学习并升级法术_。',
     kit: '权杖 · 圣典',
   },
+}
+
+/** Resolve at call time so the hero-select scene follows a locale switch. */
+export function heroSelectInfo(heroClass: HeroClass, label?: string): HeroSelectInfo {
+  const fallback = HERO_SELECT_FALLBACK[heroClass]
+  const descriptionKey = `actors.hero.heroclass.${heroClass}_desc_short`
+  return {
+    name: label ?? heroClassName(heroClass),
+    shortDesc: hasMessage(descriptionKey) ? messageRawText(descriptionKey) : fallback.shortDesc,
+    kit: t(`heroSelect.kit.${heroClass}` as UiKey),
+  }
 }
 
 export function heroSplashPath(heroClass: HeroClass): string {
@@ -86,11 +99,16 @@ export const CHALLENGE_SELECT_ROWS = CHALLENGE_NAME_IDS.map(nameId => {
   const definition = CHALLENGE_DEFINITIONS.find(entry => entry.nameId === nameId)!
   return Object.freeze({
     nameId,
-    name: CHALLENGE_SELECT_NAMES[nameId],
     bit: definition.bit,
     implemented: IMPLEMENTED_CHALLENGE_IDS.has(nameId),
   })
 })
+
+/** Upstream `challenges.<name>` text, with the Web fallback before load. */
+export function challengeSelectName(nameId: ChallengeNameId): string {
+  const key = `challenges.${nameId}`
+  return hasMessage(key) ? messageText(key) : CHALLENGE_SELECT_NAMES[nameId]
+}
 
 /** New-game seed when no custom seed is set. Java long decimal, browser CSPRNG. */
 export function randomDungeonSeed(): string {

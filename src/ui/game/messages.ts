@@ -20,6 +20,7 @@
  * This is presentation infrastructure only. It does not implement game rules
  * and never changes authoritative world state.
  */
+import { shallowRef } from 'vue'
 import { ITEM_DEFINITIONS_BY_ID } from '../../game/content'
 
 /** `Messages.prop_files` (Messages.java L66-L76), in upstream order. */
@@ -715,7 +716,7 @@ export function resolveMessageKey(
   options: MessageVariantOptions = {},
   catalog?: MessageCatalog,
 ): ResolvedMessageKey {
-  const lookup = catalog ?? activeCatalog
+  const lookup = catalog ?? activeCatalog.value
   const alias = MESSAGE_KEY_ALIASES[key]
   const bases = alias === undefined ? [key] : [key, alias]
   for (const base of bases) {
@@ -845,32 +846,60 @@ export interface LoadMessagesOptions {
   readonly baseUrl?: string
   readonly fetchImpl?: typeof fetch
   readonly onFileError?: (bundle: MessageBundle, error: unknown) => void
+  /** Set false when the caller needs to reject a stale out-of-order load. */
+  readonly activate?: boolean
 }
 
-let activeCatalog: MessageCatalog = createMessageCatalog(new Map())
+/** Reactive so content rendered through the helpers below refreshes on a switch. */
+const activeCatalog = shallowRef<MessageCatalog>(createMessageCatalog(new Map()))
 
 export function getActiveMessageCatalog(): MessageCatalog {
-  return activeCatalog
+  return activeCatalog.value
 }
 
 export function setActiveMessageCatalog(catalog: MessageCatalog): void {
-  activeCatalog = catalog
+  activeCatalog.value = catalog
 }
 
 export function resetActiveMessageCatalog(): void {
-  activeCatalog = createMessageCatalog(new Map())
+  activeCatalog.value = createMessageCatalog(new Map())
 }
 
-let loadPromise: Promise<MessageCatalog> | null = null
+const catalogCache = new Map<string, MessageCatalog>()
+const loadPromises = new Map<string, Promise<MessageCatalog>>()
 
 /**
- * Fetch and parse the nine zh bundles once. Failures are logged and skipped:
- * callers still get a catalog (with missing keys visible as their keys), and
- * the existing presentation fallbacks keep working before/without the load.
+ * Fetch and parse the nine bundles for one locale. Results are cached per
+ * locale; failures are logged and skipped, so callers still get a catalog
+ * (missing keys render as their keys) and the UI fallbacks keep working.
  */
-export function loadZhMessages(options: LoadMessagesOptions = {}): Promise<MessageCatalog> {
-  if (loadPromise) return loadPromise
+export function loadMessages(options: LoadMessagesOptions = {}): Promise<MessageCatalog> {
   const locale = options.locale ?? DEFAULT_MESSAGE_LOCALE
+  const cacheable = options.fetchImpl === undefined && options.baseUrl === undefined
+  if (cacheable) {
+    const cached = catalogCache.get(locale)
+    if (cached) return Promise.resolve(cached)
+    const pending = loadPromises.get(locale)
+    if (pending) return pending
+  }
+  const request = loadMessagesUncached(locale, options, cacheable)
+  if (cacheable) {
+    loadPromises.set(locale, request)
+    void request.finally(() => loadPromises.delete(locale))
+  }
+  return request
+}
+
+/** Backwards-compatible alias for the original Simplified Chinese-only loader. */
+export function loadZhMessages(options: LoadMessagesOptions = {}): Promise<MessageCatalog> {
+  return loadMessages({ ...options, locale: options.locale ?? DEFAULT_MESSAGE_LOCALE })
+}
+
+function loadMessagesUncached(
+  locale: string,
+  options: LoadMessagesOptions,
+  cacheable: boolean,
+): Promise<MessageCatalog> {
   const envBase = (import.meta as ImportMeta & { readonly env?: { readonly BASE_URL?: string } }).env?.BASE_URL
   const baseUrl = options.baseUrl ?? envBase ?? './'
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined)
@@ -881,7 +910,7 @@ export function loadZhMessages(options: LoadMessagesOptions = {}): Promise<Messa
     return Promise.resolve(createMessageCatalog(values, { locale }))
   }
 
-  loadPromise = Promise.all(
+  const request = Promise.all(
     FETCHABLE_BUNDLES.map(async (bundle) => {
       const url = messageBundleUrl(bundle, baseUrl, locale)
       try {
@@ -896,10 +925,11 @@ export function loadZhMessages(options: LoadMessagesOptions = {}): Promise<Messa
     }),
   ).then(() => {
     const catalog = createMessageCatalog(values, { locale })
-    activeCatalog = catalog
+    if (cacheable) catalogCache.set(locale, catalog)
+    if (options.activate !== false) setActiveMessageCatalog(catalog)
     return catalog
   })
-  return loadPromise
+  return request
 }
 
 /* -------------------------------------------------------------------------- */
@@ -907,7 +937,7 @@ export function loadZhMessages(options: LoadMessagesOptions = {}): Promise<Messa
 /* -------------------------------------------------------------------------- */
 
 function activeResolution(key: string, options: MessageVariantOptions = {}): ResolvedMessageKey {
-  return resolveMessageKey(key, options, activeCatalog)
+  return resolveMessageKey(key, options, activeCatalog.value)
 }
 
 /** True when the key resolves directly, through an alias, or through a fallback. */
@@ -918,7 +948,7 @@ export function hasMessage(key: string, options: MessageVariantOptions = {}): bo
 export function rawMessage(key: string): string | undefined {
   const resolution = activeResolution(key)
   if (resolution.source === 'fallback' || resolution.source === 'missing') return undefined
-  return activeCatalog.raw(resolution.resolvedKey)
+  return activeCatalog.value.raw(resolution.resolvedKey)
 }
 
 /** Missing key renders as the key itself (and is recorded once). */
@@ -931,10 +961,10 @@ export function messageText(key: string, args?: MessageArgs, options?: MessageVa
   const resolution = activeResolution(key, options)
   if (resolution.source === 'fallback') return stripMessageMarkup(MESSAGE_FALLBACKS[key]!)
   if (resolution.source === 'missing') {
-    activeCatalog.raw(key)
+    activeCatalog.value.raw(key)
     return key
   }
-  return activeCatalog.text(resolution.resolvedKey, args)
+  return activeCatalog.value.text(resolution.resolvedKey, args)
 }
 
 /** HTML text: format + escape + `<em>` emphasis (falls back explicitly). */
@@ -942,10 +972,10 @@ export function messageHtml(key: string, args?: MessageArgs, options?: MessageVa
   const resolution = activeResolution(key, options)
   if (resolution.source === 'fallback') return messageMarkupToHtml(MESSAGE_FALLBACKS[key]!)
   if (resolution.source === 'missing') {
-    activeCatalog.raw(key)
+    activeCatalog.value.raw(key)
     return messageMarkupToHtml(key)
   }
-  return activeCatalog.html(resolution.resolvedKey, args)
+  return activeCatalog.value.html(resolution.resolvedKey, args)
 }
 
 /**
@@ -957,10 +987,10 @@ export function messageRawText(key: string, options?: MessageVariantOptions): st
   const resolution = activeResolution(key, options)
   if (resolution.source === 'fallback') return stripMessageMarkup(MESSAGE_FALLBACKS[key]!)
   if (resolution.source === 'missing') {
-    activeCatalog.raw(key)
+    activeCatalog.value.raw(key)
     return key
   }
-  return activeCatalog.textRaw(resolution.resolvedKey)
+  return activeCatalog.value.textRaw(resolution.resolvedKey)
 }
 
 /** Raw (never formatted) HTML with emphasis rendered as escaped `<em>`. */
@@ -968,10 +998,10 @@ export function messageRawHtml(key: string, options?: MessageVariantOptions): st
   const resolution = activeResolution(key, options)
   if (resolution.source === 'fallback') return messageMarkupToHtml(MESSAGE_FALLBACKS[key]!)
   if (resolution.source === 'missing') {
-    activeCatalog.raw(key)
+    activeCatalog.value.raw(key)
     return messageMarkupToHtml(key)
   }
-  return activeCatalog.htmlRaw(resolution.resolvedKey)
+  return activeCatalog.value.htmlRaw(resolution.resolvedKey)
 }
 
 export function messageResult(key: string, args?: MessageArgs, options?: MessageVariantOptions): MessageRenderResult {
@@ -981,17 +1011,17 @@ export function messageResult(key: string, args?: MessageArgs, options?: Message
   }
   if (resolution.source === 'missing') {
     // Record the requested key; `raw` already dedupes.
-    activeCatalog.raw(key)
+    activeCatalog.value.raw(key)
     return { text: key, status: 'missing', resolvedKey: key }
   }
-  const result = activeCatalog.result(resolution.resolvedKey, args)
+  const result = activeCatalog.value.result(resolution.resolvedKey, args)
   return { ...result, resolvedKey: resolution.resolvedKey }
 }
 
 /** Record a key that has no bundle entry without needing a raw lookup. */
 export function reportMissingMessageKey(key: string): void {
   // `raw` records through the catalog's own dedupe set.
-  activeCatalog.raw(key)
+  activeCatalog.value.raw(key)
 }
 
 /* -------------------------------------------------------------------------- */

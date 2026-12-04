@@ -3,9 +3,9 @@ import type { ContentDefinition, MapState, WorldState } from '../../game/contrac
 import type { MotionMode } from '../../adapters/settings-store'
 import DeveloperPane from './DeveloperPane.vue'
 import type { Intent } from './session'
-import { t } from './i18n'
+import { t, type UiLocale } from './i18n'
 
-type SettingsTab = 'prefs' | 'audio' | 'data' | 'camera' | 'controls' | 'developer'
+type SettingsTab = 'prefs' | 'audio' | 'data' | 'camera' | 'controls' | 'langs' | 'developer'
 
 const props = defineProps<{
   state: WorldState | null
@@ -20,6 +20,9 @@ const props = defineProps<{
   settingsNotice: string | null
   origin: 'pause' | null
   devCell: number
+  locale: string
+  locales: readonly UiLocale[]
+  languageError: string | null
   content?: readonly ContentDefinition[]
 }>()
 const tab = defineModel<SettingsTab>('tab', { required: true })
@@ -41,6 +44,7 @@ const emit = defineEmits<{
   report: []
   pick: [kind: 'teleport' | 'spawn']
   notice: [text: string]
+  locale: [code: string]
 }>()
 
 function onImport(event: Event): void {
@@ -59,6 +63,7 @@ function onImport(event: Event): void {
       <button type="button" class="settings-tab" :class="{ active: tab === 'data' }" data-testid="settings-tab-data" role="tab" :aria-selected="tab === 'data'" @click="tab = 'data'">{{ t('settings.data') }}</button>
       <button type="button" class="settings-tab" :class="{ active: tab === 'camera' }" data-testid="settings-tab-camera" role="tab" :aria-selected="tab === 'camera'" @click="tab = 'camera'">{{ t('settings.camera') }}</button>
       <button type="button" class="settings-tab" :class="{ active: tab === 'controls' }" data-testid="settings-tab-controls" role="tab" :aria-selected="tab === 'controls'" @click="tab = 'controls'">{{ t('settings.controls') }}</button>
+      <button type="button" class="settings-tab" :class="{ active: tab === 'langs' }" data-testid="settings-tab-langs" role="tab" :aria-selected="tab === 'langs'" @click="tab = 'langs'">{{ t('settings.language') }}</button>
       <button v-if="state?.developer.enabled" type="button" class="settings-tab" :class="{ active: tab === 'developer' }" data-testid="dev-toggle" role="tab" :aria-selected="tab === 'developer'" @click="devTab = 'overview'; tab = 'developer'">{{ t('settings.developer') }}</button>
     </nav>
 
@@ -129,6 +134,29 @@ function onImport(event: Event): void {
             <div><dt>{{ t('settings.log') }}</dt><dd><kbd>J</kbd></dd></div>
             <div><dt>{{ t('settings.map') }}</dt><dd>{{ t('settings.mapValue', { zoom: '±' }) }}</dd></div>
           </dl>
+        </div>
+      </template>
+
+      <template v-else-if="tab === 'langs'">
+        <div class="settings-section">
+          <h3>{{ t('settings.language') }}</h3>
+          <p class="muted">{{ t('settings.languageHelp') }}</p>
+          <p v-if="languageError" class="inline-notice" data-testid="settings-language-error">{{ languageError }}</p>
+          <div class="locale-list" role="list" :aria-label="t('settings.languageAria')">
+            <button
+              v-for="entry in locales"
+              :key="entry.code"
+              type="button"
+              class="locale-option"
+              :class="{ active: locale === entry.code }"
+              :aria-pressed="locale === entry.code"
+              :data-testid="`settings-locale-${entry.code}`"
+              @click="emit('locale', entry.code)"
+            >
+              <span class="locale-name">{{ entry.label }}</span>
+              <span v-if="locale === entry.code" class="locale-current">{{ t('settings.languageCurrent') }}</span>
+            </button>
+          </div>
         </div>
       </template>
 

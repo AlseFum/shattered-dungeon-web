@@ -24,7 +24,8 @@ import { activeChallenges, toggleChallenge, type ChallengeNameId } from '../../g
 import { dailyDateText, dailyLaunch, dailySeed } from '../../game/daily'
 import {
   CHALLENGE_SELECT_ROWS,
-  HERO_SELECT_INFO,
+  challengeSelectName,
+  heroSelectInfo,
   HERO_SELECT_ORDER,
   emphasisHtml,
   heroSplashPath,
@@ -84,10 +85,10 @@ const fastFade = ref(false)
 const viewport = ref({ w: typeof window === 'undefined' ? 1280 : window.innerWidth, h: typeof window === 'undefined' ? 800 : window.innerHeight })
 
 const landscape = computed(() => viewport.value.w > viewport.value.h)
-const selectedInfo = computed(() => (selected.value ? HERO_SELECT_INFO[selected.value] : null))
+const selectedInfo = computed(() => (selected.value ? heroSelectInfo(selected.value) : null))
 const startLabel = computed(() => {
   if (!selected.value) return ''
-  return landscape.value ? t('heroSelect.start') : HERO_SELECT_INFO[selected.value].name
+  return landscape.value ? t('heroSelect.start') : heroSelectInfo(selected.value).name
 })
 const splashStyle = computed(() => selected.value
   ? { backgroundImage: `url(${import.meta.env.BASE_URL}${heroSplashPath(selected.value)})` }
@@ -344,7 +345,7 @@ onBeforeUnmount(() => {
               class="hero-class"
               :class="{ selected: selected === cls }"
               :data-testid="`hero-class-${cls}`"
-              :aria-label="HERO_SELECT_INFO[cls].name"
+              :aria-label="heroSelectInfo(cls).name"
               :aria-pressed="selected === cls"
               @click="choose(cls)"
             >
@@ -396,7 +397,7 @@ onBeforeUnmount(() => {
               class="hero-class"
               :class="{ selected: selected === cls }"
               :data-testid="`hero-class-${cls}`"
-              :aria-label="HERO_SELECT_INFO[cls].name"
+              :aria-label="heroSelectInfo(cls).name"
               :aria-pressed="selected === cls"
               @click="choose(cls)"
             >
@@ -491,7 +492,7 @@ onBeforeUnmount(() => {
               :checked="(challengeDraft & row.bit) !== 0"
               @change="toggleDraftChallenge(row.nameId, ($event.target as HTMLInputElement).checked)"
             />
-            {{ row.name }}
+            {{ challengeSelectName(row.nameId) }}
             <small v-if="!row.implemented">{{ t('heroSelect.unimplemented') }}</small>
           </label>
           <p v-if="challengeDraft === 0" class="hero-dialog-muted">{{ t('heroSelect.noneEnabled') }}</p>

@@ -12,11 +12,10 @@ import TitleBackdrop from './TitleBackdrop.vue'
 import HeroAvatar from './HeroAvatar.vue'
 import ItemIcon from './ItemIcon.vue'
 import { experienceForLevel } from '../../game/combat'
-import { HERO_CLASS_NAMES } from '../../game/content'
 import type { HeroClass } from '../../game/contracts'
 import { formatPlayTime, lastPlayedText, slotChallengeCount, type GameSlotInfo, type SlotSort } from '../../adapters/game-slots'
 import { seedToCode } from '../../game/seed-code'
-import { t } from './i18n'
+import { heroClassName, t } from './i18n'
 
 const props = defineProps<{
   slots: readonly GameSlotInfo[]
@@ -142,12 +141,12 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
         class="start-slot"
         :data-testid="`start-slot-${slot.slot}`"
         :data-slot="slot.slot"
-        :aria-label="t('start.slotAria',{name:HERO_CLASS_NAMES[slot.heroClass],level:slot.level,depth:slot.depth,gold:slot.gold,time:formatPlayTime(slot.playTimeMs),challenge:slotChallengeCount(slot) > 0 ? t('start.challengeAria',{count:slotChallengeCount(slot)}) : '',seed:slot.customSeed ? t('start.seedAria',{seed:slot.customSeed}) : ''})"
+        :aria-label="t('start.slotAria',{name:heroClassName(slot.heroClass),level:slot.level,depth:slot.depth,gold:slot.gold,time:formatPlayTime(slot.playTimeMs),challenge:slotChallengeCount(slot) > 0 ? t('start.challengeAria',{count:slotChallengeCount(slot)}) : '',seed:slot.customSeed ? t('start.seedAria',{seed:slot.customSeed}) : ''})"
         @click="openSlot(slot)"
       >
         <HeroAvatar :hero-class="slot.heroClass" :scale="avatarScale" />
         <span class="start-slot-copy">
-          <strong>{{ HERO_CLASS_NAMES[slot.heroClass] }} Lv.{{ slot.level }}</strong>
+          <strong>{{ heroClassName(slot.heroClass) }} Lv.{{ slot.level }}</strong>
           <small class="start-slot-meta" data-testid="start-slot-meta">
             <span>{{ t('start.depth',{depth:slot.depth}) }}</span>
             <span data-testid="start-slot-gold">{{ t('start.gold',{gold:slot.gold}) }}</span>
@@ -186,7 +185,7 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
       <div class="start-dialog-card" role="dialog" aria-modal="true">
         <div class="start-detail-title">
           <HeroAvatar :hero-class="detail.heroClass" :scale="1.5" />
-          <h2 data-testid="start-detail-title">{{ t('start.detailTitle',{level:detail.level,name:HERO_CLASS_NAMES[detail.heroClass]}) }}</h2>
+          <h2 data-testid="start-detail-title">{{ t('start.detailTitle',{level:detail.level,name:heroClassName(detail.heroClass)}) }}</h2>
         </div>
         <div v-if="detailChallengeCount > 0" class="start-challenge-slot" data-testid="start-detail-challenges">
           <span class="start-scene-icon" :style="iconStyle('challenge', 1.2)" aria-hidden="true"></span>

@@ -21,13 +21,16 @@
  *   "soundVolume": integer 0..10,
  *   "motionMode": "auto" | "off",
  *   "grid": boolean,
- *   "lastDaily": integer >= 0
+ *   "lastDaily": integer >= 0,
+ *   "locale": "zh-CN" | "zh-Hant"
  * }
  *
  * Corrupt JSON, an unknown version or invalid individual fields fall back to
  * the defaults below instead of throwing. Invalid fields are repaired one by
  * one so a single bad slider does not discard every valid preference.
  */
+
+import { DEFAULT_UI_LOCALE, isSupportedUiLocale } from '../ui/game/i18n/locales'
 
 export const SETTINGS_STORAGE_KEY = 'shattered-dungeon-web:settings:v1'
 export const SETTINGS_VERSION = 1 as const
@@ -46,6 +49,8 @@ export interface WebGameSettings {
   readonly grid: boolean
   /** `SPDSettings.lastDaily()`: UTC midnight of the latest daily start, 0 when never. */
   readonly lastDaily: number
+  /** UI catalog code; the matching message bundles are loaded by `GameApp`. */
+  readonly locale: string
 }
 
 export interface SettingsStorageLike {
@@ -71,6 +76,7 @@ export const DEFAULT_GAME_SETTINGS: WebGameSettings = Object.freeze({
   motionMode: 'auto',
   grid: false,
   lastDaily: 0,
+  locale: DEFAULT_UI_LOCALE,
 })
 
 /** `SPDSettings.musicVol`/`SFXVol` bounds. */
@@ -124,6 +130,13 @@ function normalizeMotion(value: unknown, fallback: MotionMode): { value: MotionM
   return value === 'auto' || value === 'off' ? { value, repaired: false } : { value: fallback, repaired: true }
 }
 
+/** A missing locale predates this field; keep it quiet. Unknown values repair. */
+function normalizeLocale(value: unknown, fallback: string): { value: string; repaired: boolean } {
+  if (value === undefined) return { value: fallback, repaired: false }
+  if (typeof value === 'string' && isSupportedUiLocale(value)) return { value, repaired: false }
+  return { value: fallback, repaired: true }
+}
+
 /**
  * Validates an arbitrary decoded value against the versioned contract.
  * Unknown extra keys are ignored, matching a tolerant settings reader.
@@ -140,8 +153,10 @@ export function normalizeGameSettings(value: unknown): NormalizedSettings {
   const motionMode = normalizeMotion(value.motionMode, DEFAULT_GAME_SETTINGS.motionMode)
   const grid = normalizeBoolean(value.grid, DEFAULT_GAME_SETTINGS.grid)
   const lastDaily = normalizeLastDaily(value.lastDaily, DEFAULT_GAME_SETTINGS.lastDaily)
+  const locale = normalizeLocale(value.locale, DEFAULT_GAME_SETTINGS.locale)
   repaired = musicEnabled.repaired || musicVolume.repaired || soundEnabled.repaired
     || soundVolume.repaired || motionMode.repaired || grid.repaired || lastDaily.repaired
+    || locale.repaired
   return {
     repaired,
     settings: {
@@ -152,6 +167,7 @@ export function normalizeGameSettings(value: unknown): NormalizedSettings {
       motionMode: motionMode.value,
       grid: grid.value,
       lastDaily: lastDaily.value,
+      locale: locale.value,
     },
   }
 }

@@ -52,6 +52,27 @@
 .game-app .settings-section .check { margin: 10px 0; }
 .game-app .settings-section .muted { font-size: 11px; }
 
+.game-app .locale-list { display: grid; gap: 6px; margin-top: 10px; }
+.game-app .locale-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #565b4c;
+  border-radius: 0;
+  background: #1b1d18;
+  box-shadow: none;
+  color: #c9d3c6;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.game-app .locale-option:hover:not(:disabled) { filter: brightness(1.18); background: #24271f; }
+.game-app .locale-option.active { border-color: #c6b26b; color: #ffff44; background: #26281c; }
+.game-app .locale-current { color: #8fa095; font-size: 11px; letter-spacing: .04em; }
+
 /* AudioTab: OptionSlider labels/values in the same row as the range input. */
 .game-app .settings-slider { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 10px 0; color: #c9d3c6; font-size: 12px; }
 .game-app .settings-slider output { color: #ffe08a; font-variant-numeric: tabular-nums; }

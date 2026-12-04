@@ -4,8 +4,8 @@
  * gameplay content; starting one goes straight into the world (like loading a
  * save) without touching a game slot.
  */
-import { HERO_CLASS_NAMES } from '../../game/content'
 import { TEST_SCENARIOS, type TestScenarioId } from '../../game/test-scenarios'
+import { heroClassName } from './i18n'
 
 const emit = defineEmits<{ select: [id: TestScenarioId]; close: [] }>()
 
@@ -41,7 +41,7 @@ onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventLis
           <div class="scenario-copy">
             <h3>{{ scenario.name }}</h3>
             <p>{{ scenario.description }}</p>
-            <p class="scenario-meta">{{ dimensions(scenario.layout) }} · {{ HERO_CLASS_NAMES[scenario.heroClass] }} · {{ featureLabel(scenario) }}</p>
+            <p class="scenario-meta">{{ dimensions(scenario.layout) }} · {{ heroClassName(scenario.heroClass) }} · {{ featureLabel(scenario) }}</p>
           </div>
           <button type="button" class="scenario-start" :data-testid="`scenario-start-${scenario.id}`" @click="emit('select', scenario.id)">{{ t('ui.load') }}</button>
         </article>

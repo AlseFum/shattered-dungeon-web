@@ -10,6 +10,7 @@
 import type { WorldState } from '../../game/contracts'
 import { projectRankingFacts, type RankingFactGap, type RankingFactOptions } from '../../game/ranking-facts'
 import type { ScoreBreakdown } from '../../game/rankings'
+import { heroClassName } from './i18n'
 
 export interface RunSummaryStats {
   readonly heroClass: string
@@ -33,16 +34,12 @@ export interface RunSummary {
   readonly won: boolean
 }
 
-const HERO_CLASS_LABELS: Readonly<Record<string, string>> = Object.freeze({
-  warrior: '战士', duelist: '决斗家', mage: '法师', rogue: '盗贼', huntress: '女猎手', cleric: '牧师',
-})
-
 export function runSummary(state: WorldState, options: RankingFactOptions = {}): RunSummary {
   const facts = projectRankingFacts(state, options)
   const stats = state.statistics
   return {
     stats: {
-      heroClass: HERO_CLASS_LABELS[state.hero.heroClass] ?? state.hero.heroClass,
+      heroClass: heroClassName(state.hero.heroClass),
       level: state.hero.level,
       depth: stats?.deepestFloor ?? Math.max(...state.levels.map(level => level.depth)),
       turns: state.scheduler.now,

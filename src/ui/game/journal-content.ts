@@ -25,26 +25,32 @@ import { SUPPLEMENTAL_MOB_DEFINITIONS } from '../../game/supplemental-content'
 import { hasMessage, messageRawText } from './messages'
 import { trapInfo } from './trap-info'
 import { interfaceIcon, type WindowIconSpec } from './window-icons'
+import { t, type UiKey } from './i18n'
 
 export type JournalTab = 'notes' | 'badges' | 'catalog' | 'guide' | 'alchemy'
 export type CatalogTab = 'equipment' | 'consumables' | 'bestiary' | 'lore'
 
+function tabLabel(key: UiKey): string { return t(key) }
+
 export const JOURNAL_TABS: readonly { id: JournalTab; label: string }[] = Object.freeze([
-  { id: 'badges', label: '徽章' },
-  { id: 'catalog', label: '图鉴' },
-  { id: 'guide', label: '指南' },
-  { id: 'alchemy', label: '炼金' },
+  { id: 'badges', get label() { return tabLabel('journal.tab.badges') } },
+  { id: 'catalog', get label() { return tabLabel('journal.tab.catalog') } },
+  { id: 'guide', get label() { return tabLabel('journal.tab.guide') } },
+  { id: 'alchemy', get label() { return tabLabel('journal.tab.alchemy') } },
 ])
 
 /** In-game WndJournal includes the upstream NotesTab; title JournalScene has four. */
 export const IN_GAME_JOURNAL_TABS: readonly { id: JournalTab; label: string }[] = Object.freeze([
-  { id: 'notes', label: '笔记' },
+  { id: 'notes', get label() { return tabLabel('journal.tab.notes') } },
   ...JOURNAL_TABS,
 ])
 
 /** `Catalog`/`Bestiary` entity kind labels used by the journal detail card. */
 export const CATALOG_KIND_LABELS: Readonly<Record<CatalogEntry['kind'], string>> = Object.freeze({
-  item: '物品', mob: '生物', trap: '陷阱', plant: '植物',
+  get item() { return t('journal.kind.item') },
+  get mob() { return t('journal.kind.mob') },
+  get trap() { return t('journal.kind.trap') },
+  get plant() { return t('journal.kind.plant') },
 })
 
 export interface CatalogEntry {
@@ -56,10 +62,10 @@ export interface CatalogEntry {
 }
 
 export const CATALOG_TABS: readonly { id: CatalogTab; label: string }[] = Object.freeze([
-  { id: 'equipment', label: '装备' },
-  { id: 'consumables', label: '消耗品' },
-  { id: 'bestiary', label: '生物' },
-  { id: 'lore', label: '文献' },
+  { id: 'equipment', get label() { return tabLabel('journal.catalogTab.equipment') } },
+  { id: 'consumables', get label() { return tabLabel('journal.catalogTab.consumables') } },
+  { id: 'bestiary', get label() { return tabLabel('journal.catalogTab.bestiary') } },
+  { id: 'lore', get label() { return tabLabel('journal.catalogTab.lore') } },
 ])
 
 const EQUIPMENT_CATEGORIES = new Set(['weapon', 'armor', 'wand', 'artifact', 'ring', 'trinket'])
@@ -71,9 +77,9 @@ export interface CatalogSection {
   readonly entries: readonly CatalogEntry[]
 }
 
-const CATEGORY_LABELS: Record<ItemCategory, string> = {
-  weapon: '武器', armor: '护甲', food: '食物', potion: '药水', scroll: '卷轴',
-  bag: '容器', quest: '任务', key: '钥匙', wand: '法杖', artifact: '神器', ring: '戒指', bomb: '炸弹', runestone: '符文石', spell: '法术', trinket: '饰品', remains: '遗物', journal: '日志',
+/** Item category label from the active catalog; resolved per call. */
+function categoryLabel(category: ItemCategory): string {
+  return t(`category.${category}` as UiKey)
 }
 
 export function catalogSections(tab: CatalogTab = 'equipment'): CatalogSection[] {
@@ -85,12 +91,12 @@ export function catalogSections(tab: CatalogTab = 'equipment'): CatalogSection[]
     if (tab === 'consumables' && !CONSUMABLE_CATEGORIES.has(category)) continue
     if (tab === 'bestiary' || tab === 'lore') continue
     const list = byCategory.get(category) ?? []
-    list.push({ id: item.id, name: item.displayName, kind: 'item', category, categoryLabel: CATEGORY_LABELS[category] ?? category })
+    list.push({ id: item.id, name: item.displayName, kind: 'item', category, categoryLabel: categoryLabel(category) })
     byCategory.set(category, list)
   }
   const sections: CatalogSection[] = [...byCategory.entries()].map(([category, entries]) => ({
     category,
-    label: CATEGORY_LABELS[category as ItemCategory] ?? category,
+    label: categoryLabel(category as ItemCategory),
     entries: entries.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN')),
   }))
   if (tab !== 'bestiary') return sections

@@ -9,7 +9,7 @@ import { berserkerRageMax } from './game/subclass'
 import { monkEnergyCapOf } from './game/monk-energy'
 import { challengeMaskFromSystems } from './game/challenges'
 import { roseQuestCompletedFromMobs } from './game/rose-quest-state'
-import { BLANDFRUIT_SEED_POTIONS, CONTENT_DEFINITIONS, HERO_CLASS_NAMES, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
+import { BLANDFRUIT_SEED_POTIONS, CONTENT_DEFINITIONS, ITEM_DEFINITIONS_BY_ID, type ItemDefinition } from './game/content'
 import type { ContentDefinition, ContentId, Depth, EquipmentSlot, GameEngine, GameEngineModule, HeroClass, ItemState, WorldState } from './game/contracts'
 import DungeonStage from './ui/game/DungeonStage.vue'
 import SettingsPanel from './ui/game/SettingsPanel.vue'
@@ -78,8 +78,8 @@ import {
 import { clericBasicSpellViews, clericTier3SpellViews, clericAscendedSpellViews, holyTomeChargeView, type ClericBasicSpellId, type ClericTier3SpellId, type ClericAscendedSpellId } from './ui/game/cleric-spell-presentation'
 import { GameSession, type Intent } from './ui/game/session'
 import { affixDescription, affixName, confirmationLeadText, differences, itemName, itemPresentation, logText } from './ui/game/presentation'
-import { t } from './ui/game/i18n'
-import { hasMessage, loadZhMessages, messageText } from './ui/game/messages'
+import { activeUiLocale, heroClassName, messagesLocaleFor, setUiLocale, SUPPORTED_UI_LOCALES, t } from './ui/game/i18n'
+import { hasMessage, loadMessages, messageText, setActiveMessageCatalog } from './ui/game/messages'
 import { RESURRECT_REQUEST_PREFIX, RESURRECT_TITLE_KEY } from './game/ankh'
 import { AMULET_END_MESSAGE_KEY, AMULET_PICKUP_MESSAGE_KEY, AUGMENT_STONE_REQUEST_PREFIX, ENERGIZE_REQUEST_PREFIX } from './game/engine-constants'
 import { artifactActionCommand, artifactActionViews, artifactRequestPrompt, artifactRequestTitle, type ArtifactActionView } from './ui/game/artifact-actions'
@@ -115,6 +115,8 @@ import { playUiClick } from './renderer/game/ui-sounds'
 const props = defineProps<{ engineModule?: Pick<GameEngineModule, 'createGame' | 'restoreGame'>; content?: readonly ContentDefinition[] }>()
 /** Load before creating the audio adapter so a reload starts with the saved mix. */
 const initialSettings = loadGameSettings()
+// Pick the saved catalog before the first render; an unknown code falls back.
+if (!setUiLocale(initialSettings.settings.locale)) setUiLocale('zh-CN')
 // `Rankings.load()` raises the stored `lastDaily` to the newest daily-history
 // date; do the same before the hero-select gate reads it.
 const initialDailyHistory = loadDailyHistory()
@@ -122,6 +124,7 @@ const initialDailyDate = initialDailyHistory.history.reduce((latest, entry) => M
 const lastDaily = ref(Math.max(initialSettings.settings.lastDaily, initialDailyDate))
 const settingsNotice = ref<string|null>(initialSettings.error)
 const settingsError = ref<string|null>(null)
+const languageError = ref<string|null>(null)
 const soundEnabled = ref(initialSettings.settings.soundEnabled)
 const soundVolume = ref(initialSettings.settings.soundVolume)
 /** `SPDSettings.music` / `musicVol`: 0..10, volume = (value/10)^2 like upstream. */
@@ -151,6 +154,7 @@ function currentSettings(): WebGameSettings {
     motionMode: motionMode.value,
     grid: grid.value,
     lastDaily: lastDaily.value,
+    locale: activeUiLocale.value,
   }
 }
 function persistSettings(): void {
@@ -174,9 +178,31 @@ watch(musicEnabled,value=>{audio.setMusicEnabled(value);persistSettings()})
 watch(musicVolume,value=>{audio.setMusicVolume(volumeGain(value));persistSettings()})
 watch([motionMode,grid,lastDaily],persistSettings)
 const presentationEpoch = ref(0)
-// Load the pinned zh bundles once; logs re-render when the catalog arrives.
+// Load the pinned bundles for the active locale. `activate:false` plus the
+// request token makes a fast switch back to the previous language safe: an
+// older response never replaces the newer catalog.
 const messagesEpoch = ref(0)
-void loadZhMessages().then(()=>{messagesEpoch.value++}).catch(error=>console.warn('[messages] load failed',error))
+let messagesRequest = 0
+function loadUiMessages(): void {
+  const requested = messagesLocaleFor(activeUiLocale.value)
+  const token = ++messagesRequest
+  void loadMessages({ locale: requested, activate: false }).then(catalog => {
+    if (token !== messagesRequest) return
+    setActiveMessageCatalog(catalog)
+    messagesEpoch.value++
+    languageError.value = null
+  }).catch(error => {
+    if (token !== messagesRequest) return
+    languageError.value = t('settings.languageFailed')
+    console.warn('[messages] load failed', error)
+  })
+}
+function changeUiLocale(locale: string): void {
+  if (locale === activeUiLocale.value || !setUiLocale(locale)) return
+  persistSettings()
+  loadUiMessages()
+}
+loadUiMessages()
 const state = shallowRef<WorldState | null>(null)
 /** `Dungeon.challenges` for the attached run; the pre-run mask until a run exists. */
 const activeChallengeMask = computed(()=>state.value ? challengeMaskFromSystems(state.value.systems) ?? 0 : challengesMask.value)
@@ -245,7 +271,7 @@ const trade = ref<TradeState>(null)
 const devCell = ref(0)
 const devPick = ref<'teleport'|'spawn'|null>(null)
 const scenarioOpen = ref(false)
-const settingsTab = ref<'prefs'|'audio'|'data'|'camera'|'controls'|'developer'>('prefs')
+const settingsTab = ref<'prefs'|'audio'|'data'|'camera'|'controls'|'langs'|'developer'>('prefs')
 const settingsOrigin = ref<'pause'|null>(null)
 const inspectView = ref<InspectView|null>(null)
 const devTab = ref<'overview'|'location'|'items'>('overview')
@@ -281,7 +307,6 @@ const comboView = computed(()=> state.value ? projectComboPanel(state.value) : n
 /** Cleric tier-1 spells with a real engine command; effects/charges stay in the engine. */
 const clericSpells = computed(()=>[...clericBasicSpellViews(), ...clericTier3SpellViews(state.value?.hero.subclass), ...(state.value ? clericAscendedSpellViews(state.value.hero, state.value.scheduler.now) : [])])
 const clericTome = computed(() => state.value ? holyTomeChargeView(state.value) : null)
-const heroClassName = computed(()=>HERO_CLASS_NAMES[state.value?.hero.heroClass ?? 'warrior'])
 const floorName = computed(()=>{
  const depth=map.value?.depth ?? 1
  if(depth >= 21) return t('floor.halls')
@@ -290,6 +315,7 @@ const floorName = computed(()=>{
  if(depth >= 6) return t('floor.prison')
  return t('floor.sewers')
 })
+const heroClassLabel = computed(()=>heroClassName(state.value?.hero.heroClass ?? 'warrior'))
 const depthTitle = computed(()=>t('floor.depth',{floor:floorName.value,depth:map.value?.depth ?? t('floor.unknownDepth')}))
 const depthIconStyle = { width:'18px', height:'21px', backgroundImage:`url(${import.meta.env.BASE_URL}assets/interfaces/icons.png)`, backgroundSize:'768px 384px', backgroundPosition:'-96px -240px', imageRendering:'pixelated' as const }
 const presentationEvents = computed(()=> state.value ? session.events.slice() : [])
@@ -917,11 +943,11 @@ const visibleLog = computed(()=>{
 })
 const equippedItems = computed(()=>inventory.value.filter(i=>i.location.kind==='equipped'))
 const equipmentSlots: { slot: EquipmentSlot; label: string }[] = [
- { slot: 'weapon', label: t('slot.weapon') },
- { slot: 'armor', label: t('slot.armor') },
- { slot: 'artifact', label: t('slot.artifact') },
- { slot: 'ring', label: t('slot.ring') },
- { slot: 'misc', label: t('slot.misc') },
+ { slot: 'weapon', get label() { return t('slot.weapon') } },
+ { slot: 'armor', get label() { return t('slot.armor') } },
+ { slot: 'artifact', get label() { return t('slot.artifact') } },
+ { slot: 'ring', get label() { return t('slot.ring') } },
+ { slot: 'misc', get label() { return t('slot.misc') } },
 ]
 const equipmentViews = computed(()=>equipmentSlots.map(entry=>({...entry,item:equippedItems.value.find(item=>item.location.kind==='equipped'&&item.location.slot===entry.slot)})))
 const heroMaxExperience = computed(()=>state.value?experienceForLevel(state.value.hero.level):0)
@@ -1083,7 +1109,7 @@ function cellDetailsFor(c: number | null) {
  })]
  const mobs=s.mobs.filter(mob=>mob.active&&mob.levelId===level.id&&mob.pos===c)
  if(mobs.length) lines.push(t('inspect.mobs',{mobs:mobs.map(mob=>t('inspect.mob',{name:(CONTENT_DEFINITIONS.get(mob.typeId) as {displayName?:string}|undefined)?.displayName??mob.typeId,id:mob.id,hp:mob.hp,ht:mob.ht})).join(t('common.listSeparator'))}))
- if(s.hero.pos===c) lines.push(t('inspect.hero',{name:HERO_CLASS_NAMES[s.hero.heroClass],hp:s.hero.hp,ht:s.hero.ht,shield:s.hero.shielding?t('inspect.heroShield',{value:s.hero.shielding}):''}))
+ if(s.hero.pos===c) lines.push(t('inspect.hero',{name:heroClassName(s.hero.heroClass),hp:s.hero.hp,ht:s.hero.ht,shield:s.hero.shielding?t('inspect.heroShield',{value:s.hero.shielding}):''}))
  const heapItems=level.heaps.filter(heap=>heap.cell===c).flatMap(heap=>heap.itemIds.map(id=>s.items.find(item=>item.id===id)).filter((item): item is ItemState => !!item))
  if(heapItems.length) lines.push(t('inspect.items',{items:heapItems.map(item=>`${displayItem(item).name} ×${item.quantity}`).join(t('common.listSeparator'))}))
  const trap=trapInfoFor(c)
@@ -2059,7 +2085,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
               <span class="hp-digits" data-testid="hero-hp">{{ state.hero.hp }}<span>/{{ state.hero.ht }}</span></span>
             </div>
             <div class="hero-name">
-              <strong>{{ heroClassName }} Lv.{{ state.hero.level }}</strong>
+              <strong>{{ heroClassLabel }} Lv.{{ state.hero.level }}</strong>
             </div>
           </div>
         </div>
@@ -2229,7 +2255,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         <div class="hero-detail-head">
           <HeroAvatar :hero-class="state.hero.heroClass" :scale="4" />
           <div class="hero-detail-title">
-            <h3>{{ heroClassName }} Lv.{{ state.hero.level }}</h3>
+            <h3>{{ heroClassLabel }} Lv.{{ state.hero.level }}</h3>
             <small>{{ t('hud.health') }} {{ state.hero.hp }}<span v-if="state.hero.shielding > 0"> +{{ state.hero.shielding }}</span> / {{ state.hero.ht }}</small>
             <button type="button" class="hero-info-link" data-testid="hero-info-open" @click="panel = 'hero-info'">{{ t('hero.title') }}</button>
           </div>
@@ -2336,6 +2362,9 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         v-model:music-volume="musicVolume"
         v-model:sound-enabled="soundEnabled"
         v-model:sound-volume="soundVolume"
+        :locale="activeUiLocale"
+        :locales="SUPPORTED_UI_LOCALES"
+        :language-error="languageError"
         :state="state"
         :map="map"
         :selected="selected"
@@ -2350,6 +2379,7 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
         :dev-cell="devCell"
         :content="props.content"
         @back="closeSettings"
+        @locale="changeUiLocale"
         @save="saveLocal"
         @export="exportSave"
         @import="importSave"

@@ -4,6 +4,7 @@
  */
 import type { ItemState } from '../../game/contracts'
 import { ITEM_DEFINITIONS_MAP, armorDrRange, weaponDamage, weaponStrengthRequirement, type ItemDefinition } from '../../game/content'
+import { t } from './i18n'
 
 export interface ItemStatLine { readonly label: string; readonly value: string }
 
@@ -30,23 +31,23 @@ export function itemStatLines(item: ItemState): ItemStatLine[] {
   const level = item.levelKnown ? Math.max(0, item.level) : 0
   const lines: ItemStatLine[] = []
   const artifactStatus = artifactStatusText(item)
-  if (artifactStatus !== null) lines.push({ label: '充能', value: artifactStatus })
+  if (artifactStatus !== null) lines.push({ label: t('itemStat.charge'), value: artifactStatus })
   if (definition.weapon) {
     const damage = weaponDamage(item.typeId, level)
-    lines.push({ label: '伤害', value: `${damage.min}–${damage.max}` })
-    lines.push({ label: '力量需求', value: String(weaponStrengthRequirement(item.typeId, level) - (item.components.find(component => component.typeId === 'content:weapon')?.data.masteryPotionBonus === true ? 2 : 0)) })
-    if (definition.weapon.reach > 1) lines.push({ label: '攻击距离', value: String(definition.weapon.reach) })
+    lines.push({ label: t('itemStat.damage'), value: `${damage.min}–${damage.max}` })
+    lines.push({ label: t('itemStat.strength'), value: String(weaponStrengthRequirement(item.typeId, level) - (item.components.find(component => component.typeId === 'content:weapon')?.data.masteryPotionBonus === true ? 2 : 0)) })
+    if (definition.weapon.reach > 1) lines.push({ label: t('itemStat.reach'), value: String(definition.weapon.reach) })
   }
   if (definition.armor) {
     const dr = armorDrRange(item.typeId, level)
-    lines.push({ label: '护甲', value: `${dr.min}–${dr.max}` })
-    lines.push({ label: '力量需求', value: String(definition.armor.strength.base + Math.round(definition.armor.strength.tierFactor)) })
+    lines.push({ label: t('itemStat.armor'), value: `${dr.min}–${dr.max}` })
+    lines.push({ label: t('itemStat.strength'), value: String(definition.armor.strength.base + Math.round(definition.armor.strength.tierFactor)) })
   }
   if (definition.wand) {
-    lines.push({ label: '充能', value: `${item.charges ?? 0}/${definition.wand.maxCharges}` })
-    lines.push({ label: '伤害', value: `${definition.wand.damageMinBase}–${definition.wand.damageMaxBase}` })
+    lines.push({ label: t('itemStat.charge'), value: `${item.charges ?? 0}/${definition.wand.maxCharges}` })
+    lines.push({ label: t('itemStat.damage'), value: `${definition.wand.damageMinBase}–${definition.wand.damageMaxBase}` })
   }
-  if (definition.food) lines.push({ label: '饱食度', value: String(definition.food.energy) })
-  if (definition.potion) lines.push({ label: '效果', value: definition.potion.effectDescription })
+  if (definition.food) lines.push({ label: t('itemStat.food'), value: String(definition.food.energy) })
+  if (definition.potion) lines.push({ label: t('itemStat.effect'), value: definition.potion.effectDescription })
   return lines
 }

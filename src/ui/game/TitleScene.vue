@@ -46,7 +46,8 @@ const ICONS: Record<string, IconFrame> = {
   chevron: { x: 240, y: 16, w: 13, h: 10 },
 }
 
-const BUTTONS = [
+// Computed so switching the UI locale relabels the menu in place.
+const BUTTONS = computed(() => [
   { id: 'play', label: t('ui.menuPlay'), icon: 'enter', event: 'play' },
   { id: 'support', label: t('ui.menuSupport'), icon: 'gold', event: 'support' },
   { id: 'rankings', label: t('ui.menuRankings'), icon: 'rankings', event: 'rankings' },
@@ -55,7 +56,7 @@ const BUTTONS = [
   { id: 'settings', label: t('ui.menuSettings'), icon: 'prefs', event: 'settings' },
   { id: 'changes', label: t('ui.menuChanges'), icon: 'changes', event: 'changes' },
   { id: 'about', label: t('ui.menuAbout'), icon: 'shpx', event: 'about' },
-] as const
+] as const)
 
 const emitAction: Record<string, () => void> = {
   play: () => emit('play'),
