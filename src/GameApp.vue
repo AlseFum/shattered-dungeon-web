@@ -2097,14 +2097,13 @@ watch(panel,async()=>{stopWalk();if(panel.value!=='inspect')inspectView.value=nu
           <button v-for="slot in QUICKSLOT_SIZE" :key="slot" class="quick-slot" data-ui-click="none" :class="{ targeting: targetingItemId === (quickslotItems[slot - 1]?.id ?? ''), placeholder: !!quickslotPlaceholders[slot - 1] }" data-testid="quick-slot" :data-slot="slot - 1" :data-placeholder="quickslotPlaceholders[slot - 1] ?? undefined" :aria-label="quickslotLabel(slot - 1)" :title="quickslotLabel(slot - 1)" :disabled="(!quickslotItems[slot - 1] && !quickslotPlaceholders[slot - 1]) || !canAct" @click="clickQuickslot(slot - 1)">
             <template v-if="quickslotItems[slot - 1]">
               <ItemIcon :item="quickslotItems[slot - 1]!" :scale="2" />
-              <span v-if="quickslotItems[slot - 1]!.quantity > 1" class="quick-count">×{{ quickslotItems[slot - 1]!.quantity }}</span>
-              <span v-if="artifactStatusText(quickslotItems[slot - 1]!)" class="quick-artifact">{{ artifactStatusText(quickslotItems[slot - 1]!) }}</span>
+              <span v-if="artifactStatusText(quickslotItems[slot - 1]!)" class="quick-status quick-status-artifact">{{ artifactStatusText(quickslotItems[slot - 1]!) }}</span>
+              <span v-else-if="quickslotItems[slot - 1]!.quantity > 1" class="quick-status">{{ quickslotItems[slot - 1]!.quantity }}</span>
             </template>
             <template v-else-if="quickslotPlaceholders[slot - 1]">
               <ItemIcon :type-id="quickslotPlaceholders[slot - 1]!" :identified="true" :scale="2" />
-              <span class="quick-count quick-placeholder-count">×0</span>
+              <span class="quick-status quick-placeholder-count">0</span>
             </template>
-            <span v-else class="quick-empty" aria-hidden="true">+</span>
           </button>
         </div>
         <div class="toolbar-actions" data-testid="toolbar-actions" role="group" :aria-label="t('hud.toolbar')">

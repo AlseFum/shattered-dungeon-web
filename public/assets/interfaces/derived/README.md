@@ -2,8 +2,10 @@
 
 These PNGs are cropped from the pinned upstream assets
 `public/assets/interfaces/chrome.png`, `toolbar.png` and `menu_button.png` (Shattered Pixel Dungeon, pinned at
-`57a4e06a4caf162446d1c28caa7983f0493fecf0`) so CSS `border-image` can use the
-sub-rects that upstream `Chrome.get(...)` selects:
+`57a4e06a4caf162446d1c28caa7983f0493fecf0`) so the UI can use the exact
+sub-rects that upstream `Chrome.get(...)` selects. The three `toolbar-slot-*`
+caps are fixed-size toolbar art, so they are used edge-to-edge as 2x
+backgrounds (40/36/38x48) instead of nine-patches.
 
 | File | Upstream rect | Chrome.Type | Slice |
 |---|---|---|---|
@@ -19,6 +21,9 @@ sub-rects that upstream `Chrome.get(...)` selects:
 | `scroll.png` | `(32, 32, 32, 32)` | `SCROLL` | 5 11 5 11 |
 | `toolbar-tool.png` | `toolbar.png (0, 0, 24, 26)` | `Toolbar.Tool` (inventory frame) | 3 |
 | `toolbar-slot.png` | `toolbar.png (64, 0, 22, 24)` | `Toolbar.QuickslotTool` frame | 3 |
+| `toolbar-slot-first.png` | `toolbar.png (86, 0, 20, 24)` | joined `QuickslotTool` left cap | none (fixed pixel) |
+| `toolbar-slot-mid.png` | `toolbar.png (88, 0, 18, 24)` | joined `QuickslotTool` middle | none (fixed pixel) |
+| `toolbar-slot-last.png` | `toolbar.png (106, 0, 19, 24)` | joined `QuickslotTool` right cap | none (fixed pixel) |
 | `menu-button.png` | `menu_button.png (17, 2, 12, 11)` | `MenuPane.MenuButton` icon | none (fixed pixel) |
 
 Slice values are the `NinePatch` left/top/right/bottom numbers from
