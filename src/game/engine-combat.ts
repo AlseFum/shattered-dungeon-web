@@ -1804,7 +1804,13 @@ import {
     if (target.kind === 'hero') {
       const result = applyIncomingDamage(ctx.survival(), { target: { hp: target.hp, ht: target.ht, shielding: target.shielding }, now: ctx.w.scheduler.now, amount, source: 'other', armor: ctx.dep.warriorArmor?.(ctx.w) ?? null })
       requireRule(result.ok, result.ok ? 'invalid-save' : result.error.code, result.ok ? '' : result.error.message)
-      ctx.commitSurvival(result); absorbed = result.absorbed; amount = result.unabsorbed
+      // The survival codec reports a generic `damage` event for its own
+      // simulation harness. Committing that event would float the same hit a
+      // second time; the canonical `damage` event at the end of this function
+      // carries the HP/shield snapshot the renderer needs. Keep the other
+      // survival events (shield activation/absorption) intact.
+      ctx.commitSurvival({ ...result, events: result.events.filter(event => event.type !== 'damage') })
+      absorbed = result.absorbed; amount = result.unabsorbed
     } else {
       absorbed = Math.min(target.shielding, amount); target.shielding -= absorbed; amount -= absorbed
       if (target.typeId === 'mob:gnoll-geomancer') {
