@@ -14,12 +14,19 @@
   border-bottom: 1px solid #22251f;
 }
 .game-app .settings-tab {
+  position: relative;
+  isolation: isolate;
   flex: 1 1 0;
   min-width: 0;
-  min-height: 32px;
+  min-height: 40px;
   padding: 4px 8px;
-  border: 3px solid transparent;
-  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 3px / 0 stretch;
+  /* The art is drawn by ::before, vertically flipped: upstream tabs hang below
+     a window, so their free bright edge is at the bottom. These tabs sit above
+     the body, so the free edge has to face up. Border widths here match the
+     flipped visual box, keeping the label centered. */
+  border: 5px solid transparent;
+  border-width: 5px 3px 7px 3px;
+  border-image: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -28,10 +35,23 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.game-app .settings-tab::before {
+  content: '';
+  position: absolute;
+  inset: -5px -3px -7px -3px;
+  z-index: -1;
+  border: 7px solid transparent;
+  border-width: 7px 3px 5px 3px;
+  border-image: url('/assets/interfaces/derived/tab-unselected.png') 7 3 5 3 fill / 7px 3px 5px 3px / 0 stretch;
+  transform: scaleY(-1);
+  pointer-events: none;
+}
 .game-app .settings-tab.active {
-  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
   background: transparent;
   color: #ffff44;
+}
+.game-app .settings-tab.active::before {
+  border-image-source: url('/assets/interfaces/derived/tab-selected.png');
 }
 .game-app .settings-tab:hover { filter: brightness(1.12); background: transparent; }
 .game-app .settings-body {
@@ -95,7 +115,7 @@
 .game-app .settings-section .shortcuts dd { margin: 0; color: #c9d3c6; font-size: 12px; display: flex; align-items: center; gap: 4px; }
 
 @media (max-width: 700px) {
-  .game-app .settings-tab { min-height: 40px; padding: 5px 2px; }
+  .game-app .settings-tab { padding: 5px 2px; }
   .game-app .settings-panel .button-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-app .settings-panel .button-row button { width: 100%; }
 }
