@@ -27,6 +27,8 @@ const icon = interfaceIcon('info')
 const title = computed(() => rankingDetailTitle(props.row))
 const meta = computed(() => (props.row.kind === 'upstream' ? props.row.meta : null))
 const lines = computed(() => (meta.value ? scoreBreakdownLines(meta.value.breakdown) : []))
+const totalLine = computed(() => lines.value.find(line => line.id === 'total') ?? null)
+const detailLines = computed(() => lines.value.filter(line => line.id !== 'total'))
 const missing = computed(() => (meta.value ? [...new Set(meta.value.gaps.filter(gap => gap.affectsScore).map(gap => gap.detail))] : []))
 const partial = computed(() => rankingIsPartial(props.row))
 
@@ -77,7 +79,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
       <header class="ranking-detail-head">
         <WindowIcon :icon="icon" :scale="1.5" />
         <h2 data-testid="ranking-detail-title">{{ title }}</h2>
-        <button type="button" class="ranking-detail-close" data-testid="ranking-detail-close" :aria-label="t('common.close')" @click="close">×</button>
+        <button type="button" class="ranking-detail-close" data-testid="ranking-detail-close" :aria-label="t('common.close')" @click="close"><span class="pixel-ui-icon pixel-close" aria-hidden="true"></span></button>
       </header>
       <div class="ranking-detail-body">
         <dl class="ranking-detail-facts">
@@ -85,8 +87,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
         </dl>
         <section v-if="lines.length" class="ranking-detail-score" data-testid="ranking-detail-score">
           <h3>{{ t('ui.scoreTitle') }} <small>{{ meta && !meta.scoreComplete ? t('ui.scorePartial') : t('ui.scoreComplete') }}</small></h3>
+          <div v-if="totalLine" class="ranking-detail-total" data-testid="ranking-detail-line-total">
+            <span>{{ totalLine.label }}</span><strong>{{ totalLine.value }}</strong>
+          </div>
           <dl class="ranking-detail-lines">
-            <div v-for="line in lines" :key="line.id" :class="{ 'score-total': line.id === 'total' }" :data-testid="`ranking-detail-line-${line.id}`">
+            <div v-for="line in detailLines" :key="line.id" :data-testid="`ranking-detail-line-${line.id}`">
               <dt>{{ line.label }}</dt><dd>{{ line.value }}</dd>
             </div>
           </dl>

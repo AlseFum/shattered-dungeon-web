@@ -10,7 +10,7 @@
 import type { WorldState } from '../../game/contracts'
 import { projectRankingFacts, type RankingFactGap, type RankingFactOptions } from '../../game/ranking-facts'
 import type { ScoreBreakdown } from '../../game/rankings'
-import { heroClassName } from './i18n'
+import { heroClassName, t } from './i18n'
 
 export interface RunSummaryStats {
   readonly heroClass: string
@@ -70,19 +70,19 @@ const numberFormat = new Intl.NumberFormat('zh-CN')
 
 export function scoreBreakdownLines(breakdown: ScoreBreakdown): readonly ScoreLine[] {
   const lines: ScoreLine[] = [
-    { id: 'progress', label: '游戏', value: numberFormat.format(breakdown.progressScore), description: '基于最深层数与英雄等级。', highlight: breakdown.progressScore >= 50_000 },
-    { id: 'treasure', label: '寻宝', value: numberFormat.format(breakdown.treasureScore), description: '基于收集的金币与随身物品的价值。', highlight: breakdown.treasureScore >= 20_000 },
-    { id: 'explore', label: '探索', value: numberFormat.format(breakdown.exploreScore), description: '基于已探索的楼层。遗漏物品、隐藏门道与未解谜题会降低分数。', highlight: breakdown.exploreScore >= 20_000 },
-    { id: 'bosses', label: 'Boss战', value: numberFormat.format(breakdown.totalBossScore), description: '基于已击败的Boss。在Boss战中受到可规避的攻击会降低分数。', highlight: breakdown.totalBossScore >= 15_000 },
-    { id: 'quests', label: '任务', value: numberFormat.format(breakdown.totalQuestScore), description: '基于已完成的任务。受到可规避的攻击或未完成任务目标会降低分数。', highlight: breakdown.totalQuestScore >= 10_000 },
+    { id: 'progress', label: t('score.progress'), value: numberFormat.format(breakdown.progressScore), description: t('score.progressDesc'), highlight: breakdown.progressScore >= 50_000 },
+    { id: 'treasure', label: t('score.treasure'), value: numberFormat.format(breakdown.treasureScore), description: t('score.treasureDesc'), highlight: breakdown.treasureScore >= 20_000 },
+    { id: 'explore', label: t('score.explore'), value: numberFormat.format(breakdown.exploreScore), description: t('score.exploreDesc'), highlight: breakdown.exploreScore >= 20_000 },
+    { id: 'bosses', label: t('score.bosses'), value: numberFormat.format(breakdown.totalBossScore), description: t('score.bossesDesc'), highlight: breakdown.totalBossScore >= 15_000 },
+    { id: 'quests', label: t('score.quests'), value: numberFormat.format(breakdown.totalQuestScore), description: t('score.questsDesc'), highlight: breakdown.totalQuestScore >= 10_000 },
   ]
   if (breakdown.winMultiplier > 1) {
-    lines.push({ id: 'win', label: '通关倍率', value: `${formatMultiplier(breakdown.winMultiplier)}x`, highlight: false })
+    lines.push({ id: 'win', label: t('score.winMultiplier'), value: `${formatMultiplier(breakdown.winMultiplier)}x`, highlight: false })
   }
   if (breakdown.challengeMultiplier > 1) {
-    lines.push({ id: 'challenge', label: '挑战倍率', value: `${formatMultiplier(breakdown.challengeMultiplier)}x`, highlight: false })
+    lines.push({ id: 'challenge', label: t('score.challengeMultiplier'), value: `${formatMultiplier(breakdown.challengeMultiplier)}x`, highlight: false })
   }
-  lines.push({ id: 'total', label: '总分', value: numberFormat.format(breakdown.totalScore), highlight: false })
+  lines.push({ id: 'total', label: t('score.total'), value: numberFormat.format(breakdown.totalScore), highlight: false })
   return lines
 }
 

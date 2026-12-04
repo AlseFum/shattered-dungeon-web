@@ -9,36 +9,41 @@
 import type { RankingRow, RankingRunMeta } from '../../adapters/rankings'
 import type { RankingFactGapCode } from '../../game/ranking-facts'
 import { rankingsCauseText } from './rankings-cause'
-import { t } from './i18n'
+import { t, type UiKey } from './i18n'
 
-const HERO_NAMES: Readonly<Record<string, string>> = Object.freeze({
-  warrior: t('heroName.warrior'),
-  duelist: t('heroName.duelist'),
-  rogue: t('heroName.rogue'),
-  huntress: t('heroName.huntress'),
-  mage: t('heroName.mage'),
-  cleric: t('heroName.cleric'),
+const HERO_NAME_KEYS: Readonly<Record<string, UiKey>> = Object.freeze({
+  warrior: 'heroName.warrior',
+  duelist: 'heroName.duelist',
+  rogue: 'heroName.rogue',
+  huntress: 'heroName.huntress',
+  mage: 'heroName.mage',
+  cleric: 'heroName.cleric',
 })
 
-const GAP_NAMES: Readonly<Record<RankingFactGapCode, string>> = Object.freeze({
-  'statistics-missing': t('rankings.gapStatistics'),
-  exploration: t('rankings.gapExploration'),
-  'boss-scores': t('rankings.gapBoss'),
-  'quest-scores': t('rankings.gapQuest'),
-  challenges: t('rankings.gapChallenges'),
-  'item-values': t('rankings.gapItemValues'),
-  'custom-seed': t('rankings.gapCustomSeed'),
-  daily: t('rankings.gapDaily'),
-  'death-cause': t('rankings.gapDeathCause'),
-  'game-data': t('rankings.gapGameData'),
+const GAP_NAME_KEYS: Readonly<Record<RankingFactGapCode, UiKey>> = Object.freeze({
+  'statistics-missing': 'rankings.gapStatistics',
+  exploration: 'rankings.gapExploration',
+  'boss-scores': 'rankings.gapBoss',
+  'quest-scores': 'rankings.gapQuest',
+  challenges: 'rankings.gapChallenges',
+  'item-values': 'rankings.gapItemValues',
+  'custom-seed': 'rankings.gapCustomSeed',
+  daily: 'rankings.gapDaily',
+  'death-cause': 'rankings.gapDeathCause',
+  'game-data': 'rankings.gapGameData',
 })
 
+// Resolve through `t()` at call time: the catalogs are swapped when the user
+// changes the UI language, so module-level strings would freeze the first
+// locale for the lifetime of the tab.
 export function rankingGapName(code: RankingFactGapCode): string {
-  return GAP_NAMES[code] ?? code
+  const key = GAP_NAME_KEYS[code]
+  return key ? t(key) : code
 }
 
 export function rankingHeroName(classId: string): string {
-  return HERO_NAMES[classId] ?? classId
+  const key = HERO_NAME_KEYS[classId]
+  return key ? t(key) : classId
 }
 
 export function rankingRowKey(row: RankingRow): string {
@@ -126,5 +131,8 @@ export function rankingScoreTitle(row: RankingRow): string {
 
 /** `WndRanking`'s title: the record description, used for the aria-label too. */
 export function rankingDetailTitle(row: RankingRow): string {
-  return `${rankingHeroName(row.record.heroClass)} · ${rankingResultText(row)} · ${rankingDepthText(row)}`
+  // The result already says `升天`; repeating it in the depth (as the row
+  // suffix does for narrow screens) would duplicate it in the dialog title.
+  const depth = t('rankings.depth', { depth: row.record.depth })
+  return `${rankingHeroName(row.record.heroClass)} · ${rankingResultText(row)} · ${depth}`
 }

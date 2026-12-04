@@ -6,6 +6,7 @@
 .game-app .rankings-calendar {
   width: 40px;
   height: 40px;
+  min-height: 40px;
   padding: 6px;
   display: grid;
   place-items: center;
@@ -38,18 +39,27 @@
   grid-template-columns: 30px minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.6fr);
   align-items: center;
   gap: 8px;
-  min-height: 34px;
-  padding: 5px 8px;
+  min-height: 40px;
+  padding: 7px 9px;
   background: #33352f;
   border: 1px solid #5d6253;
   font-size: 12px;
+  line-height: 1.35;
 }
+.game-app .rankings-row > span:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 .game-app .rankings-head { position: sticky; top: 0; z-index: 1; color: #c6b26b; font-size: 11px; background: #2c2e29; border-color: #5d6253; }
 .game-app .rank-win { color: #a8e6a3; }
 .game-app .rank-dead { color: #e6a08a; }
 .game-app .rankings-empty { margin: 12px 0; color: #d8d3c4; font-size: 13px; }
 @media (max-width: 640px) {
-  .game-app .rankings-row { grid-template-columns: 22px minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr); gap: 5px; font-size: 11px; }
+  .game-app .rankings-row {
+    grid-template-columns: 22px minmax(48px, 1fr) minmax(92px, .95fr) minmax(60px, .8fr);
+    gap: 5px;
+    min-height: 44px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .game-app .rankings-row > span:nth-child(3) { white-space: nowrap; }
   .game-app .rankings-row > :last-child { display: none; }
   .game-app .rankings-note { font-size: 11px; }
 }
@@ -57,20 +67,118 @@
 /* WndDailies: 115x144 scroll pane, title tint (0.5,1,2), latest replay tint
    (1,0.5,2). The Web port keeps the upstream row grid and separators. */
 .game-app .rankings-modal { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; background: #05080ac9; }
-.game-app .rankings-dailies { display: flex; flex-direction: column; width: min(330px, 86vw); max-height: min(70vh, 470px); border: 12px solid transparent; border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch; background: #3e4039; padding: 4px 6px 8px; image-rendering: pixelated; box-shadow: 0 18px 60px #000c; }
-.game-app .rankings-dailies-head { display: grid; grid-template-columns: 20px 1fr auto 20px; align-items: center; gap: 4px; margin-bottom: 4px; }
-.game-app .rankings-daily-replay { width: 20px; height: 20px; padding: 0; filter: sepia(1) saturate(3) hue-rotate(240deg) brightness(1.2); }
-.game-app .rankings-dailies-head h2 { margin: 0; color: #80ffff; font-size: 14px; text-align: center; }
-.game-app .rankings-dailies-close { width: 20px; height: 20px; padding: 0; color: #ffff44; font-size: 16px; line-height: 16px; }
-.game-app .rankings-dailies-columns { display: grid; grid-template-columns: 16px 1fr 1fr; gap: 4px; padding: 1px 2px; color: #c6b26b; font-size: 7px; border-bottom: 1px solid #000; }
-.game-app .rankings-dailies-list { flex: 1; min-height: 64px; max-height: 44vh; overflow-y: auto; background: #2c2e29; }
-.game-app .rankings-dailies-row { display: grid; grid-template-columns: 16px 1fr 1fr; gap: 4px; width: 100%; padding: 3px 2px; border: 0; border-top: 1px solid #000; color: #ddd8c8; font-size: 9px; text-align: left; background: transparent; }
-.game-app .rankings-dailies-row:first-child { padding-top: 5px; }
-.game-app .rankings-daily-info { color: #80ffff; font-style: italic; font-size: 8px; }
-.game-app .rankings-dailies-empty { margin: 8px; color: #aaa58f; font-size: 10px; text-align: center; }
-.game-app .rankings-dailies-latest { margin-top: 4px; padding-top: 3px; border-top: 1px solid #000; color: #cfc9b6; font-size: 9px; }
-.game-app .rankings-dailies-latest summary { cursor: pointer; color: #80ffff; }
-.game-app .rankings-dailies-latest p { margin: 3px 0 0; }
+.game-app .rankings-dailies {
+  display: flex;
+  flex-direction: column;
+  width: min(430px, calc(100vw - 24px));
+  max-height: min(88vh, 560px);
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  padding: 8px 10px 10px;
+  image-rendering: pixelated;
+  box-shadow: 0 18px 60px #000c;
+}
+.game-app .rankings-dailies-head {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 40px;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #5d6253;
+}
+.game-app .rankings-dailies-head h2 {
+  grid-column: 2;
+  margin: 0;
+  color: #ffff44;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.game-app .rankings-daily-replay {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .rankings-daily-replay:hover { filter: brightness(1.18); }
+.game-app .rankings-daily-replay:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .rankings-dailies-close {
+  grid-column: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .rankings-dailies-close:hover { filter: brightness(1.18); }
+.game-app .rankings-dailies-close:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .rankings-dailies-close .pixel-ui-icon { width: 30px; height: 22px; }
+.game-app .rankings-dailies-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px;
+  padding: 6px 10px;
+  color: #c6b26b;
+  font-size: 11px;
+  border-bottom: 1px solid #5d6253;
+}
+.game-app .rankings-dailies-columns > :last-child { text-align: right; }
+.game-app .rankings-dailies-list {
+  flex: 1;
+  min-height: 64px;
+  overflow-y: auto;
+  border: 1px solid #4a4d41;
+  border-top: 0;
+  background: #2c2e29;
+  scrollbar-width: thin;
+  scrollbar-color: #5d6253 #2c2e29;
+}
+.game-app .rankings-dailies-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 8px 9px;
+  border-top: 1px solid #3f4238;
+  color: #ddd8c8;
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.game-app .rankings-dailies-row > :last-child { color: #e9e2cc; text-align: right; }
+.game-app .rankings-dailies-row:nth-child(even) { background: #30322c; }
+.game-app .rankings-dailies-row:first-child { border-top: 0; }
+.game-app .rankings-dailies-empty { margin: 12px 8px; color: #c6c1ac; font-size: 12px; text-align: center; }
+.game-app .rankings-dailies-latest {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #5d6253;
+  color: #d8d3c4;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.game-app .rankings-dailies-latest summary { cursor: pointer; color: #80ffff; min-height: 32px; display: flex; align-items: center; }
+.game-app .rankings-dailies-latest p { margin: 4px 0 0; }
 .game-app .rankings-dailies-replay { color: #ff80ff; }
 
 /* Rows now open `WndRanking`; keep a visible hover/focus affordance on the
@@ -81,23 +189,174 @@
 
 /* `WndRanking` record detail. Upstream restores `record.gameData`; this port
    shows the saved result fields plus the authoritative score breakdown. */
-.game-app .ranking-detail { display: flex; flex-direction: column; width: min(420px, 92vw); max-height: min(78vh, 560px); border: 12px solid transparent; border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch; background: #3e4039; padding: 4px 6px 8px; image-rendering: pixelated; box-shadow: 0 18px 60px #000c; }
-.game-app .ranking-detail-head { display: grid; grid-template-columns: 20px 1fr 20px; align-items: center; gap: 4px; margin-bottom: 4px; }
-.game-app .ranking-detail-head h2 { margin: 0; color: #80ffff; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
-.game-app .ranking-detail-close { width: 20px; height: 20px; padding: 0; color: #ffff44; font-size: 16px; line-height: 16px; }
-.game-app .ranking-detail-body { overflow-y: auto; background: #2c2e29; padding: 6px; }
-.game-app .ranking-detail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 0 0 6px; font-size: 10px; }
-.game-app .ranking-detail-facts > div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #000; padding: 2px 0; }
-.game-app .ranking-detail-facts dt { color: #c6b26b; }
-.game-app .ranking-detail-facts dd { margin: 0; color: #ddd8c8; text-align: right; overflow-wrap: anywhere; }
-.game-app .ranking-detail-score h3 { display: flex; justify-content: space-between; gap: 6px; margin: 6px 0 3px; color: #c6b26b; font-size: 11px; }
-.game-app .ranking-detail-score h3 small { color: #9a9686; font-size: 9px; font-weight: normal; }
-.game-app .ranking-detail-lines { margin: 0; font-size: 10px; }
-.game-app .ranking-detail-lines > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #000; padding: 2px 0; color: #ddd8c8; }
+.game-app .ranking-detail {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(90vh, 720px);
+  border: 12px solid transparent;
+  border-image: url('/assets/interfaces/derived/window.png') 6 fill / 12px / 0 stretch;
+  background: #3e4039;
+  padding: 8px 10px 10px;
+  image-rendering: pixelated;
+  box-shadow: 0 18px 60px #000c;
+}
+.game-app .ranking-detail-head {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #5d6253;
+}
+.game-app .ranking-detail-head h2 {
+  margin: 0;
+  color: #ffff44;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.game-app .ranking-detail-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: url('/assets/interfaces/derived/button-grey.png') 2 fill / 4px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.game-app .ranking-detail-close:hover { filter: brightness(1.18); }
+.game-app .ranking-detail-close:focus-visible { outline: 2px solid #d7b779; outline-offset: -3px; }
+.game-app .ranking-detail-close .pixel-ui-icon { width: 30px; height: 22px; }
+.game-app .ranking-detail-body {
+  margin-top: 10px;
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #2c2e29;
+  border: 1px solid #4a4d41;
+  scrollbar-width: thin;
+  scrollbar-color: #5d6253 #2c2e29;
+}
+.game-app .ranking-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.game-app .ranking-detail-facts > div {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 8px;
+  background: #33352f;
+  border: 1px solid #4a4d41;
+}
+.game-app .ranking-detail-facts dt { color: #c6b26b; font-size: 11px; line-height: 1.3; }
+.game-app .ranking-detail-facts dd {
+  margin: 0;
+  color: #eee6d2;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.game-app .ranking-detail-score { border-top: 1px solid #5d6253; padding-top: 12px; }
+.game-app .ranking-detail-score h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: #ffff44;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.game-app .ranking-detail-score h3 small { color: #c6b26b; font-size: 11px; font-weight: normal; }
+.game-app .ranking-detail-lines { margin: 0; font-size: 12px; }
+.game-app .ranking-detail-lines > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #3f4238;
+  color: #ddd8c8;
+}
+.game-app .ranking-detail-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 9px;
+  background: #33352f;
+  border: 1px solid #8b826a;
+  color: #ffff44;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.game-app .ranking-detail-total strong { font-size: 16px; line-height: 1.2; }
 .game-app .ranking-detail-lines dt { margin: 0; }
-.game-app .ranking-detail-lines dd { margin: 0; color: #ffff44; }
-.game-app .ranking-detail-lines .score-total { color: #ffff44; font-weight: bold; }
-.game-app .ranking-detail-gaps { margin-top: 4px; color: #cfc9b6; font-size: 9px; }
-.game-app .ranking-detail-gaps summary { cursor: pointer; color: #80ffff; }
-.game-app .ranking-detail-gaps ul { margin: 3px 0 0; padding-left: 14px; }
-.game-app .ranking-detail-record-gaps, .game-app .ranking-detail-note { margin: 6px 0 0; color: #aaa58f; font-size: 9px; line-height: 1.5; }
+.game-app .ranking-detail-lines dd { margin: 0; color: #ffff44; font-variant-numeric: tabular-nums; }
+.game-app .ranking-detail-gaps {
+  margin-top: 10px;
+  border: 1px solid #4a4d41;
+  background: #2c2e29;
+  color: #c6c1ac;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.game-app .ranking-detail-gaps summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 9px;
+  cursor: pointer;
+  color: #80ffff;
+}
+.game-app .ranking-detail-gaps ul { margin: 0; padding: 0 12px 8px 26px; }
+.game-app .ranking-detail-record-gaps,
+.game-app .ranking-detail-note {
+  margin: 10px 0 0;
+  color: #b8b3a0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.game-app .ranking-detail-record-gaps {
+  padding: 7px 9px;
+  background: #33352f;
+  border-left: 3px solid #c6b26b;
+  color: #d8c99a;
+}
+.game-app .ranking-detail-note { padding-top: 8px; border-top: 1px solid #3f4238; }
+.game-app .ranking-detail-note.muted { color: #b8b3a0; }
+
+@media (max-width: 520px) {
+  .game-app .ranking-detail { padding: 6px 8px 8px; }
+  .game-app .ranking-detail-head { grid-template-columns: 24px minmax(0, 1fr) 40px; gap: 6px; }
+  .game-app .ranking-detail-head h2 { font-size: 14px; text-align: left; }
+  .game-app .ranking-detail-body { padding: 8px; }
+  .game-app .ranking-detail-facts { grid-template-columns: 1fr; gap: 3px; }
+  .game-app .ranking-detail-facts > div {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    padding: 7px 8px;
+  }
+  .game-app .ranking-detail-facts dd { text-align: right; }
+}

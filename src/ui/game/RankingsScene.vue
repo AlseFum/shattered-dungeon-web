@@ -95,27 +95,24 @@ const dailyRows = computed(() => [...props.daily.history].reverse())
           <WindowIcon :icon="calendarIcon" :scale="1.5" />
           <h2>{{ t('rankings.history') }}</h2>
           <button v-if="daily.latestDailyReplay" type="button" class="rankings-daily-replay" data-testid="rankings-daily-replay" :aria-label="t('rankings.replayAria')" @click="latestOpen = !latestOpen"><WindowIcon :icon="calendarIcon" :scale="1" /></button>
-          <button type="button" class="rankings-dailies-close" data-testid="rankings-dailies-close" :aria-label="t('common.close')" @click="dailiesOpen = false">×</button>
+          <button type="button" class="rankings-dailies-close" data-testid="rankings-dailies-close" :aria-label="t('common.close')" @click="dailiesOpen = false"><span class="pixel-ui-icon pixel-close" aria-hidden="true"></span></button>
         </header>
         <div class="rankings-dailies-columns"><span>{{ t('rankings.date') }}</span><span>{{ t('rankings.score') }}</span></div>
         <div class="rankings-dailies-list">
-          <button
+          <div
             v-for="entry in dailyRows"
             :key="`daily:${entry.seed}`"
-            type="button"
             class="rankings-dailies-row"
             :data-testid="`rankings-daily-${entry.seed}`"
-            @click="latestOpen = false"
           >
-            <span class="rankings-daily-info" aria-hidden="true">i</span>
             <span>{{ dailyDateText(entry.seed) }}</span>
             <span>{{ entry.score }}</span>
-          </button>
+          </div>
           <p v-if="!dailyRows.length" class="rankings-dailies-empty">{{ t('rankings.dailyEmpty') }}</p>
         </div>
         <details v-if="daily.latestDaily" class="rankings-dailies-latest" :open="latestOpen">
           <summary @click.prevent="latestOpen = !latestOpen">{{ t('rankings.latest',{date:daily.latestDaily.date || t('rankings.unknownDate'),score:daily.latestDaily.score}) }}</summary>
-          <p>{{ t('rankings.latestLine',{result:daily.latestDaily.win ? t('rankings.win') : rankingsCauseText(daily.latestDaily.cause),depth:daily.latestDaily.depth,hero:daily.latestDaily.heroClass}) }}</p>
+          <p>{{ t('rankings.latestLine',{result:daily.latestDaily.win ? t('rankings.win') : rankingsCauseText(daily.latestDaily.cause),depth:daily.latestDaily.depth,hero:rankingHeroName(daily.latestDaily.heroClass)}) }}</p>
           <p v-if="daily.latestDailyReplay" class="rankings-dailies-replay">{{ t('rankings.replay',{score:daily.latestDailyReplay.score}) }}</p>
         </details>
       </section>
