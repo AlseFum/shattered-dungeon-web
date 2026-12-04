@@ -823,7 +823,7 @@
   box-shadow: none;
   cursor: pointer;
 }
-.game-app .depth-corner:hover { filter: brightness(1.2); background: transparent; }
+.game-app .menu-pane .depth-corner:hover:not(:disabled) { filter: brightness(1.2); background: transparent; }
 .game-app .depth-sprite { display: block; margin-top: 4px; }
 .game-app .depth-number {
   margin-top: -1px;
@@ -846,7 +846,10 @@
   cursor: pointer;
   z-index: 1;
 }
-.game-app .journal-corner:hover { filter: brightness(1.2); background: transparent; }
+.game-app .menu-pane .journal-corner:hover:not(:disabled) {
+  filter: brightness(1.2);
+  background: url('/assets/interfaces/menu_button.png') 0 18px / 192px 48px no-repeat;
+}
 .game-app .journal-corner.flash { animation: journal-corner-flash 900ms steps(2, end) infinite; }
 @keyframes journal-corner-flash {
   0%, 100% { filter: brightness(1); }
@@ -878,6 +881,10 @@
   box-shadow: none;
   image-rendering: pixelated;
   cursor: pointer;
+}
+.game-app .menu-pane .settings-corner:hover:not(:disabled) {
+  filter: brightness(1.2);
+  background: url('/assets/interfaces/menu_button.png') -45px 18px / 192px 48px no-repeat;
 }
 @media (max-width: 760px) {
   .game-app .menu-pane {
